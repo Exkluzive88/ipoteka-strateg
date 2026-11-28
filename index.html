@@ -18,6 +18,8 @@
     --green-soft: rgba(52, 199, 89, 0.12);
     --orange: #FF9500;
     --red: #FF3B30;
+    --amber-bg: #FFF9E6;
+    --amber-text: #8A6100;
     --radius-xl: 24px;
     --radius-lg: 18px;
     --radius-md: 14px;
@@ -44,7 +46,6 @@
     min-height: 100vh;
   }
 
-  /* Стеклянная шапка iOS */
   .ios-nav {
     position: sticky;
     top: 0;
@@ -101,48 +102,17 @@
     flex-shrink: 0;
   }
 
-  .app {
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 18px 16px;
-  }
+  .app { max-width: 980px; margin: 0 auto; padding: 18px 16px; }
+  .hero-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding: 0 4px; }
+  .hero-title { font-size: 32px; font-weight: 800; letter-spacing: -0.9px; }
+  .anon-pill { font-size: 12.5px; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 6px 12px; border-radius: 99px; cursor: pointer; }
 
-  .hero-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 18px;
-    padding: 0 4px;
-  }
-  .hero-title {
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: -0.9px;
-  }
-  .anon-pill {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--blue);
-    background: var(--blue-soft);
-    padding: 6px 12px;
-    border-radius: 99px;
-    cursor: pointer;
-    transition: 0.15s;
-  }
-  .anon-pill:active { transform: scale(0.96); }
-
-  .main-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 18px;
-    align-items: start;
-  }
+  .main-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
   @media (min-width: 840px) {
     .main-grid { grid-template-columns: 1.02fr 0.98fr; gap: 22px; }
     .col-right { position: sticky; top: 68px; }
   }
 
-  /* Карточки Apple */
   .card {
     background: var(--card);
     border-radius: var(--radius-xl);
@@ -151,27 +121,10 @@
     box-shadow: var(--shadow-card);
     border: 1px solid rgba(255, 255, 255, 0.8);
   }
-  .card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-  .card-title {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-  }
-  .card-badge {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--sub);
-    background: var(--surface);
-    padding: 4px 10px;
-    border-radius: 99px;
-  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .card-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+  .card-badge { font-size: 12px; font-weight: 600; color: var(--sub); background: var(--surface); padding: 4px 10px; border-radius: 99px; }
 
-  /* Современные формы iOS */
   .form-block {
     background: var(--surface);
     border-radius: var(--radius-lg);
@@ -185,27 +138,10 @@
     border-color: var(--blue);
     box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
   }
-  .form-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-  }
-  .form-label {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--sub);
-  }
-  .form-meta {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--blue);
-  }
-  .form-input-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-  }
+  .form-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .form-label { font-size: 12.5px; font-weight: 600; color: var(--sub); }
+  .form-meta { font-size: 12px; font-weight: 600; color: var(--blue); }
+  .form-input-row { display: flex; align-items: baseline; justify-content: space-between; }
   .form-input {
     width: 100%;
     border: none;
@@ -216,12 +152,7 @@
     color: var(--text);
     outline: none;
   }
-  .form-unit {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--sub);
-    margin-left: 6px;
-  }
+  .form-unit { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 6px; white-space: nowrap; }
 
   .form-select {
     width: 100%;
@@ -239,7 +170,6 @@
     background-position: right center;
   }
 
-  /* Живой iOS-ползунок с цветным заполнением */
   input[type="range"].ios-slider {
     -webkit-appearance: none;
     appearance: none;
@@ -259,13 +189,10 @@
     border-radius: 50%;
     background: #FFFFFF;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
-    transition: transform 0.12s;
   }
-  input[type="range"].ios-slider:active::-webkit-slider-thumb { transform: scale(1.12); }
 
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  /* Нативный тумблер iOS */
   .toggle-row {
     display: flex;
     justify-content: space-between;
@@ -279,46 +206,15 @@
   .toggle-title { font-size: 14px; font-weight: 600; }
   .toggle-sub { font-size: 12px; color: var(--sub); margin-top: 1px; }
 
-  .ios-switch {
-    position: relative;
-    display: inline-block;
-    width: 50px;
-    height: 30px;
-    flex-shrink: 0;
-  }
+  .ios-switch { position: relative; display: inline-block; width: 50px; height: 30px; flex-shrink: 0; }
   .ios-switch input { opacity: 0; width: 0; height: 0; }
-  .ios-track {
-    position: absolute;
-    inset: 0;
-    background: rgba(120, 120, 128, 0.24);
-    border-radius: 99px;
-    transition: 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
-    cursor: pointer;
-  }
-  .ios-track::before {
-    content: "";
-    position: absolute;
-    width: 26px;
-    height: 26px;
-    left: 2px;
-    top: 2px;
-    background: #FFFFFF;
-    border-radius: 50%;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
-    transition: 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
-  }
+  .ios-track { position: absolute; inset: 0; background: rgba(120, 120, 128, 0.24); border-radius: 99px; transition: 0.25s; cursor: pointer; }
+  .ios-track::before { content: ""; position: absolute; width: 26px; height: 26px; left: 2px; top: 2px; background: #FFFFFF; border-radius: 50%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16); transition: 0.25s; }
   .ios-switch input:checked + .ios-track { background: var(--green); }
   .ios-switch input:checked + .ios-track::before { transform: translateX(20px); }
 
-  .hint-text {
-    font-size: 12.5px;
-    color: var(--sub);
-    margin-top: 10px;
-    padding: 0 4px;
-    line-height: 1.45;
-  }
+  .hint-text { font-size: 12.5px; color: var(--sub); margin-top: 10px; padding: 0 4px; line-height: 1.45; }
 
-  /* Тёмная карточка Apple Card / Wallet */
   .wallet-card {
     background: linear-gradient(145deg, #1C1C1E 0%, #2C2C2E 55%, #1A1A1C 100%);
     color: #FFFFFF;
@@ -339,24 +235,13 @@
     background: radial-gradient(circle, rgba(52, 199, 89, 0.22) 0%, transparent 70%);
     pointer-events: none;
   }
-  .wallet-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding-bottom: 16px;
-    border-bottom: 0.5px solid rgba(255, 255, 255, 0.14);
-  }
+  .wallet-top { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 16px; border-bottom: 0.5px solid rgba(255, 255, 255, 0.14); }
   .wallet-kicker { font-size: 12.5px; color: rgba(235, 235, 245, 0.65); font-weight: 500; }
   .wallet-pay { font-size: 34px; font-weight: 800; letter-spacing: -1px; margin-top: 2px; }
-  .wallet-sub { font-size: 13px; color: var(--green); font-weight: 600; margin-top: 2px; }
+  .wallet-date { font-size: 13px; color: rgba(235, 235, 245, 0.8); font-weight: 500; margin-top: 3px; }
+  .wallet-sub { font-size: 12.5px; color: var(--green); font-weight: 600; margin-top: 2px; }
 
-  .wallet-chip {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    padding: 8px 12px;
-    border-radius: 14px;
-    text-align: right;
-  }
+  .wallet-chip { background: rgba(255, 255, 255, 0.1); padding: 8px 12px; border-radius: 14px; text-align: right; }
   .wallet-chip span { display: block; font-size: 11px; color: rgba(235, 235, 245, 0.65); }
   .wallet-chip b { font-size: 14.5px; color: #FFD60A; }
 
@@ -368,7 +253,6 @@
   .split-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; }
   .split-cols b { display: block; font-size: 15.5px; color: #fff; margin-top: 2px; }
 
-  /* Кольцевая диаграмма */
   .donut-row { display: flex; align-items: center; gap: 20px; }
   .donut-wrap { width: 92px; height: 92px; flex-shrink: 0; }
   .donut-legend { display: flex; flex-direction: column; gap: 12px; }
@@ -378,17 +262,11 @@
   .dl-item b { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
 
   .stats-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-  .stat-tile {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 16px;
-    box-shadow: var(--shadow-card);
-  }
+  .stat-tile { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-card); }
   .stat-tile span { display: block; font-size: 12px; color: var(--sub); font-weight: 600; }
   .stat-tile b { display: block; font-size: 19px; font-weight: 800; margin-top: 4px; letter-spacing: -0.4px; }
   .stat-tile small { display: block; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
 
-  /* Тактильные кнопки iOS */
   .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
   .btn {
     border: none;
@@ -409,71 +287,47 @@
   .btn-tint { background: var(--blue-soft); color: var(--blue); }
   .btn-gray { background: var(--surface); color: var(--text); }
 
-  /* Список досрочек */
-  .ep-item {
+  .ep-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface); padding: 12px 14px; border-radius: var(--radius-md); margin-bottom: 8px; }
+  .ep-del { border: none; background: rgba(255, 59, 48, 0.12); color: var(--red); width: 28px; height: 28px; border-radius: 50%; font-weight: 700; cursor: pointer; }
+
+  /* Плашка актуальности над графиком */
+  .actual-banner {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.4;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    background: var(--surface);
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    margin-bottom: 8px;
-  }
-  .ep-del {
-    border: none;
-    background: rgba(255, 59, 48, 0.12);
-    color: var(--red);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  /* Segmented Control iOS */
-  .ios-segments {
-    display: flex;
-    gap: 4px;
-    background: var(--surface);
-    padding: 4px;
-    border-radius: 12px;
-    overflow-x: auto;
+    align-items: flex-start;
+    gap: 10px;
     margin-bottom: 14px;
-    scrollbar-width: none;
   }
-  .ios-segments::-webkit-scrollbar { display: none; }
-  .seg-tab {
+  .actual-banner button {
     border: none;
     background: transparent;
-    color: var(--sub);
-    padding: 7px 14px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
+    color: var(--amber-text);
+    font-weight: 700;
     cursor: pointer;
-    white-space: nowrap;
-    transition: 0.15s;
-  }
-  .seg-tab.active {
-    background: #FFFFFF;
-    color: var(--text);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    font-size: 14px;
   }
 
-  .sched-wrap { max-height: 380px; overflow-y: auto; border-radius: 14px; border: 1px solid var(--sep); }
+  .ios-segments { display: flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 12px; overflow-x: auto; margin-bottom: 12px; scrollbar-width: none; }
+  .ios-segments::-webkit-scrollbar { display: none; }
+  .seg-tab { border: none; background: transparent; color: var(--sub); padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .seg-tab.active { background: #FFFFFF; color: var(--text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+
+  .sched-wrap { max-height: 46vh; overflow-y: auto; border-radius: 14px; border: 1px solid var(--sep); background: #fff; }
   table.sched-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right; }
-  table.sched-table th { position: sticky; top: 0; background: #FAFAFC; color: var(--sub); font-weight: 600; padding: 10px; font-size: 11.5px; border-bottom: 1px solid var(--sep); }
+  table.sched-table th { position: sticky; top: 0; background: #FAFAFC; color: var(--sub); font-weight: 600; padding: 10px; font-size: 11.5px; border-bottom: 1px solid var(--sep); z-index: 2; }
   table.sched-table th:first-child, table.sched-table td:first-child { text-align: left; }
   table.sched-table td { padding: 10px; border-bottom: 0.5px solid var(--sep); white-space: nowrap; }
   table.sched-table tr.year-row td { background: var(--surface); font-weight: 700; text-align: center; font-size: 12px; color: var(--sub); padding: 6px; }
   table.sched-table tr.has-extra { background: rgba(52, 199, 89, 0.08); }
   .extra-pill { display: inline-block; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; margin-left: 5px; }
 
-  /* Модули и донаты */
-  .mod-item {
-    padding: 14px 0;
-    border-bottom: 0.5px solid var(--sep);
-  }
+  .mod-item { padding: 14px 0; border-bottom: 0.5px solid var(--sep); }
   .mod-item:last-child { border-bottom: none; padding-bottom: 0; }
   .mod-item:first-child { padding-top: 0; }
   .mod-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -489,54 +343,19 @@
 
   .footer-copy { text-align: center; padding: 18px 8px; font-size: 12px; color: var(--sub); }
 
-  /* iOS Bottom Sheet */
-  .sheet-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 100;
-  }
-  @media (min-width: 600px) { .sheet-bg { align-items: center; padding: 16px; } }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
+  @media (min-width: 640px) { .sheet-bg { align-items: center; padding: 16px; } }
   .sheet-bg.open { display: flex; }
 
-  .sheet {
-    background: var(--bg);
-    width: 100%;
-    max-width: 440px;
-    border-radius: 26px 26px 0 0;
-    padding: 10px 18px 28px;
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (min-width: 600px) { .sheet { border-radius: 26px; } }
-  @keyframes slideUp { from { transform: translateY(24px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
-
+  .sheet { background: var(--bg); width: 100%; max-width: 460px; border-radius: 26px 26px 0 0; padding: 10px 18px 26px; max-height: 92vh; overflow-y: auto; }
+  .sheet.sheet-wide { max-width: 680px; }
+  @media (min-width: 640px) { .sheet { border-radius: 26px; } }
   .sheet-grabber { width: 38px; height: 5px; background: rgba(60, 60, 67, 0.22); border-radius: 99px; margin: 0 auto 14px; }
-  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .sheet-head h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .sheet-head h3 { font-size: 19px; font-weight: 700; }
   .sheet-close { border: none; background: rgba(120,120,128,0.16); color: var(--sub); width: 30px; height: 30px; border-radius: 50%; font-weight: 700; cursor: pointer; }
 
-  .toast {
-    position: fixed;
-    top: 68px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(28, 28, 30, 0.92);
-    backdrop-filter: blur(16px);
-    color: #fff;
-    padding: 10px 20px;
-    border-radius: 99px;
-    font-size: 13.5px;
-    font-weight: 600;
-    display: none;
-    z-index: 200;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-  }
+  .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: rgba(28, 28, 30, 0.92); color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 13.5px; font-weight: 600; display: none; z-index: 200; }
 </style>
 </head>
 <body>
@@ -589,7 +408,7 @@
           <input type="range" class="ios-slider" id="debtRange" value="405936" min="50000" max="20000000" step="50000" oninput="syncFromRange('debt')">
         </div>
 
-        <div class="row-2">
+        <div class="row-2" style="margin-bottom:12px;">
           <div class="form-block" style="margin-bottom:0;">
             <div class="form-top"><span class="form-label">Ставка</span></div>
             <div class="form-input-row">
@@ -612,11 +431,24 @@
           </div>
         </div>
 
-        <div class="form-block" style="margin-top:12px; margin-bottom:0;">
-          <div class="form-top"><span class="form-label">День ежемесячного платежа (1–28)</span></div>
-          <div class="form-input-row">
-            <input type="number" class="form-input" id="payDayInput" value="18" min="1" max="28" oninput="recalc()">
-            <span class="form-unit">число</span>
+        <div class="row-2">
+          <div class="form-block" style="margin-bottom:0;">
+            <div class="form-top">
+              <span class="form-label">Платёж сейчас</span>
+              <span class="form-meta" id="payModeTag" style="cursor:pointer;" onclick="resetCustomPayment()">Авто</span>
+            </div>
+            <div class="form-input-row">
+              <input type="number" class="form-input" id="currentPayInput" value="28765" min="100" step="100" oninput="onCustomPayInput()">
+              <span class="form-unit">₽</span>
+            </div>
+          </div>
+
+          <div class="form-block" style="margin-bottom:0;">
+            <div class="form-top"><span class="form-label">День платежа</span></div>
+            <div class="form-input-row">
+              <input type="number" class="form-input" id="payDayInput" value="18" min="1" max="28" oninput="recalc()">
+              <span class="form-unit">число</span>
+            </div>
           </div>
         </div>
 
@@ -682,6 +514,7 @@
           <div>
             <div class="wallet-kicker">Ежемесячный платёж сейчас</div>
             <div class="wallet-pay" id="monthlyPay">0 ₽</div>
+            <div class="wallet-date" id="nextPayDateText">Спишется 18 декабря</div>
             <div class="wallet-sub" id="newMonthlyPay">Стандартный платёж</div>
           </div>
           <div class="wallet-chip">
@@ -741,32 +574,9 @@
       </div>
 
       <div class="btn-row">
-        <button class="btn btn-green" onclick="downloadScheduleCSV()">⬇ Скачать график</button>
-        <button class="btn btn-blue" onclick="openAddEpModal()">＋ Досрочка</button>
+        <button class="btn btn-blue" onclick="openScheduleModal()">📅 График платежей</button>
+        <button class="btn btn-green" onclick="openAddEpModal()">＋ Досрочка</button>
       </div>
-    </div>
-  </div>
-
-  <!-- ГРАФИК ПЛАТЕЖЕЙ -->
-  <div class="card">
-    <div class="card-head">
-      <div class="card-title">График платежей</div>
-      <span class="card-badge" id="schedCountBadge">0 платежей</span>
-    </div>
-    <div class="ios-segments" id="yearTabs"></div>
-    <div class="sched-wrap">
-      <table class="sched-table">
-        <thead>
-          <tr>
-            <th>Дата</th>
-            <th>Платёж</th>
-            <th>Проценты</th>
-            <th>Долг</th>
-            <th>Остаток</th>
-          </tr>
-        </thead>
-        <tbody id="schedBody"></tbody>
-      </table>
     </div>
   </div>
 
@@ -838,9 +648,9 @@
   <div class="footer-copy">© 2026 Ипотечный Стратег • Станислав Андреевич (Exkluzive88)</div>
 </div>
 
-<!-- iOS Bottom Sheet -->
+<!-- Универсальная шторка iOS -->
 <div class="sheet-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
-  <div class="sheet">
+  <div class="sheet" id="modalSheet">
     <div class="sheet-grabber"></div>
     <div id="modalBody"></div>
   </div>
@@ -870,23 +680,25 @@ const BANK_META = {
 };
 
 const MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const FREQ_LABELS = { once: "Разово", monthly: "Ежемесячно", quarterly: "Раз в 3 мес.", halfyear: "Раз в полгода", yearly: "Раз в год" };
-const GOAL_LABELS = { term: "Срок", payment: "Платёж", hybrid: "Гибрид" };
+const GOAL_LABELS = { term: "Уменьшить срок", payment: "Уменьшить платёж", hybrid: "Гибрид" };
 
 let state = {
   bank: 'sber', sberDeferred: false, deferredAmount: 85000,
   matcapEnabled: false, matcapAmount: 450000,
   debt: 405936, rate: 18.2, months: 16, payDay: 18,
+  customPayment: null,
   earlyPayments: [], selectedYear: 'all', unlocked: {}, donateAmt: 200
 };
-let lastSchedule = [];
+let lastRes = null;
 
 try {
-  const saved = localStorage.getItem('ipoteka_ios_v2');
+  const saved = localStorage.getItem('ipoteka_ios_v4');
   if (saved) state = { ...state, ...JSON.parse(saved) };
 } catch (e) {}
 
-function saveState() { try { localStorage.setItem('ipoteka_ios_v2', JSON.stringify(state)); } catch (e) {} }
+function saveState() { try { localStorage.setItem('ipoteka_ios_v4', JSON.stringify(state)); } catch (e) {} }
 function fmt(num) { return Math.round(num).toLocaleString('ru-RU') + ' ₽'; }
 function formatMonths(m) {
   const y = Math.floor(m / 12), rem = m % 12;
@@ -894,6 +706,31 @@ function formatMonths(m) {
   if (y > 0) r.push(y + (y === 1 ? ' год' : y < 5 ? ' года' : ' лет'));
   if (rem > 0) r.push(rem + ' мес.');
   return r.length ? r.join(' ') : '0 мес.';
+}
+
+function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0); }
+
+// Точный банковский расчёт процентов по календарным дням (с учётом 28/29/30/31 и високосных лет)
+function calcExactInterest(balance, annualRate, prevDate, currDate) {
+  if (balance <= 0 || annualRate <= 0) return 0;
+  const r = annualRate / 100;
+  const y1 = prevDate.getFullYear(), y2 = currDate.getFullYear();
+  const msDay = 86400000;
+  if (y1 === y2) {
+    const days = Math.max(1, Math.round((currDate - prevDate) / msDay));
+    return balance * r * (days / (isLeap(y1) ? 366 : 365));
+  }
+  const endOfY1 = new Date(y1, 11, 31);
+  const d1 = Math.max(0, Math.round((endOfY1 - prevDate) / msDay));
+  const d2 = Math.max(0, Math.round((currDate - endOfY1) / msDay));
+  return balance * r * (d1 / (isLeap(y1) ? 366 : 365) + d2 / (isLeap(y2) ? 366 : 365));
+}
+
+function getNextPaymentDate(payDay) {
+  const now = new Date();
+  let y = now.getFullYear(), m = now.getMonth();
+  if (now.getDate() >= payDay) { m++; if (m > 11) { m = 0; y++; } }
+  return new Date(y, m, payDay);
 }
 
 function updateSliderFill(el) {
@@ -931,12 +768,14 @@ function renderCoopContacts() {
 }
 
 function syncFromInput(t) {
+  state.customPayment = null;
   if (t === 'debt') { state.debt = Math.max(10000, Number(document.getElementById('debtInput').value) || 0); const r = document.getElementById('debtRange'); r.value = Math.min(20000000, state.debt); updateSliderFill(r); }
   if (t === 'rate') { state.rate = Math.max(0.1, Number(document.getElementById('rateInput').value) || 0.1); const r = document.getElementById('rateRange'); r.value = Math.min(30, state.rate); updateSliderFill(r); }
   if (t === 'months') { state.months = Math.max(1, Number(document.getElementById('monthsInput').value) || 1); const r = document.getElementById('monthsRange'); r.value = Math.min(360, state.months); updateSliderFill(r); }
   recalc();
 }
 function syncFromRange(t) {
+  state.customPayment = null;
   const r = document.getElementById(t + 'Range');
   updateSliderFill(r);
   if (t === 'debt') { state.debt = Number(r.value); document.getElementById('debtInput').value = state.debt; }
@@ -944,6 +783,13 @@ function syncFromRange(t) {
   if (t === 'months') { state.months = Number(r.value); document.getElementById('monthsInput').value = state.months; }
   recalc();
 }
+
+function onCustomPayInput() {
+  const val = Number(document.getElementById('currentPayInput').value) || 0;
+  state.customPayment = val > 0 ? val : null;
+  recalc(true);
+}
+function resetCustomPayment() { state.customPayment = null; recalc(); showToast('Платёж рассчитан автоматически'); }
 
 function onBankChange() {
   state.bank = document.getElementById('bankSelect').value;
@@ -961,7 +807,9 @@ function toggleDeferredInput() { state.sberDeferred = document.getElementById('s
 function toggleMatcap() { state.matcapEnabled = document.getElementById('matcapCheck').checked; document.getElementById('matcapWrap').style.display = state.matcapEnabled ? 'block' : 'none'; recalc(); }
 
 function openAddEpModal() {
-  const now = new Date(), curY = now.getFullYear(), curM = now.getMonth();
+  document.getElementById('modalSheet').classList.remove('sheet-wide');
+  const nextD = getNextPaymentDate(state.payDay);
+  const curY = nextD.getFullYear(), curM = nextD.getMonth();
   let yOpts = ''; for (let y = curY; y <= curY + 20; y++) yOpts += `<option value="${y}">${y}</option>`;
   let mOpts = MONTHS_RU.map((m, i) => `<option value="${i}" ${i === curM ? 'selected' : ''}>${m}</option>`).join('');
 
@@ -993,11 +841,11 @@ function openAddEpModal() {
     </div>
     <div class="row-2" style="margin-bottom:16px;">
       <div class="form-block" style="background:#fff; margin-bottom:0;">
-        <div class="form-top"><span class="form-label">Год начала</span></div>
+        <div class="form-top"><span class="form-label">Год первого платежа</span></div>
         <select class="form-select" id="mEpYear">${yOpts}</select>
       </div>
       <div class="form-block" style="background:#fff; margin-bottom:0;">
-        <div class="form-top"><span class="form-label">Месяц начала</span></div>
+        <div class="form-top"><span class="form-label">Месяц</span></div>
         <select class="form-select" id="mEpMonth">${mOpts}</select>
       </div>
     </div>
@@ -1043,16 +891,27 @@ function calcAnnuity(principal, annualRate, months) {
 
 function simulateMortgage() {
   const P0 = state.debt, rate = state.rate, n = state.months;
-  const basePmt = calcAnnuity(P0, rate, n);
+  const autoPmt = calcAnnuity(P0, rate, n);
+  const basePmt = (state.customPayment && state.customPayment > 0) ? state.customPayment : autoPmt;
 
+  const firstPayDate = getNextPaymentDate(state.payDay);
+  const startYear = firstPayDate.getFullYear(), startMonth = firstPayDate.getMonth();
+
+  // Базовая переплата по точным календарным дням
   let balBase = P0, totalIntBase = 0;
-  for (let m = 1; m <= n; m++) {
-    const intM = balBase * (rate / 100 / 12);
-    let bodyM = Math.min(balBase, basePmt - intM);
+  let prevBaseD = new Date(startYear, startMonth - 1, state.payDay);
+  for (let m = 0; m < 600; m++) {
+    const currD = new Date(startYear, startMonth + m, state.payDay);
+    const intM = calcExactInterest(balBase, rate, prevBaseD, currD);
+    let bodyM = Math.max(0, basePmt - intM);
+    if (bodyM <= 0) { totalIntBase = intM * n; break; }
+    if (bodyM > balBase) bodyM = balBase;
     totalIntBase += intM; balBase -= bodyM;
+    prevBaseD = currD;
     if (balBase <= 0.5) break;
   }
 
+  // График с досрочками по точным календарным дням
   let bal = P0;
   let deferredLeft = (state.bank === 'sber' && state.sberDeferred) ? state.deferredAmount : 0;
   let currentPmt = basePmt, totalInt = 0;
@@ -1063,16 +922,13 @@ function simulateMortgage() {
     currentPmt = bal > 0 ? calcAnnuity(bal, rate, n) : 0;
   }
 
-  const now = new Date();
-  let startYear = now.getFullYear(), startMonth = now.getMonth() + 1;
-  if (startMonth > 11) { startMonth = 0; startYear++; }
-
-  for (let m = 0; m < n; m++) {
+  let prevD = new Date(startYear, startMonth - 1, state.payDay);
+  for (let m = 0; m < 600; m++) {
     if (bal <= 0.5) break;
-    const d = new Date(startYear, startMonth + m, 1);
-    const y = d.getFullYear(), mo = d.getMonth();
+    const currD = new Date(startYear, startMonth + m, state.payDay);
+    const y = currD.getFullYear(), mo = currD.getMonth();
 
-    const intM = bal * (rate / 100 / 12);
+    const intM = calcExactInterest(bal, rate, prevD, currD);
     let bodyReg = Math.max(0, currentPmt - intM);
     if (bodyReg > bal) bodyReg = bal;
     let pmtTotal = intM + bodyReg;
@@ -1110,21 +966,73 @@ function simulateMortgage() {
       payment: pmtTotal + extraBody, interest: intM,
       principal: bodyReg + extraBody, extra: extraBody, balance: Math.max(0, bal)
     });
+
+    prevD = currD;
+    if (bodyReg <= 0 && extraBody <= 0) break;
   }
 
-  return { basePmt, newPmt: currentPmt, totalIntBase, totalInt, savedMoney: Math.max(0, totalIntBase - totalInt), savedMonths: Math.max(0, n - schedule.length), schedule };
+  return {
+    basePmt, autoPmt, newPmt: currentPmt, totalIntBase, totalInt,
+    savedMoney: Math.max(0, totalIntBase - totalInt),
+    savedMonths: Math.max(0, n - schedule.length),
+    firstPayDate, schedule
+  };
 }
 
-function renderSchedule(schedule) {
-  lastSchedule = schedule;
-  document.getElementById('schedCountBadge').innerText = `${schedule.length} платежей`;
+function openScheduleModal() {
+  if (!lastRes) return;
+  document.getElementById('modalSheet').classList.add('sheet-wide');
+  const todayStr = new Date().toLocaleDateString('ru-RU');
+  const schedule = lastRes.schedule;
   const years = [...new Set(schedule.map(r => r.year))];
   if (state.selectedYear !== 'all' && !years.includes(Number(state.selectedYear))) state.selectedYear = 'all';
 
-  document.getElementById('yearTabs').innerHTML =
-    `<button class="seg-tab ${state.selectedYear==='all'?'active':''}" onclick="setYearFilter('all')">Весь срок</button>` +
-    years.map(y => `<button class="seg-tab ${String(state.selectedYear)===String(y)?'active':''}" onclick="setYearFilter(${y})">${y}</button>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <div class="sheet-head">
+      <h3>График платежей (${schedule.length})</h3>
+      <button class="sheet-close" onclick="closeModal()">✕</button>
+    </div>
 
+    <div class="actual-banner" id="actualBanner">
+      <span>⚠️ <b>Данные актуальны на ${todayStr}</b><br>Расчёт по точным календарным дням, может незначительно отличаться от итогового графика банка.</span>
+      <button onclick="document.getElementById('actualBanner').style.display='none'">✕</button>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button class="btn btn-green" onclick="downloadScheduleCSV()">⬇ Скачать график</button>
+      <button class="btn btn-tint" onclick="openAddEpModal()">＋ Досрочное погашение</button>
+    </div>
+
+    <div class="ios-segments" id="modalYearTabs"></div>
+    <div class="sched-wrap">
+      <table class="sched-table">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Платёж</th>
+            <th>Проценты</th>
+            <th>Основной долг</th>
+            <th>Остаток долга</th>
+          </tr>
+        </thead>
+        <tbody id="modalSchedBody"></tbody>
+      </table>
+    </div>
+  `;
+  renderModalScheduleRows();
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function renderModalScheduleRows() {
+  if (!lastRes) return;
+  const schedule = lastRes.schedule;
+  const years = [...new Set(schedule.map(r => r.year))];
+  const tabsEl = document.getElementById('modalYearTabs');
+  if (tabsEl) {
+    tabsEl.innerHTML =
+      `<button class="seg-tab ${state.selectedYear==='all'?'active':''}" onclick="setYearFilter('all')">Весь срок</button>` +
+      years.map(y => `<button class="seg-tab ${String(state.selectedYear)===String(y)?'active':''}" onclick="setYearFilter(${y})">${y}</button>`).join('');
+  }
   const filtered = state.selectedYear === 'all' ? schedule : schedule.filter(r => r.year === Number(state.selectedYear));
   let html = '', lastY = null;
   filtered.forEach(r => {
@@ -1139,22 +1047,23 @@ function renderSchedule(schedule) {
       </tr>
     `;
   });
-  document.getElementById('schedBody').innerHTML = html || `<tr><td colspan="5" style="text-align:center; padding:16px;">Нет платежей</td></tr>`;
+  const bodyEl = document.getElementById('modalSchedBody');
+  if (bodyEl) bodyEl.innerHTML = html || `<tr><td colspan="5" style="text-align:center; padding:16px;">Нет платежей</td></tr>`;
 }
 
-function setYearFilter(y) { state.selectedYear = y; renderSchedule(lastSchedule); }
+function setYearFilter(y) { state.selectedYear = y; renderModalScheduleRows(); }
 
 function downloadScheduleCSV() {
-  if (!lastSchedule.length) return;
+  if (!lastRes || !lastRes.schedule.length) return;
   let csv = '\uFEFFГод;Месяц;Платёж (₽);Проценты (₽);Основной долг (₽);Остаток долга (₽)\n';
-  lastSchedule.forEach(r => { csv += `${r.year};${r.monthName};${Math.round(r.payment)};${Math.round(r.interest)};${Math.round(r.principal)};${Math.round(r.balance)}\n`; });
+  lastRes.schedule.forEach(r => { csv += `${r.year};${r.monthName};${Math.round(r.payment)};${Math.round(r.interest)};${Math.round(r.principal)};${Math.round(r.balance)}\n`; });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'grafik_ipoteki.csv'; a.click();
   showToast('График сохранён (CSV)');
 }
 
-function recalc() {
+function recalc(keepPayInput = false) {
   state.debt = Number(document.getElementById('debtInput').value) || 0;
   state.rate = Number(document.getElementById('rateInput').value) || 0;
   state.months = Math.max(1, Number(document.getElementById('monthsInput').value) || 1);
@@ -1166,18 +1075,25 @@ function recalc() {
   document.getElementById('ratePreview').innerText = state.rate + '%';
 
   const res = simulateMortgage();
-  const dailyBefore = (state.debt * (state.rate / 100)) / 365;
-  const today = new Date().getDate();
-  let daysPassed = today >= state.payDay ? (today - state.payDay) : (30 - state.payDay + today);
+  lastRes = res;
+
+  if (!keepPayInput) document.getElementById('currentPayInput').value = Math.round(res.basePmt);
+  document.getElementById('payModeTag').innerText = state.customPayment ? 'Свой (сбросить)' : 'Авто';
+
+  const now = new Date();
+  const dailyBefore = (state.debt * (state.rate / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
+  let daysPassed = now.getDate() >= state.payDay ? (now.getDate() - state.payDay) : (30 - state.payDay + now.getDate());
   if (daysPassed === 0) daysPassed = 1;
   const accrued = dailyBefore * daysPassed;
 
   document.getElementById('monthlyPay').innerText = fmt(res.basePmt);
+  document.getElementById('nextPayDateText').innerText = `Спишется ${res.firstPayDate.getDate()} ${MONTHS_GEN[res.firstPayDate.getMonth()]}`;
   document.getElementById('newMonthlyPay').innerText = res.savedMonths > 0
-    ? `Срок короче на ${formatMonths(res.savedMonths)}` : `Стандартный аннуитетный платёж`;
+    ? `Срок короче на ${formatMonths(res.savedMonths)}` : `Ежемесячный платёж по графику`;
   document.getElementById('dailyNow').innerText = fmt(dailyBefore);
 
-  const firstInt = state.debt * (state.rate / 100 / 12);
+  const firstRow = res.schedule[0] || { interest: 0, principal: 0 };
+  const firstInt = firstRow.interest;
   const firstBody = Math.max(0, res.basePmt - firstInt);
   const bodyPct = Math.round((firstBody / Math.max(1, firstInt + firstBody)) * 100);
   document.getElementById('splitRatioText').innerText = `${bodyPct}% долг / ${100 - bodyPct}% проценты`;
@@ -1198,7 +1114,6 @@ function recalc() {
   document.getElementById('cycleText').innerText = `${daysPassed} дн. с ${state.payDay}-го числа`;
   document.getElementById('overdraftWarn').innerText = `В дату платежа (${state.payDay}-го числа) на счёте должно быть не меньше ${fmt(res.basePmt)}.`;
 
-  renderSchedule(res.schedule);
   updateUnlockedContent(res, dailyBefore);
   saveState();
 }
@@ -1218,6 +1133,7 @@ function updateUnlockedContent(res, dailyBefore) {
 }
 
 function openPrivacyModal() {
+  document.getElementById('modalSheet').classList.remove('sheet-wide');
   document.getElementById('modalBody').innerHTML = `
     <div class="sheet-head"><h3>🔒 100% анонимность</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
     <div class="card" style="margin-bottom:14px; font-size:14px; color:var(--sub);">Все расчёты и график хранятся только в вашем браузере. Без регистрации, подписок и передачи данных.</div>
@@ -1227,6 +1143,7 @@ function openPrivacyModal() {
 }
 
 function openPayModal(modId, title, price) {
+  document.getElementById('modalSheet').classList.remove('sheet-wide');
   document.getElementById('modalBody').innerHTML = `
     <div class="sheet-head"><h3>${title} · ${price} ₽</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
     <div class="card" style="margin-bottom:14px;">
