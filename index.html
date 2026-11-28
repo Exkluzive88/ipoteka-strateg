@@ -1118,18 +1118,68 @@ function recalc(keepPayInput = false) {
   saveState();
 }
 
+function downloadDoc(filename, text) {
+  const blob = new Blob(['\uFEFF' + text], { type: 'application/msword;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename + '.doc';
+  a.click();
+  showToast('Файл скачан');
+}
+
 function updateUnlockedContent(res, dailyBefore) {
   const isAll = !!state.unlocked['bundle'];
+  const bankName = (BANK_META[state.bank] || BANK_META.sber).shortName;
+
   if (isAll || state.unlocked['strategy']) {
     document.getElementById('mod_strategy').classList.add('mod-unlocked');
-    document.getElementById('content_strategy').innerHTML = `При ставке <b>${state.rate}%</b> выгоднее сокращать срок и вносить досрочку сразу, как появились свободные средства (не дожидаясь даты платежа), чтобы уменьшить начисление <b>${fmt(dailyBefore)}/день</b>.`;
+    document.getElementById('content_strategy').innerHTML = `
+      <b>1. Когда вносить:</b> сразу, как появились свободные деньги (не ждите ${state.payDay}-го числа), чтобы снизить начисление <b>${fmt(dailyBefore)}/день</b>.<br><br>
+      <b>2. Что выбрать:</b> при ставке <b>${state.rate}%</b> выгоднее сокращать <b>срок</b>. Если нет подушки на 3 платежа (${fmt(res.basePmt * 3)}), выбирайте <b>уменьшение платежа</b>, но платите прежнюю сумму.<br><br>
+      <b>3. Нюанс (${bankName}):</b> ${BANK_META[state.bank].tip}
+    `;
   }
+
   if (isAll || state.unlocked['tax']) {
     document.getElementById('mod_tax').classList.add('mod-unlocked');
-    const propTax = Math.min(260000, state.debt * 0.13), intTax = Math.min(390000, res.totalInt * 0.13);
-    document.getElementById('content_tax').innerHTML = `Возврат НДФЛ: жильё <b>${fmt(propTax)}</b> + проценты <b>${fmt(intTax)}</b> = <b>${fmt(propTax + intTax)}</b>.`;
+    const propTax = Math.min(260000, state.debt * 0.13);
+    const intTax = Math.min(390000, res.totalInt * 0.13);
+
+    const tplEarly = `В ${bankName}\nОт: [ФИО]\nПо кредитному договору № [Номер] от [Дата]\n\nЗАЯВЛЕНИЕ\nПрошу направить денежные средства в размере [Сумма] руб., размещённые на счёте № [Номер счёта], на частичное досрочное погашение основного долга с перерасчётом графика в сторону уменьшения срока (или платежа).\n\nДата: ${new Date().toLocaleDateString('ru-RU')}   Подпись: _______`;
+    const tplIns = `В страховую компанию [Название]\nОт: [ФИО], паспорт [Серия/Номер]\n\nЗАЯВЛЕНИЕ\nПрошу расторгнуть договор страхования № [Номер] от [Дата] в связи с полным досрочным погашением кредита (или в период охлаждения) и вернуть неиспользованную часть страховой премии на реквизиты: [БИК, Счёт].\n\nДата: ${new Date().toLocaleDateString('ru-RU')}   Подпись: _______`;
+
+    window._tplEarly = tplEarly;
+    window._tplIns = tplIns;
+
+    document.getElementById('content_tax').innerHTML = `
+      <b>💰 Расчёт возврата НДФЛ:</b><br>
+      Жильё: <b>${fmt(propTax)}</b> + проценты: <b>${fmt(intTax)}</b> = <b>${fmt(propTax + intTax)}</b>.<br><br>
+      <b>📝 Как получить (пошагово):</b><br>
+      1. Зайдите на <b>lkfl2.nalog.ru</b> через Госуслуги.<br>
+      2. Раздел «Получить вычет» → «При покупке недвижимости».<br>
+      3. Прикрепите: ДКП/ДДУ, выписку ЕГРН, кредитный договор и справку о выплаченных процентах из приложения банка.<br><br>
+      <b>📄 Готовые шаблоны заявлений:</b>
+      <div class="btn-row" style="margin:8px 0 6px;">
+        <button class="btn btn-gray" style="padding:8px; font-size:12px;" onclick="copyText(window._tplEarly, 'Шаблон досрочки')">📋 Досрочка</button>
+        <button class="btn btn-tint" style="padding:8px; font-size:12px;" onclick="downloadDoc('zayavlenie_dosrochka', window._tplEarly)">⬇ Word (.doc)</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="btn btn-gray" style="padding:8px; font-size:12px;" onclick="copyText(window._tplIns, 'Шаблон страховки')">📋 Страховка</button>
+        <button class="btn btn-tint" style="padding:8px; font-size:12px;" onclick="downloadDoc('vozvrat_strahovki', window._tplIns)">⬇ Word (.doc)</button>
+      </div>
+    `;
   }
-  if (isAll) document.getElementById('mod_bundle').classList.add('mod-unlocked');
+
+  if (isAll) {
+    document.getElementById('mod_bundle').classList.add('mod-unlocked');
+    if (!document.getElementById('pdfBtnWrap')) {
+      const div = document.createElement('div');
+      div.id = 'pdfBtnWrap';
+      div.style.marginTop = '10px';
+      div.innerHTML = `<button class="btn btn-green" style="width:100%;" onclick="window.print()">🖨️ Сохранить отчёт в PDF</button>`;
+      document.getElementById('mod_bundle').appendChild(div);
+    }
+  }
 }
 
 function openPrivacyModal() {
