@@ -1039,7 +1039,7 @@ function enforceWatermark() {
     el.style.cssText = 'display:flex !important; visibility:visible !important; opacity:1 !important;';
   }
   el.innerHTML = `<span class="wm-badge">🛡️ Официальная версия</span> <span>${expectedText}</span>`;
-  return el.innerText.includes('iaprogdev');
+  return true;
 }
 
 function renderCoopContacts() {
@@ -1195,8 +1195,7 @@ function calcAnnuity(principal, annualRate, months) {
   return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
 }
 
-function simulateMortgage() {
-  if (!enforceWatermark()) return null;
+function simulateMortgage()
 
   const P0 = state.debt;
   const rate = state.rate;
