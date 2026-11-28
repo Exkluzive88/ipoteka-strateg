@@ -895,4 +895,598 @@ const CONFIG = {
 const BANK_META = {
   sber: {
     shortName: "Сбер",
-    color: "#2
+    color: "#21a038",
+    textColor: "#ffffff",
+    symbol: "✓",
+    tip: "💡 <b>Сбербанк:</b> досрочка списывается в любой день (сначала проценты за прошедшие дни, остаток — в тело долга). Если есть «Сниженный платёж», первыми закрываются отсроченные проценты."
+  },
+  tbank: {
+    shortName: "Т-Банк",
+    color: "#ffdd2d",
+    textColor: "#14181f",
+    symbol: "Т",
+    tip: "💡 <b>Т-Банк:</b> списание происходит в любой выбранный день сразу после заявки. Выгоднее вносить деньги в день получения зарплаты, не дожидаясь даты платежа."
+  },
+  vtb: {
+    shortName: "ВТБ",
+    color: "#002882",
+    textColor: "#ffffff",
+    symbol: "В",
+    tip: "💡 <b>ВТБ:</b> по стандартным условиям деньги резервируются и списываются в дату планового платежа. До этого дня выгоднее держать их на накопительном счёте."
+  },
+  alfa: {
+    shortName: "Альфа",
+    color: "#ef3124",
+    textColor: "#ffffff",
+    symbol: "А",
+    tip: "💡 <b>Альфа-Банк:</b> если подать две заявки на досрочку за один день, банк исполнит <b>только последнюю</b>, а первая отменится. Подавайте одной общей суммой."
+  },
+  domrf: {
+    shortName: "ДОМ.РФ",
+    color: "#8cc63f",
+    textColor: "#14181f",
+    symbol: "⌂",
+    tip: "💡 <b>ДОМ.РФ:</b> досрочное погашение доступно в любой день с пересчётом процентов за фактическое число дней пользования кредитом."
+  }
+};
+
+function renderCoopContacts() {
+  const box = document.getElementById('coopLinks');
+  box.innerHTML = `
+    <a class="coop-btn" href="https://t.me/${CONFIG.tgUsername}" target="_blank">✈️ Telegram автора</a>
+    <a class="coop-btn" href="${CONFIG.vkLink}" target="_blank">💬 Написать во ВК</a>
+    <button class="coop-btn" style="grid-column: span 2;" onclick="copyText('${CONFIG.email}', 'Email для предложений')">✉️ Почта: ${CONFIG.email}</button>
+  `;
+}
+
+let state = {
+  bank: 'sber',
+  sberDeferred: false,
+  deferredAmount: 85000,
+  matcapEnabled: false,
+  matcapAmount: 690266,
+  debt: 4500000,
+  rate: 12.0,
+  months: 180,
+  payDay: 15,
+  depositRate: 19.0,
+  mode: 'term',
+  earlyPayments: [
+    { id: 1, freq: 'monthly', amount: 15000 },
+    { id: 2, freq: 'once', amount: 100000 }
+  ],
+  unlocked: {},
+  donateAmt: 200
+};
+
+try {
+  const saved = localStorage.getItem('ipoteka_clean_v1');
+  if (saved) state = { ...state, ...JSON.parse(saved) };
+} catch (e) {}
+
+function saveState() {
+  try { localStorage.setItem('ipoteka_clean_v1', JSON.stringify(state)); } catch (e) {}
+}
+
+function fmt(num) { return Math.round(num).toLocaleString('ru-RU') + ' ₽'; }
+
+function formatMonths(m) {
+  const y = Math.floor(m / 12);
+  const rem = m % 12;
+  let res = [];
+  if (y > 0) res.push(y + (y === 1 ? ' год' : y < 5 ? ' года' : ' лет'));
+  if (rem > 0) res.push(rem + ' мес.');
+  return res.length ? res.join(' ') : '0 мес.';
+}
+
+function syncFromInput(type) {
+  if (type === 'debt') {
+    state.debt = Math.max(50000, Number(document.getElementById('debtInput').value) || 0);
+    document.getElementById('debtRange').value = Math.min(20000000, state.debt);
+  }
+  recalc();
+}
+
+function syncFromRange(type) {
+  if (type === 'debt') {
+    state.debt = Number(document.getElementById('debtRange').value);
+    document.getElementById('debtInput').value = state.debt;
+  }
+  recalc();
+}
+
+function applyBankBadgeUI(bankKey) {
+  const meta = BANK_META[bankKey] || BANK_META.sber;
+  document.documentElement.style.setProperty('--bank-accent', meta.color);
+
+  const hIcon = document.getElementById('headerBankIcon');
+  hIcon.style.background = meta.color;
+  hIcon.style.color = meta.textColor;
+  hIcon.innerText = meta.symbol;
+  document.getElementById('headerBankName').innerText = meta.shortName;
+
+  const sIcon = document.getElementById('selectBankIcon');
+  sIcon.style.background = meta.color;
+  sIcon.style.color = meta.textColor;
+  sIcon.innerText = meta.symbol;
+
+  document.getElementById('bankTipBox').innerHTML = meta.tip;
+}
+
+function onBankChange() {
+  state.bank = document.getElementById('bankSelect').value;
+  document.getElementById('sberBox').classList.toggle('active', state.bank === 'sber');
+  applyBankBadgeUI(state.bank);
+  recalc();
+}
+
+function toggleDeferredInput() {
+  state.sberDeferred = document.getElementById('sberDeferredCheck').checked;
+  document.getElementById('deferredWrap').style.display = state.sberDeferred ? 'block' : 'none';
+  recalc();
+}
+
+function toggleMatcap() {
+  state.matcapEnabled = document.getElementById('matcapCheck').checked;
+  document.getElementById('matcapWrap').style.display = state.matcapEnabled ? 'block' : 'none';
+  recalc();
+}
+
+function setMode(mode, btn) {
+  state.mode = mode;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  recalc();
+}
+
+const freqNames = {
+  once: 'Разово сейчас',
+  weekly: 'Каждую неделю',
+  biweekly: 'Раз в 2 недели',
+  monthly: 'Каждый месяц',
+  yearly: 'Раз в год'
+};
+
+function renderEarlyPayments() {
+  const list = document.getElementById('epList');
+  list.innerHTML = '';
+  state.earlyPayments.forEach(ep => {
+    const div = document.createElement('div');
+    div.className = 'ep-item';
+    div.innerHTML = `
+      <div><b>${fmt(ep.amount)}</b> <span style="color:var(--muted); margin-left:4px;">${freqNames[ep.freq]}</span></div>
+      <button class="ep-del" onclick="removeEarlyPayment(${ep.id})">✕</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addEarlyPayment() {
+  const freq = document.getElementById('newEpFreq').value;
+  const amount = Math.max(500, Number(document.getElementById('newEpAmount').value) || 0);
+  state.earlyPayments.push({ id: Date.now(), freq, amount });
+  renderEarlyPayments();
+  recalc();
+}
+
+function removeEarlyPayment(id) {
+  state.earlyPayments = state.earlyPayments.filter(x => x.id !== id);
+  renderEarlyPayments();
+  recalc();
+}
+
+function calcAnnuity(principal, annualRate, months) {
+  if (principal <= 0 || months <= 0) return 0;
+  const r = annualRate / 100 / 12;
+  if (r === 0) return principal / months;
+  return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+}
+
+function simulateMortgage() {
+  const P0 = state.debt;
+  const rate = state.rate;
+  const n = state.months;
+  const basePmt = calcAnnuity(P0, rate, n);
+
+  let balBase = P0;
+  let totalIntBase = 0;
+  const baseCurve = [P0];
+  for (let m = 1; m <= n; m++) {
+    const interest = balBase * (rate / 100 / 12);
+    let body = basePmt - interest;
+    if (body > balBase) body = balBase;
+    totalIntBase += interest;
+    balBase -= body;
+    baseCurve.push(Math.max(0, balBase));
+    if (balBase <= 0.5) break;
+  }
+
+  let bal = P0;
+  let deferredLeft = (state.bank === 'sber' && state.sberDeferred) ? state.deferredAmount : 0;
+  let totalInt = 0;
+  let currentPmt = basePmt;
+  let actualMonths = 0;
+  const earlyCurve = [P0];
+
+  let matcapUsed = 0;
+  if (state.matcapEnabled && state.matcapAmount > 0 && bal > 0) {
+    matcapUsed = Math.min(bal, state.matcapAmount);
+    bal -= matcapUsed;
+    currentPmt = bal > 0 ? calcAnnuity(bal, rate, n) : 0;
+  }
+  const pmtAfterMatcap = currentPmt;
+
+  let onceNowTotal = state.earlyPayments
+    .filter(e => e.freq === 'once')
+    .reduce((acc, e) => acc + e.amount, 0);
+
+  let onceToDeferred = 0;
+  let onceToBody = 0;
+  if (onceNowTotal > 0 && bal > 0) {
+    let avail = onceNowTotal;
+    if (deferredLeft > 0) {
+      onceToDeferred = Math.min(deferredLeft, avail);
+      deferredLeft -= onceToDeferred;
+      avail -= onceToDeferred;
+    }
+    onceToBody = Math.min(bal, avail);
+    bal -= onceToBody;
+    if (state.mode === 'payment' && bal > 0) {
+      currentPmt = calcAnnuity(bal, rate, n);
+    }
+  }
+
+  let monthlyRecurring = 0;
+  state.earlyPayments.forEach(e => {
+    if (e.freq === 'weekly') monthlyRecurring += e.amount * (52 / 12);
+    if (e.freq === 'biweekly') monthlyRecurring += e.amount * (26 / 12);
+    if (e.freq === 'monthly') monthlyRecurring += e.amount;
+    if (e.freq === 'yearly') monthlyRecurring += e.amount / 12;
+  });
+
+  for (let m = 1; m <= n; m++) {
+    if (bal <= 0.5) break;
+    actualMonths = m;
+    const interest = bal * (rate / 100 / 12);
+    totalInt += interest;
+
+    let reqPmt = currentPmt;
+    let bodyFromReg = Math.max(0, reqPmt - interest);
+    if (bodyFromReg > bal) bodyFromReg = bal;
+    bal -= bodyFromReg;
+
+    let extra = monthlyRecurring;
+    if (state.mode === 'hybrid') {
+      extra += Math.max(0, basePmt - currentPmt);
+    }
+
+    if (extra > 0 && bal > 0) {
+      if (deferredLeft > 0) {
+        const payDef = Math.min(deferredLeft, extra);
+        deferredLeft -= payDef;
+        extra -= payDef;
+      }
+      const payBody = Math.min(bal, extra);
+      bal -= payBody;
+
+      if (state.mode === 'payment' || state.mode === 'hybrid') {
+        const leftM = Math.max(1, n - m);
+        currentPmt = calcAnnuity(bal, rate, leftM);
+      }
+    }
+
+    earlyCurve.push(Math.max(0, bal));
+  }
+
+  while (earlyCurve.length < baseCurve.length) earlyCurve.push(0);
+
+  return {
+    basePmt,
+    pmtAfterMatcap,
+    newPmt: currentPmt,
+    totalIntBase,
+    totalInt,
+    savedMoney: Math.max(0, totalIntBase - totalInt),
+    savedMonths: Math.max(0, n - actualMonths),
+    baseCurve,
+    earlyCurve,
+    matcapUsed,
+    onceNowTotal,
+    onceToDeferred,
+    onceToBody,
+    balAfterImmediate: Math.max(0, P0 - matcapUsed - onceToBody)
+  };
+}
+
+function drawChart(baseCurve, earlyCurve) {
+  const svg = document.getElementById('debtChart');
+  const w = 360, h = 125;
+  const maxVal = Math.max(...baseCurve, 1);
+  const len = baseCurve.length;
+
+  const toPoints = (arr) => arr.map((v, i) => {
+    const x = (i / Math.max(1, len - 1)) * w;
+    const y = h - (v / maxVal) * (h - 15) - 5;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+
+  svg.innerHTML = `
+    <line x1="0" y1="${h-5}" x2="${w}" y2="${h-5}" stroke="#e2e8f0" stroke-width="1" />
+    <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4" points="${toPoints(baseCurve)}" />
+    <polyline fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" points="${toPoints(earlyCurve)}" />
+  `;
+}
+
+function recalc() {
+  state.debt = Number(document.getElementById('debtInput').value) || 0;
+  state.rate = Number(document.getElementById('rateInput').value) || 0;
+  state.months = Math.max(1, Number(document.getElementById('monthsInput').value) || 1);
+  state.payDay = Math.min(28, Math.max(1, Number(document.getElementById('payDayInput').value) || 15));
+  state.depositRate = Number(document.getElementById('depositRateInput').value) || 0;
+  state.deferredAmount = Number(document.getElementById('deferredAmount').value) || 0;
+  state.matcapAmount = Number(document.getElementById('matcapAmount').value) || 0;
+
+  document.getElementById('debtLabel').innerText = fmt(state.debt);
+  document.getElementById('ratePreview').innerText = state.rate + '%';
+  document.getElementById('depPreview').innerText = state.depositRate + '%';
+
+  const res = simulateMortgage();
+
+  const dailyBefore = (state.debt * (state.rate / 100)) / 365;
+  const dailyAfter = (res.balAfterImmediate * (state.rate / 100)) / 365;
+  const today = new Date().getDate();
+  let daysPassed = today >= state.payDay ? (today - state.payDay) : (30 - state.payDay + today);
+  if (daysPassed === 0) daysPassed = 1;
+  const accrued = dailyBefore * daysPassed;
+
+  document.getElementById('dailyNow').innerText = fmt(dailyBefore) + ' / день';
+  if (res.onceToBody > 0 || res.matcapUsed > 0) {
+    document.getElementById('dailyAfter').innerText = `После внесения: ${fmt(dailyAfter)} / день (−${fmt(dailyBefore - dailyAfter)}/день)`;
+  } else {
+    document.getElementById('dailyAfter').innerText = `За 30 дней накапает: ${fmt(dailyBefore * 30)}`;
+  }
+  document.getElementById('accruedNow').innerText = fmt(accrued);
+  document.getElementById('cycleBar').style.width = Math.min(100, (daysPassed / 30) * 100) + '%';
+  document.getElementById('cycleText').innerText = `Прошло ${daysPassed} из 30 дн. с даты платежа (${state.payDay}-е число)`;
+
+  const estErrorCost = Math.max(15000, Math.round(res.savedMoney * 0.12));
+  document.getElementById('anchor_strategy').innerText = `💡 Цена ошибки на стратегии и датах: ~${fmt(estErrorCost)}`;
+
+  const eligibleDebt = Math.max(0, state.debt - res.matcapUsed);
+  const propTax = Math.min(260000, eligibleDebt * 0.13);
+  const intTax = Math.min(390000, res.totalInt * 0.13);
+  document.getElementById('anchor_tax').innerText = `💰 Ваш возврат от ФНС по расчёту: ~${fmt(propTax + intTax)}`;
+
+  const bdBox = document.getElementById('immediateBreakdown');
+  if (res.onceNowTotal > 0 || res.matcapUsed > 0) {
+    bdBox.style.display = 'block';
+    let lines = [];
+    if (res.matcapUsed > 0) {
+      lines.push(`• <b>Маткапитал / субсидия (${fmt(res.matcapUsed)}):</b> снизил обязательный платёж с ${fmt(res.basePmt)} до <b>${fmt(res.pmtAfterMatcap)}</b> (срок по закону не меняет).`);
+    }
+    if (res.onceNowTotal > 0) {
+      let s = `• <b>Разовый платёж (${fmt(res.onceNowTotal)}):</b> `;
+      if (res.onceToDeferred > 0) s += `${fmt(res.onceToDeferred)} на отсроченные % Сбера + `;
+      s += `<b>${fmt(res.onceToBody)}</b> в тело долга.`;
+      lines.push(s);
+    }
+    bdBox.innerHTML = lines.join('<br>');
+  } else {
+    bdBox.style.display = 'none';
+  }
+
+  const totalDayNeed = res.basePmt + res.onceNowTotal;
+  document.getElementById('overdraftWarn').innerHTML = `⚠️ <b>Защита от просрочки:</b> досрочный платёж не отменяет ближайший плановый. В дату платежа (${state.payDay}-го числа) на счёте должно быть <b>${fmt(totalDayNeed)}</b>.`;
+
+  document.getElementById('savedMoney').innerText = fmt(res.savedMoney);
+  document.getElementById('savedTime').innerText = res.savedMonths > 0
+    ? `Быстрее на ${formatMonths(res.savedMonths)}`
+    : (res.matcapUsed > 0 ? 'Снижен платёж (маткапитал)' : 'Срок без изменений');
+
+  document.getElementById('monthlyPay').innerText = fmt(res.basePmt);
+  if (res.matcapUsed > 0 || state.mode === 'payment' || state.mode === 'hybrid') {
+    document.getElementById('newMonthlyPay').innerText = `Новый обязательный: ${fmt(res.newPmt)}`;
+  } else {
+    document.getElementById('newMonthlyPay').innerText = `С досрочкой: быстрее закрытие`;
+  }
+
+  const firstInt = state.debt * (state.rate / 100 / 12);
+  const firstBody = Math.max(0, res.basePmt - firstInt);
+  const totalFirst = Math.max(1, firstInt + firstBody);
+  const bodyPct = Math.round((firstBody / totalFirst) * 100);
+  document.getElementById('splitBody').style.width = bodyPct + '%';
+  document.getElementById('splitInt').style.width = (100 - bodyPct) + '%';
+  document.getElementById('bodyPartText').innerText = `Тело: ${fmt(firstBody)} (${bodyPct}%)`;
+  document.getElementById('intPartText').innerText = `Проценты: ${fmt(firstInt)} (${100 - bodyPct}%)`;
+
+  drawChart(res.baseCurve, res.earlyCurve);
+  updateUnlockedContent(res, dailyBefore, propTax, intTax);
+  saveState();
+}
+
+function updateUnlockedContent(res, dailyBefore, propTax, intTax) {
+  const isAll = !!state.unlocked['bundle'];
+
+  if (isAll || state.unlocked['strategy']) {
+    document.getElementById('mod_strategy').classList.add('unlocked');
+    const netDeposit = state.depositRate * 0.87;
+    const isDepositBetter = netDeposit > state.rate;
+    let advice = isDepositBetter
+      ? `✅ <b>Выгоднее копить на вкладе!</b> Ваша ипотека под <b>${state.rate}%</b>, а вклад даёт <b>${state.depositRate}%</b> (чистыми ~${netDeposit.toFixed(1)}%). Разница <b>+${(netDeposit - state.rate).toFixed(1)}%</b> в вашу пользу. Копите свободные деньги на пополняемом вкладе, а при снижении ставок ЦБ закройте долг одной суммой.`
+      : `✅ <b>Выгоднее гасить ипотеку досрочно!</b> Ставка по кредиту (<b>${state.rate}%</b>) выше доходности вкладов. Каждый внесённый рубль экономит вам ${state.rate}% годовых без налогов.`;
+
+    if (res.matcapUsed > 0) {
+      advice += `<br><br>👶 <b>По маткапиталу (${fmt(res.matcapUsed)}):</b> он снизил ваш обязательный платёж до <b>${fmt(res.pmtAfterMatcap)}</b>. Включите режим <b>«Гибрид»</b> и продолжайте платить прежние ${fmt(res.basePmt)} — разница ${fmt(res.basePmt - res.pmtAfterMatcap)}/мес. будет автоматически сокращать срок кредита.`;
+    }
+    if (state.bank === 'sber' && state.sberDeferred && state.deferredAmount > 0) {
+      advice += `<br><br>⚠️ <b>По отсроченным процентам Сбера (${fmt(state.deferredAmount)}):</b> на них не начисляются проценты сверху. Не торопитесь гасить их досрочно, пока ставки по вкладам высокие — подержите деньги на вкладе до 14-го месяца.`;
+    }
+    advice += `<br><br>📅 <b>Лучший день внесения:</b> сразу в день получения зарплаты (для Сбера/Т-Банка), чтобы остановить ежедневное начисление ${fmt(dailyBefore)}/день, или за 1 день до ${state.payDay}-го числа (для ВТБ/Альфы).`;
+    document.getElementById('content_strategy').innerHTML = advice;
+  }
+
+  if (isAll || state.unlocked['stress']) {
+    document.getElementById('mod_stress').classList.add('unlocked');
+    const pillow3 = res.basePmt * 3;
+    const pillow6 = res.basePmt * 6;
+    document.getElementById('content_stress').innerHTML = `
+      <b>🛡️ Ваша безопасная подушка:</b><br>
+      • Минимум (на 3 мес. платежей): <b>${fmt(pillow3)}</b><br>
+      • Оптимально (на 6 мес.): <b>${fmt(pillow6)}</b><br><br>
+      <b>Рекомендация:</b> Пока на накопительном счёте нет суммы <b>${fmt(pillow3)}</b>, выбирайте в банке режим <b>«Уменьшение платежа»</b> (Гибрид), чтобы при форс-мажоре обязательный платёж был минимальным.
+    `;
+  }
+
+  if (isAll || state.unlocked['tax']) {
+    document.getElementById('mod_tax').classList.add('unlocked');
+    document.getElementById('content_tax').innerHTML = `
+      <b>💰 Ваш потенциал налогового вычета (с учётом вычета маткапитала из базы):</b><br>
+      • За покупку жилья (до 260 000 ₽): <b>${fmt(propTax)}</b><br>
+      • За уплаченные проценты (до 390 000 ₽): <b>${fmt(intTax)}</b><br>
+      • <b>Итого можно вернуть от ФНС: ${fmt(propTax + intTax)}</b> (если в браке — оба супруга могут получить по 260 000 ₽!).<br><br>
+      <b>📋 Шаблон заявления в банк:</b><br>
+      <div style="background:var(--surface); padding:10px; border-radius:10px; font-size:11.5px; margin-top:4px;">
+        «Прошу направить денежные средства в размере _____ руб., размещённые на счёте №_____, на частичное досрочное погашение основного долга по кредитному договору №_____ с перерасчётом графика платежей в сторону уменьшения срока/платежа (нужное подчеркнуть).»
+      </div>
+    `;
+  }
+
+  if (isAll || state.unlocked['pdf']) {
+    document.getElementById('mod_pdf').classList.add('unlocked');
+    document.getElementById('content_pdf').innerHTML = `
+      <b>📊 Семейная сводка «До и После»:</b><br>
+      • Остаток долга: ${fmt(state.debt)} под ${state.rate}%<br>
+      • Плановый платёж: ${fmt(res.basePmt)} / мес.<br>
+      • Экономия на процентах: <b>${fmt(res.savedMoney)}</b><br>
+      • Сокращение срока: <b>${formatMonths(res.savedMonths)}</b><br><br>
+      <button class="btn-soft" onclick="window.print()">🖨️ Сохранить в PDF / Распечатать</button>
+    `;
+  }
+
+  if (isAll) document.getElementById('mod_bundle').classList.add('unlocked');
+}
+
+function openPrivacyModal() {
+  document.getElementById('modalBody').innerHTML = `
+    <h3 style="font-size:17px; margin-bottom:8px;">🔒 100% анонимность и честные правила</h3>
+    <div class="honest-box">
+      <ul>
+        <li><b>Ноль слежки:</b> не собираем персональные данные — все расчёты живут только в вашем браузере.</li>
+        <li><b>Фиксированная цена:</b> разовый платёж <b>99 ₽</b>, <b>149 ₽</b>, <b>199 ₽</b> или <b>299 ₽</b> за конкретный разбор. Никаких автосписаний и скрытых тарифов.</li>
+        <li><b>Полный контроль:</b> очистили историю браузера — все данные об ипотеке бесследно удалились.</li>
+      </ul>
+    </div>
+    <button class="btn-buy" onclick="closeModal()">Понятно, спасибо</button>
+  `;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function openPayModal(modId, title, price, valueNote) {
+  document.getElementById('modalBody').innerHTML = `
+    <h3 style="font-size:17px; margin-bottom:4px;">${title}</h3>
+    <div style="font-size:24px; font-weight:800; color:var(--primary); margin-bottom:6px;">${price} ₽ <span style="font-size:12px; color:var(--muted); font-weight:500;">(разовый платёж)</span></div>
+    <div style="background:var(--green-soft); color:var(--green-text); padding:8px 11px; border-radius:10px; font-size:12px; font-weight:700; margin-bottom:10px;">
+      ${valueNote}
+    </div>
+    <div class="honest-box">
+      <b>Как открыть прямо сейчас (без подписок):</b>
+      <ul>
+        <li>Переведите <b>${price} ₽</b> по СБП на номер <b>${CONFIG.sbpPhone}</b> (${CONFIG.sbpBank}) и напишите автору в Telegram/ВК — получите код доступа.</li>
+        <li>Или введите промокод доступа ниже:</li>
+      </ul>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <input type="text" id="promoInput" placeholder="Код доступа" style="background:#fff; padding:9px 11px; font-size:13px;">
+        <button class="btn-buy" style="width:auto; padding:0 14px; background:var(--primary);" onclick="checkPromo('${modId}')">ОК</button>
+      </div>
+    </div>
+    <button class="btn-soft" onclick="unlockModule('${modId}')">🧪 Открыть бесплатно (тестовый режим)</button>
+  `;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function checkPromo(modId) {
+  const val = (document.getElementById('promoInput').value || '').trim().toUpperCase();
+  if (val === CONFIG.promoCode.toUpperCase()) {
+    unlockModule(modId);
+  } else {
+    showToast('Неверный код доступа');
+  }
+}
+
+function unlockModule(modId) {
+  state.unlocked[modId] = true;
+  saveState();
+  closeModal();
+  recalc();
+  showToast('Модуль разблокирован! Спасибо за доверие.');
+}
+
+function selectDonateAmt(amt, el) {
+  state.donateAmt = amt;
+  document.querySelectorAll('.amt-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function copyText(text, label) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast(`${label} скопирован: ${text}`);
+  }).catch(() => {
+    prompt('Скопируйте реквизиты:', text);
+  });
+}
+
+function donateAction(method) {
+  const amt = state.donateAmt;
+  if (method === 'sbp') {
+    document.getElementById('modalBody').innerHTML = `
+      <h3 style="font-size:17px; margin-bottom:8px;">⚡ Перевод по СБП (${amt} ₽)</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Переведите <b>${amt} ₽</b> в приложении вашего банка по номеру телефона:</p>
+      <div style="background:var(--surface); padding:12px; border-radius:14px; margin-bottom:10px;">
+        <div style="font-size:18px; font-weight:800;">${CONFIG.sbpPhone}</div>
+        <div style="font-size:12px; color:var(--muted);">${CONFIG.sbpBank}</div>
+      </div>
+      <button class="btn-buy" style="background:var(--primary);" onclick="copyText('${CONFIG.sbpPhone}', 'Номер СБП')">📋 Скопировать номер телефона</button>
+    `;
+    document.getElementById('modalBg').classList.add('open');
+  } else if (method === 'card') {
+    copyText(CONFIG.cardNumber, 'Номер карты');
+  } else if (method === 'yoomoney') {
+    window.open(CONFIG.yoomoneyUrl, '_blank');
+  } else if (method === 'stars') {
+    showToast(`Откройте приложение в Telegram или ВК для поддержки на ${amt} ₽`);
+  } else if (method === 'crypto') {
+    document.getElementById('modalBody').innerHTML = `
+      <h3 style="font-size:17px; margin-bottom:8px;">₿ Крипто-поддержка</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Спасибо за вклад в развитие народных сервисов!</p>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:12px; font-weight:700;">USDT (TON / TRC20) / TON:</div>
+        <div style="font-size:11px; background:var(--surface); padding:8px; border-radius:10px; word-break:break-all; margin:4px 0;">${CONFIG.cryptoUsdtTon}</div>
+        <button class="btn-soft" onclick="copyText('${CONFIG.cryptoUsdtTon}', 'Адрес TON/USDT')">📋 Скопировать TON / USDT</button>
+      </div>
+      <div>
+        <div style="font-size:12px; font-weight:700;">Bitcoin (BTC):</div>
+        <div style="font-size:11px; background:var(--surface); padding:8px; border-radius:10px; word-break:break-all; margin:4px 0;">${CONFIG.cryptoBtc}</div>
+        <button class="btn-soft" onclick="copyText('${CONFIG.cryptoBtc}', 'Адрес BTC')">📋 Скопировать BTC</button>
+      </div>
+    `;
+    document.getElementById('modalBg').classList.add('open');
+  }
+}
+
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+// Init
+renderCoopContacts();
+onBankChange();
+renderEarlyPayments();
+recalc();
+</script>
+</body>
+</html>
