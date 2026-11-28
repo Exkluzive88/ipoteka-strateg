@@ -1122,7 +1122,7 @@ function updateUnlockedContent(res, dailyBefore) {
   const isAll = !!state.unlocked['bundle'];
   if (isAll || state.unlocked['strategy']) {
     document.getElementById('mod_strategy').classList.add('mod-unlocked');
-    document.getElementById('content_strategy').innerHTML = `При ставке <b>${state.rate}%</b> выгоднее сокращать срок и вносить досрочку в день зарплаты, останавливая начисление <b>${fmt(dailyBefore)}/день</b>.`;
+    document.getElementById('content_strategy').innerHTML = `При ставке <b>${state.rate}%</b> выгоднее сокращать срок и вносить досрочку сразу, как появились свободные средства (не дожидаясь даты платежа), чтобы уменьшить начисление <b>${fmt(dailyBefore)}/день</b>.`;
   }
   if (isAll || state.unlocked['tax']) {
     document.getElementById('mod_tax').classList.add('mod-unlocked');
