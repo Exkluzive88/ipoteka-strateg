@@ -2,880 +2,851 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ипотечный Стратег — Умное досрочное погашение</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Ипотечный Стратег</title>
 <style>
   :root {
-    --bg: #f6f8fb;
-    --card: #ffffff;
-    --surface: #f1f4f9;
-    --text: #0f172a;
-    --muted: #64748b;
-    --primary: #2563eb;
-    --primary-soft: #eff6ff;
-    --green: #10b981;
-    --green-soft: #ecfdf5;
-    --green-text: #065f46;
-    --amber-soft: #fffbeb;
-    --amber-text: #92400e;
-    --red: #ef4444;
-    --border: rgba(15, 23, 42, 0.06);
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --surface: #F2F2F7;
+    --sep: rgba(60, 60, 67, 0.1);
+    --text: #1D1D1F;
+    --sub: #86868B;
+    --blue: #007AFF;
+    --blue-soft: rgba(0, 122, 255, 0.1);
+    --green: #34C759;
+    --green-soft: rgba(52, 199, 89, 0.12);
+    --orange: #FF9500;
+    --red: #FF3B30;
     --radius-xl: 24px;
     --radius-lg: 18px;
     --radius-md: 14px;
-    --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
-    --bank-accent: #21a038;
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    --bank-accent: #34C759;
   }
 
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
     background: var(--bg);
+    background-image: radial-gradient(circle at 15% 0%, rgba(0, 122, 255, 0.06) 0%, transparent 45%),
+                      radial-gradient(circle at 85% 5%, rgba(52, 199, 89, 0.06) 0%, transparent 45%);
     color: var(--text);
     line-height: 1.45;
-    padding-bottom: 48px;
+    padding-bottom: 64px;
+    min-height: 100vh;
   }
 
-  .app {
-    max-width: 460px;
+  /* Стеклянная шапка iOS */
+  .ios-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(245, 245, 247, 0.72);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border-bottom: 0.5px solid var(--sep);
+  }
+  .ios-nav-inner {
+    max-width: 980px;
     margin: 0 auto;
-    padding: 16px;
-  }
-
-  .header {
+    padding: 12px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    padding: 4px 2px;
   }
-
-  .logo {
-    font-size: 18px;
-    font-weight: 800;
+  .nav-brand {
+    font-size: 17px;
+    font-weight: 700;
     letter-spacing: -0.4px;
     display: flex;
     align-items: center;
     gap: 8px;
   }
-
-  .logo-dot {
+  .nav-dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: var(--bank-accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--bank-accent) 18%, transparent);
-    transition: 0.3s ease;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--bank-accent) 20%, transparent);
+    transition: 0.3s;
   }
-
-  .bank-pill-live {
+  .bank-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 5px 11px 5px 7px;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 5px 12px 5px 6px;
     border-radius: 99px;
-    font-size: 12px;
-    font-weight: 700;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
-
-  .bank-icon-mini {
-    width: 20px;
-    height: 20px;
+  .bank-icon {
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
     font-size: 11px;
-    font-weight: 900;
+    font-weight: 800;
     flex-shrink: 0;
   }
 
-  .privacy-pill {
-    background: var(--green-soft);
-    color: var(--green-text);
-    padding: 10px 14px;
-    border-radius: var(--radius-lg);
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 18px 16px;
   }
 
+  .hero-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 0 4px;
+  }
+  .hero-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.9px;
+  }
+  .anon-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 6px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .anon-pill:active { transform: scale(0.96); }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (min-width: 840px) {
+    .main-grid { grid-template-columns: 1.02fr 0.98fr; gap: 22px; }
+    .col-right { position: sticky; top: 68px; }
+  }
+
+  /* Карточки Apple */
   .card {
     background: var(--card);
     border-radius: var(--radius-xl);
     padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 16px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
   }
-
   .card-title {
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: -0.2px;
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .step-badge {
-    font-size: 11px;
+    font-size: 17px;
     font-weight: 700;
-    color: var(--muted);
-    background: var(--surface);
-    padding: 3px 9px;
-    border-radius: 99px;
+    letter-spacing: -0.3px;
   }
-
-  .daily-card {
-    background: linear-gradient(145deg, #111827 0%, #1e293b 100%);
-    color: #fff;
-    border: none;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .daily-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 14px;
-  }
-
-  .daily-label { font-size: 12px; color: #94a3b8; font-weight: 500; }
-  .daily-big { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; color: #ffffff; margin-top: 2px; }
-  .daily-new { font-size: 12.5px; color: #34d399; font-weight: 600; margin-top: 3px; }
-
-  .progress-wrap {
-    background: rgba(255, 255, 255, 0.1);
-    height: 6px;
-    border-radius: 99px;
-    overflow: hidden;
-    margin: 10px 0 8px;
-  }
-  .progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #38bdf8, #34d399);
-    border-radius: 99px;
-    width: 45%;
-    transition: width 0.3s ease;
-  }
-  .daily-meta { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; }
-
-  .field { margin-bottom: 14px; }
-  .field:last-child { margin-bottom: 0; }
-  .field-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12.5px;
-    color: var(--muted);
-    margin-bottom: 6px;
+  .card-badge {
+    font-size: 12px;
     font-weight: 600;
-  }
-  .field-val { color: var(--text); font-weight: 800; font-size: 13.5px; }
-
-  .bank-select-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
+    color: var(--sub);
+    background: var(--surface);
+    padding: 4px 10px;
+    border-radius: 99px;
   }
 
-  .bank-select-icon {
-    position: absolute;
-    left: 12px;
-    pointer-events: none;
-  }
-
-  select#bankSelect {
-    padding-left: 40px;
-  }
-
-  input[type="number"], input[type="text"], select {
-    width: 100%;
-    padding: 12px 14px;
+  /* Современные формы iOS */
+  .form-block {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    transition: 0.2s;
     border: 1.5px solid transparent;
-    border-radius: var(--radius-md);
+  }
+  .form-block:focus-within {
+    background: #FFFFFF;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+  }
+  .form-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .form-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sub);
+  }
+  .form-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  .form-input-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .form-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: var(--text);
+    outline: none;
+  }
+  .form-unit {
     font-size: 15px;
+    font-weight: 600;
+    color: var(--sub);
+    margin-left: 6px;
+  }
+
+  .form-select {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 16px;
     font-weight: 700;
     color: var(--text);
-    background: var(--surface);
     outline: none;
-    transition: all 0.2s ease;
-    appearance: none;
-  }
-
-  select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    padding-right: 34px;
-  }
-
-  input:focus, select:focus {
-    background: #fff;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
-  }
-
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--primary);
-    margin-top: 8px;
-    height: 5px;
     cursor: pointer;
+    appearance: none;
+    padding-right: 22px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2386868B' viewBox='0 0 16 16'%3E%3Cpath d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right center;
   }
+
+  /* Живой iOS-ползунок с цветным заполнением */
+  input[type="range"].ios-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 99px;
+    margin-top: 12px;
+    outline: none;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--blue) 0%, var(--blue) var(--pct, 50%), rgba(120, 120, 128, 0.2) var(--pct, 50%), rgba(120, 120, 128, 0.2) 100%);
+  }
+  input[type="range"].ios-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+    transition: transform 0.12s;
+  }
+  input[type="range"].ios-slider:active::-webkit-slider-thumb { transform: scale(1.12); }
 
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  .bank-tip {
+  /* Нативный тумблер iOS */
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
     background: var(--surface);
-    color: #334155;
-    border-radius: var(--radius-md);
-    padding: 10px 12px;
-    font-size: 12px;
+    border-radius: var(--radius-lg);
     margin-top: 10px;
+  }
+  .toggle-title { font-size: 14px; font-weight: 600; }
+  .toggle-sub { font-size: 12px; color: var(--sub); margin-top: 1px; }
+
+  .ios-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+  .ios-switch input { opacity: 0; width: 0; height: 0; }
+  .ios-track {
+    position: absolute;
+    inset: 0;
+    background: rgba(120, 120, 128, 0.24);
+    border-radius: 99px;
+    transition: 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+    cursor: pointer;
+  }
+  .ios-track::before {
+    content: "";
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    left: 2px;
+    top: 2px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+    transition: 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .ios-switch input:checked + .ios-track { background: var(--green); }
+  .ios-switch input:checked + .ios-track::before { transform: translateX(20px); }
+
+  .hint-text {
+    font-size: 12.5px;
+    color: var(--sub);
+    margin-top: 10px;
+    padding: 0 4px;
     line-height: 1.45;
   }
 
-  .sber-box {
-    background: var(--green-soft);
-    border-radius: var(--radius-md);
-    padding: 12px;
-    margin-top: 10px;
-    display: none;
+  /* Тёмная карточка Apple Card / Wallet */
+  .wallet-card {
+    background: linear-gradient(145deg, #1C1C1E 0%, #2C2C2E 55%, #1A1A1C 100%);
+    color: #FFFFFF;
+    border-radius: 26px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+    position: relative;
+    overflow: hidden;
   }
-  .sber-box.active { display: block; }
-
-  .checkbox-row {
+  .wallet-card::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    right: -20%;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(52, 199, 89, 0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .wallet-top {
     display: flex;
+    justify-content: space-between;
     align-items: flex-start;
-    gap: 10px;
-    font-size: 13px;
+    padding-bottom: 16px;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.14);
+  }
+  .wallet-kicker { font-size: 12.5px; color: rgba(235, 235, 245, 0.65); font-weight: 500; }
+  .wallet-pay { font-size: 34px; font-weight: 800; letter-spacing: -1px; margin-top: 2px; }
+  .wallet-sub { font-size: 13px; color: var(--green); font-weight: 600; margin-top: 2px; }
+
+  .wallet-chip {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 8px 12px;
+    border-radius: 14px;
+    text-align: right;
+  }
+  .wallet-chip span { display: block; font-size: 11px; color: rgba(235, 235, 245, 0.65); }
+  .wallet-chip b { font-size: 14.5px; color: #FFD60A; }
+
+  .split-wrap { margin-top: 14px; }
+  .split-head { display: flex; justify-content: space-between; font-size: 12.5px; color: rgba(235, 235, 245, 0.7); margin-bottom: 8px; }
+  .split-bar { display: flex; height: 9px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,0.14); margin-bottom: 10px; }
+  .split-body { background: var(--green); transition: width 0.35s ease; }
+  .split-int { background: var(--orange); transition: width 0.35s ease; }
+  .split-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; }
+  .split-cols b { display: block; font-size: 15.5px; color: #fff; margin-top: 2px; }
+
+  /* Кольцевая диаграмма */
+  .donut-row { display: flex; align-items: center; gap: 20px; }
+  .donut-wrap { width: 92px; height: 92px; flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 12px; }
+  .dl-item { display: flex; align-items: center; gap: 10px; }
+  .dl-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+  .dl-item span { display: block; font-size: 12px; color: var(--sub); font-weight: 500; }
+  .dl-item b { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+
+  .stats-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .stat-tile {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .stat-tile span { display: block; font-size: 12px; color: var(--sub); font-weight: 600; }
+  .stat-tile b { display: block; font-size: 19px; font-weight: 800; margin-top: 4px; letter-spacing: -0.4px; }
+  .stat-tile small { display: block; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+
+  /* Тактильные кнопки iOS */
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .btn {
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    font-size: 14.5px;
     font-weight: 600;
     cursor: pointer;
-    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
   }
-  .checkbox-row input {
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
-    accent-color: var(--green);
-  }
+  .btn:active { transform: scale(0.97); opacity: 0.85; }
+  .btn-blue { background: var(--blue); color: #FFFFFF; }
+  .btn-green { background: var(--green); color: #FFFFFF; }
+  .btn-tint { background: var(--blue-soft); color: var(--blue); }
+  .btn-gray { background: var(--surface); color: var(--text); }
 
-  .segmented {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    background: var(--surface);
-    padding: 4px;
-    border-radius: var(--radius-md);
-    margin-bottom: 14px;
-  }
-  .seg-btn {
-    border: none;
-    background: transparent;
-    padding: 9px 4px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  .seg-btn.active {
-    background: #fff;
-    color: var(--text);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-  }
-
-  .ep-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  /* Список досрочек */
   .ep-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: var(--surface);
-    padding: 10px 14px;
+    padding: 12px 14px;
     border-radius: var(--radius-md);
-    font-size: 13px;
+    margin-bottom: 8px;
   }
   .ep-del {
-    background: #fff;
+    border: none;
+    background: rgba(255, 59, 48, 0.12);
     color: var(--red);
-    border: none;
-    border-radius: 99px;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
   }
 
-  .btn-soft {
-    width: 100%;
-    padding: 11px;
+  /* Segmented Control iOS */
+  .ios-segments {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    overflow-x: auto;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .ios-segments::-webkit-scrollbar { display: none; }
+  .seg-tab {
     border: none;
-    background: var(--primary-soft);
-    color: var(--primary);
-    border-radius: var(--radius-md);
-    font-weight: 700;
+    background: transparent;
+    color: var(--sub);
+    padding: 7px 14px;
+    border-radius: 9px;
     font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
-  }
-
-  .matcap-box {
-    background: #faf5ff;
-    border-radius: var(--radius-lg);
-    padding: 13px;
-    margin-top: 12px;
-  }
-  .matcap-badge {
-    display: inline-block;
-    background: #f3e8ff;
-    color: #6b21a8;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 99px;
-    margin-top: 6px;
-  }
-
-  .warning-strip {
-    background: var(--amber-soft);
-    color: var(--amber-text);
-    border-radius: var(--radius-md);
-    padding: 10px 12px;
-    font-size: 11.5px;
-    margin-top: 12px;
-    line-height: 1.45;
-  }
-
-  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .metric-box {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    padding: 13px;
-  }
-  .metric-box.highlight { background: var(--green-soft); }
-  .metric-title { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-  .metric-num { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
-  .metric-box.highlight .metric-num { color: var(--green-text); }
-  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-
-  .split-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin: 10px 0 8px; background: var(--surface); }
-  .split-body { background: var(--green); transition: 0.3s; }
-  .split-int { background: #fb923c; transition: 0.3s; }
-  .split-legend { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
-
-  .chart-wrap { width: 100%; height: 135px; margin-top: 12px; }
-  svg { width: 100%; height: 100%; overflow: visible; }
-
-  .module-card {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    padding: 15px;
-    margin-bottom: 10px;
-  }
-  .module-card.popular {
-    background: #fff;
-    border: 1.5px solid #cbd5e1;
-  }
-  .module-card.bundle {
-    background: linear-gradient(145deg, #eff6ff 0%, #f8fafc 100%);
-    border: 1.5px solid #93c5fd;
-  }
-  .module-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
-  .module-name { font-size: 14px; font-weight: 800; color: var(--text); }
-  .price-tag {
-    background: var(--text);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 800;
-    padding: 4px 11px;
-    border-radius: 99px;
     white-space: nowrap;
+    transition: 0.15s;
   }
-  .module-card.bundle .price-tag { background: var(--primary); }
-  .module-card.unlocked .price-tag { background: var(--green); }
-  .module-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; line-height: 1.45; }
-
-  .anchor-pill {
-    display: inline-block;
-    background: #fff;
-    color: var(--green-text);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 9px;
-    border-radius: 8px;
-    margin-bottom: 10px;
-    border: 1px solid #d1fae5;
-  }
-
-  .btn-buy {
-    width: 100%;
-    padding: 11px;
-    border: none;
-    border-radius: var(--radius-md);
-    background: var(--text);
-    color: #fff;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .module-card.bundle .btn-buy { background: var(--primary); }
-
-  .module-content {
-    display: none;
-    background: #fff;
-    border-radius: var(--radius-md);
-    padding: 12px;
-    margin-top: 10px;
-    font-size: 13px;
-    line-height: 1.55;
-  }
-  .module-card.unlocked .module-content { display: block; }
-  .module-card.unlocked .btn-buy,
-  .module-card.unlocked .anchor-pill { display: none; }
-
-  .donate-card { background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); }
-  .amount-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
-  .amt-pill {
-    padding: 9px 4px;
-    background: #fff;
-    border-radius: var(--radius-md);
-    font-weight: 800;
-    font-size: 13px;
-    cursor: pointer;
-    text-align: center;
-    color: var(--amber-text);
-    box-shadow: 0 2px 6px rgba(180, 83, 9, 0.06);
-  }
-  .amt-pill.active { background: #f59e0b; color: #fff; }
-  .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .pay-btn {
-    padding: 11px 8px;
-    border: none;
-    border-radius: var(--radius-md);
-    background: #fff;
-    font-size: 12px;
-    font-weight: 700;
+  .seg-tab.active {
+    background: #FFFFFF;
     color: var(--text);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-  }
-  .roadmap { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(245, 158, 11, 0.2); font-size: 12px; color: var(--amber-text); }
-
-  .trust-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
-  .trust-item { background: var(--card); border-radius: var(--radius-lg); padding: 12px 14px; font-size: 12px; color: var(--muted); box-shadow: var(--shadow); }
-  .trust-item b { color: var(--text); display: block; margin-bottom: 2px; font-size: 13px; }
-
-  .coop-card { background: var(--card); border-radius: var(--radius-xl); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
-  .coop-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .coop-btn {
-    text-decoration: none;
-    text-align: center;
-    padding: 10px;
-    border-radius: var(--radius-md);
-    font-size: 12.5px;
-    font-weight: 700;
-    background: var(--surface);
-    color: var(--text);
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   }
 
-  .footer-copy {
-    text-align: center;
-    padding: 8px;
-    font-size: 11px;
-    color: var(--muted);
-  }
+  .sched-wrap { max-height: 380px; overflow-y: auto; border-radius: 14px; border: 1px solid var(--sep); }
+  table.sched-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right; }
+  table.sched-table th { position: sticky; top: 0; background: #FAFAFC; color: var(--sub); font-weight: 600; padding: 10px; font-size: 11.5px; border-bottom: 1px solid var(--sep); }
+  table.sched-table th:first-child, table.sched-table td:first-child { text-align: left; }
+  table.sched-table td { padding: 10px; border-bottom: 0.5px solid var(--sep); white-space: nowrap; }
+  table.sched-table tr.year-row td { background: var(--surface); font-weight: 700; text-align: center; font-size: 12px; color: var(--sub); padding: 6px; }
+  table.sched-table tr.has-extra { background: rgba(52, 199, 89, 0.08); }
+  .extra-pill { display: inline-block; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; margin-left: 5px; }
 
-  .modal-bg {
+  /* Модули и донаты */
+  .mod-item {
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--sep);
+  }
+  .mod-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .mod-item:first-child { padding-top: 0; }
+  .mod-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .mod-price { background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 99px; white-space: nowrap; }
+  .mod-unlocked .mod-price { background: var(--green-soft); color: #1E8E3E; }
+  .mod-content { display: none; margin-top: 10px; padding: 12px; background: var(--surface); border-radius: 12px; font-size: 13px; }
+  .mod-unlocked .mod-content { display: block; }
+  .mod-unlocked .mod-btn { display: none; }
+
+  .amt-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface); padding: 4px; border-radius: 12px; margin: 12px 0; }
+  .amt-btn { border: none; background: transparent; padding: 8px 4px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; }
+  .amt-btn.active { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+  .footer-copy { text-align: center; padding: 18px 8px; font-size: 12px; color: var(--sub); }
+
+  /* iOS Bottom Sheet */
+  .sheet-bg {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
     display: none;
     align-items: flex-end;
     justify-content: center;
     z-index: 100;
-    padding: 12px;
   }
-  .modal-bg.open { display: flex; }
-  .modal {
-    background: #fff;
+  @media (min-width: 600px) { .sheet-bg { align-items: center; padding: 16px; } }
+  .sheet-bg.open { display: flex; }
+
+  .sheet {
+    background: var(--bg);
     width: 100%;
     max-width: 440px;
-    border-radius: 26px;
-    padding: 20px;
+    border-radius: 26px 26px 0 0;
+    padding: 10px 18px 28px;
     max-height: 90vh;
     overflow-y: auto;
+    animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .modal-close {
-    float: right;
-    border: none;
-    background: var(--surface);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    font-weight: 800;
-    cursor: pointer;
-    color: var(--muted);
-  }
-  .honest-box { background: var(--surface); border-radius: var(--radius-md); padding: 12px 14px; font-size: 12.5px; margin: 12px 0; color: #334155; }
-  .honest-box li { margin-left: 16px; margin-top: 5px; }
+  @media (min-width: 600px) { .sheet { border-radius: 26px; } }
+  @keyframes slideUp { from { transform: translateY(24px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+
+  .sheet-grabber { width: 38px; height: 5px; background: rgba(60, 60, 67, 0.22); border-radius: 99px; margin: 0 auto 14px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .sheet-head h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+  .sheet-close { border: none; background: rgba(120,120,128,0.16); color: var(--sub); width: 30px; height: 30px; border-radius: 50%; font-weight: 700; cursor: pointer; }
+
   .toast {
     position: fixed;
-    bottom: 24px;
+    top: 68px;
     left: 50%;
     transform: translateX(-50%);
-    background: #0f172a;
+    background: rgba(28, 28, 30, 0.92);
+    backdrop-filter: blur(16px);
     color: #fff;
-    padding: 11px 20px;
+    padding: 10px 20px;
     border-radius: 99px;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     display: none;
     z-index: 200;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
   }
 </style>
 </head>
 <body>
 
-<div class="app">
-  <div class="header">
-    <div class="logo">
-      <span class="logo-dot"></span>
-      <span>Ипотечный Стратег</span>
-    </div>
-    <div class="bank-pill-live">
-      <span class="bank-icon-mini" id="headerBankIcon">✓</span>
+<div class="ios-nav">
+  <div class="ios-nav-inner">
+    <div class="nav-brand"><span class="nav-dot"></span><span>Ипотечный Стратег</span></div>
+    <div class="bank-pill">
+      <span class="bank-icon" id="headerBankIcon">✓</span>
       <span id="headerBankName">Сбер</span>
     </div>
   </div>
-
-  <div class="privacy-pill" onclick="openPrivacyModal()">
-    <span>🔒 <b>100% анонимно:</b> без регистрации и доступа к счетам</span>
-    <span>→</span>
-  </div>
-
-  <div class="card daily-card">
-    <div class="daily-top">
-      <div>
-        <div class="daily-label">Ежедневные проценты банка</div>
-        <div class="daily-big" id="dailyNow">1 479 ₽ / день</div>
-        <div class="daily-new" id="dailyAfter">После досрочки: 1 295 ₽ / день (−184 ₽/день)</div>
-      </div>
-      <div style="text-align:right;">
-        <div class="daily-label">Накапало к сегодня</div>
-        <div style="font-size:16px; font-weight:800; color:#fbbf24; margin-top:2px;" id="accruedNow">22 185 ₽</div>
-      </div>
-    </div>
-    <div class="progress-wrap"><div class="progress-bar" id="cycleBar"></div></div>
-    <div class="daily-meta">
-      <span id="cycleText">Прошло 15 из 30 дн. до обнуления</span>
-      <span>Списание в дату платежа</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">
-      <span>Параметры ипотеки</span>
-      <span class="step-badge">Шаг 1</span>
-    </div>
-
-    <div class="field">
-      <div class="field-header"><span>Ваш банк</span></div>
-      <div class="bank-select-wrap">
-        <span class="bank-icon-mini bank-select-icon" id="selectBankIcon">✓</span>
-        <select id="bankSelect" onchange="onBankChange()">
-          <option value="sber">Сбербанк — списание в любой день</option>
-          <option value="tbank">Т-Банк — списание в любой день</option>
-          <option value="vtb">ВТБ — списание в дату платежа</option>
-          <option value="alfa">Альфа-Банк — последняя заявка за день</option>
-          <option value="domrf">ДОМ.РФ — списание в любой день</option>
-        </select>
-      </div>
-
-      <div class="bank-tip" id="bankTipBox"></div>
-
-      <div class="sber-box active" id="sberBox">
-        <label class="checkbox-row">
-          <input type="checkbox" id="sberDeferredCheck" onchange="toggleDeferredInput()">
-          <span>Программа «Сниженный платёж» на 13 мес. (отсроченные проценты)</span>
-        </label>
-        <div id="deferredWrap" style="display:none; margin-top:10px;">
-          <div class="field-header">
-            <span>Остаток отсроченных процентов (₽)</span>
-            <span style="color:var(--green-text); font-size:11px;">Гасятся в 1-ю очередь</span>
-          </div>
-          <input type="number" id="deferredAmount" value="85000" min="0" step="1000" oninput="recalc()">
-        </div>
-      </div>
-    </div>
-
-    <div class="field">
-      <div class="field-header">
-        <span>Остаток основного долга</span>
-        <span class="field-val" id="debtLabel">4 500 000 ₽</span>
-      </div>
-      <input type="number" id="debtInput" value="4500000" min="100000" max="50000000" step="50000" oninput="syncFromInput('debt')">
-      <input type="range" id="debtRange" value="4500000" min="300000" max="20000000" step="50000" oninput="syncFromRange('debt')">
-    </div>
-
-    <div class="row-2">
-      <div class="field">
-        <div class="field-header"><span>Ставка (% годовых)</span></div>
-        <input type="number" id="rateInput" value="12.0" min="1" max="35" step="0.1" oninput="recalc()">
-      </div>
-      <div class="field">
-        <div class="field-header"><span>Остаток срока (мес.)</span></div>
-        <input type="number" id="monthsInput" value="180" min="6" max="360" step="1" oninput="recalc()">
-      </div>
-    </div>
-
-    <div class="row-2" style="margin-top:10px;">
-      <div class="field">
-        <div class="field-header"><span>День платежа</span></div>
-        <input type="number" id="payDayInput" value="15" min="1" max="28" oninput="recalc()">
-      </div>
-      <div class="field">
-        <div class="field-header"><span>Ставка вкладов (%)</span></div>
-        <input type="number" id="depositRateInput" value="19.0" min="1" max="30" step="0.5" oninput="recalc()">
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">
-      <span>Досрочные платежи</span>
-      <span class="step-badge">Шаг 2</span>
-    </div>
-
-    <div class="segmented">
-      <button class="seg-btn active" data-mode="term" onclick="setMode('term', this)">Срок (выгоднее)</button>
-      <button class="seg-btn" data-mode="payment" onclick="setMode('payment', this)">Платёж (легче)</button>
-      <button class="seg-btn" data-mode="hybrid" onclick="setMode('hybrid', this)">Гибрид (ком)</button>
-    </div>
-
-    <div class="ep-list" id="epList"></div>
-
-    <div style="background:var(--surface); padding:12px; border-radius:var(--radius-lg); margin-bottom:10px;">
-      <div class="row-2" style="margin-bottom:8px;">
-        <div>
-          <div class="field-header"><span>Периодичность</span></div>
-          <select id="newEpFreq" style="background:#fff;">
-            <option value="once">Разово (сейчас)</option>
-            <option value="weekly">Каждую неделю</option>
-            <option value="biweekly">Раз в 2 недели</option>
-            <option value="monthly" selected>Каждый месяц</option>
-            <option value="yearly">Раз в год</option>
-          </select>
-        </div>
-        <div>
-          <div class="field-header"><span>Сумма (₽)</span></div>
-          <input type="number" id="newEpAmount" value="15000" min="500" step="500" style="background:#fff;">
-        </div>
-      </div>
-      <button class="btn-soft" onclick="addEarlyPayment()">+ Добавить платёж в план</button>
-    </div>
-
-    <div class="matcap-box">
-      <label class="checkbox-row">
-        <input type="checkbox" id="matcapCheck" onchange="toggleMatcap()">
-        <span>Направить маткапитал / выплату 450 000 ₽</span>
-      </label>
-      <div class="matcap-badge">⚖️ По закону уменьшает только платёж, а не срок</div>
-      <div id="matcapWrap" style="display:none; margin-top:10px;">
-        <div class="field-header"><span>Сумма сертификата / субсидии (₽)</span></div>
-        <input type="number" id="matcapAmount" value="690266" min="0" step="1000" oninput="recalc()" style="background:#fff;">
-      </div>
-    </div>
-
-    <div id="immediateBreakdown" style="font-size:12px; background:var(--primary-soft); padding:11px 13px; border-radius:var(--radius-md); color:#1e3a8a; display:none; margin-top:10px;"></div>
-
-    <div class="warning-strip" id="overdraftWarn"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">
-      <span>Ваша выгода</span>
-      <span class="step-badge">Результат</span>
-    </div>
-
-    <div class="metrics-grid">
-      <div class="metric-box highlight">
-        <div class="metric-title">Экономия на процентах</div>
-        <div class="metric-num" id="savedMoney">0 ₽</div>
-        <div class="metric-sub" id="savedTime">Срок без изменений</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-title">Обязательный платёж</div>
-        <div class="metric-num" id="monthlyPay">0 ₽</div>
-        <div class="metric-sub" id="newMonthlyPay">После досрочки: —</div>
-      </div>
-    </div>
-
-    <div style="font-size:12px; color:var(--muted); margin-top:6px;">Структура ближайшего платежа:</div>
-    <div class="split-bar">
-      <div class="split-body" id="splitBody" style="width:30%"></div>
-      <div class="split-int" id="splitInt" style="width:70%"></div>
-    </div>
-    <div class="split-legend">
-      <span style="color:var(--green-text);" id="bodyPartText">Тело: 0 ₽</span>
-      <span style="color:#ea580c;" id="intPartText">Проценты: 0 ₽</span>
-    </div>
-
-    <div class="chart-wrap"><svg id="debtChart" viewBox="0 0 360 135"></svg></div>
-    <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:6px;">
-      <span>— Обычный график</span>
-      <span style="color:var(--green-text); font-weight:700;">— С вашей досрочкой</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">
-      <span>Персональные разборы</span>
-      <span class="step-badge" style="background:var(--green-soft); color:var(--green-text);">Разовый чек</span>
-    </div>
-
-    <div class="module-card popular" id="mod_strategy">
-      <div class="module-head">
-        <div class="module-name">🔥 Гасить ипотеку или копить на вкладе?</div>
-        <div class="price-tag">199 ₽</div>
-      </div>
-      <div class="module-desc">Точный вердикт под вашу ставку (<span id="ratePreview">12%</span>) против вкладов (<span id="depPreview">19%</span>), разбор ловушек вашего банка и лучший день месяца для внесения.</div>
-      <div class="anchor-pill" id="anchor_strategy">💡 Цена ошибки на процентах: ~45 000 ₽</div>
-      <button class="btn-buy" onclick="openPayModal('strategy', 'Персональный разбор стратегии', 199, document.getElementById('anchor_strategy').innerText)">Открыть разбор за 199 ₽</button>
-      <div class="module-content" id="content_strategy"></div>
-    </div>
-
-    <div class="module-card" id="mod_tax">
-      <div class="module-head">
-        <div class="module-name">📄 Налоговый вычет (до 650 000 ₽) + шаблоны</div>
-        <div class="price-tag">299 ₽</div>
-      </div>
-      <div class="module-desc">Расчёт возврата НДФЛ за квартиру и проценты (с учётом маткапитала) + готовые заявления в банк на перерасчёт и возврат страховки.</div>
-      <div class="anchor-pill" id="anchor_tax">💰 Потенциал возврата от ФНС: ~650 000 ₽</div>
-      <button class="btn-buy" onclick="openPayModal('tax', 'Налоговый вычет и шаблоны', 299, document.getElementById('anchor_tax').innerText)">Получить расчёт и шаблоны за 299 ₽</button>
-      <div class="module-content" id="content_tax"></div>
-    </div>
-
-    <div class="module-card" id="mod_stress">
-      <div class="module-head">
-        <div class="module-name">🛡️ Стресс-тест бюджета и «План Б»</div>
-        <div class="price-tag">149 ₽</div>
-      </div>
-      <div class="module-desc">Расчёт безопасной подушки под ваш платёж и пошаговый план, как не уйти в просрочку при снижении дохода.</div>
-      <div class="anchor-pill" id="anchor_stress">🛡️ Защита от штрафов и просрочки</div>
-      <button class="btn-buy" onclick="openPayModal('stress', 'Стресс-тест и План Б', 149, 'Защита от технической просрочки и штрафов')">Открыть расчёт за 149 ₽</button>
-      <div class="module-content" id="content_stress"></div>
-    </div>
-
-    <div class="module-card" id="mod_pdf">
-      <div class="module-head">
-        <div class="module-name">🖨️ Семейный отчёт и план (PDF / Печать)</div>
-        <div class="price-tag">99 ₽</div>
-      </div>
-      <div class="module-desc">Наглядная сводка «До и После» в один клик, чтобы сохранить в PDF или обсудить семейный бюджет.</div>
-      <button class="btn-buy" onclick="openPayModal('pdf', 'Семейный отчёт (PDF)', 99, 'Готовый документ для семейного бюджета')">Сформировать отчёт за 99 ₽</button>
-      <div class="module-content" id="content_pdf"></div>
-    </div>
-
-    <div class="module-card bundle" id="mod_bundle">
-      <div class="module-head">
-        <div class="module-name">👑 Пакет «Всё включено» (все 4 модуля)</div>
-        <div class="price-tag">490 ₽</div>
-      </div>
-      <div class="module-desc">Все разборы, расчёт налогового вычета, шаблоны заявлений в банк и PDF-отчёт одним чеком вместо 746 ₽ (выгода 256 ₽).</div>
-      <button class="btn-buy" onclick="openPayModal('bundle', 'Пакет «Всё включено»', 490, 'Полный комплект вместо 746 ₽ — закрывает все вопросы по ипотеке')">Открыть всё сразу за 490 ₽</button>
-    </div>
-  </div>
-
-  <div class="card donate-card">
-    <div class="card-title" style="color:var(--amber-text);">🤝 Поддержать проект</div>
-    <p style="font-size:12.5px; color:var(--amber-text);">
-      Мы создаём понятные инструменты для обычных людей — без скрытых подписок и банковских уловок, чтобы вы не попадали в финансовые ловушки.
-    </p>
-
-    <div class="amount-pills">
-      <div class="amt-pill" onclick="selectDonateAmt(100, this)">100 ₽</div>
-      <div class="amt-pill active" onclick="selectDonateAmt(200, this)">🔥 200 ₽</div>
-      <div class="amt-pill" onclick="selectDonateAmt(500, this)">500 ₽</div>
-      <div class="amt-pill" onclick="selectDonateAmt(1000, this)">1 000 ₽</div>
-    </div>
-
-    <div class="pay-methods">
-      <button class="pay-btn" onclick="donateAction('sbp')">⚡ По СБП (Телефон)</button>
-      <button class="pay-btn" onclick="donateAction('card')">💳 Номер карты РФ</button>
-      <button class="pay-btn" onclick="donateAction('yoomoney')">🟣 ЮMoney / Чаевые</button>
-      <button class="pay-btn" onclick="donateAction('stars')">⭐ Telegram / ВК</button>
-      <button class="pay-btn" onclick="donateAction('crypto')" style="grid-column: span 2;">₿ Крипто-поддержка (USDT / TON / BTC)</button>
-    </div>
-
-    <div class="roadmap">
-      <b>🛠 В разработке для вас:</b><br>
-      • <i>Анти-кредитная ловушка:</i> проверка реальной переплаты по автокредитам со скрытыми страховками.<br>
-      • <i>Проверка договоров простыми словами:</i> подсветка опасных пунктов мелким шрифтом.
-    </div>
-  </div>
-
-  <div class="trust-grid">
-    <div class="trust-item">
-      <b>🛡️ Без слежки и анкет</b>
-      Не просим телефон, ФИО и доступ в банк.
-    </div>
-    <div class="trust-item">
-      <b>📱 Всё в вашем телефоне</b>
-      Данные не уходят на сервер. Удалили кэш — всё стёрлось.
-    </div>
-    <div class="trust-item">
-      <b>💳 Честный фиксированный чек</b>
-      Платите один раз за нужный модуль (99 ₽ / 149 ₽ / 199 ₽ / 299 ₽), без подписок.
-    </div>
-  </div>
-
-  <div class="coop-card">
-    <div style="font-size:14px; font-weight:800; margin-bottom:4px;">📩 Сотрудничество и предложения</div>
-    <div style="font-size:12px; color:var(--muted);">
-      Есть идея нового полезного калькулятора, нашли ошибку или хотите предложить партнёрство? Напишите напрямую автору:
-    </div>
-    <div class="coop-btns" id="coopLinks"></div>
-  </div>
-
-  <div class="footer-copy">© 2026 Ипотечный Стратег • Автор: Станислав Андреевич (Exkluzive88)</div>
 </div>
 
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal()">✕</button>
+<div class="app">
+  <div class="hero-header">
+    <h1 class="hero-title">Ипотека</h1>
+    <div class="anon-pill" onclick="openPrivacyModal()">🔒 100% анонимно</div>
+  </div>
+
+  <div class="main-grid">
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <div class="col-left">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Параметры кредита</div>
+          <span class="card-badge">Шаг 1</span>
+        </div>
+
+        <div class="form-block">
+          <div class="form-top"><span class="form-label">Банк обслуживания</span></div>
+          <select class="form-select" id="bankSelect" onchange="onBankChange()">
+            <option value="sber">Сбербанк</option>
+            <option value="tbank">Т-Банк</option>
+            <option value="vtb">ВТБ</option>
+            <option value="alfa">Альфа-Банк</option>
+            <option value="domrf">ДОМ.РФ</option>
+          </select>
+        </div>
+
+        <div class="form-block">
+          <div class="form-top">
+            <span class="form-label">Сумма кредита / остаток долга</span>
+            <span class="form-meta">Тело</span>
+          </div>
+          <div class="form-input-row">
+            <input type="number" class="form-input" id="debtInput" value="405936" min="10000" max="100000000" step="10000" oninput="syncFromInput('debt')">
+            <span class="form-unit">₽</span>
+          </div>
+          <input type="range" class="ios-slider" id="debtRange" value="405936" min="50000" max="20000000" step="50000" oninput="syncFromRange('debt')">
+        </div>
+
+        <div class="row-2">
+          <div class="form-block" style="margin-bottom:0;">
+            <div class="form-top"><span class="form-label">Ставка</span></div>
+            <div class="form-input-row">
+              <input type="number" class="form-input" id="rateInput" value="18.2" min="0.1" max="35" step="0.1" oninput="syncFromInput('rate')">
+              <span class="form-unit">%</span>
+            </div>
+            <input type="range" class="ios-slider" id="rateRange" value="18.2" min="1" max="30" step="0.1" oninput="syncFromRange('rate')">
+          </div>
+
+          <div class="form-block" style="margin-bottom:0;">
+            <div class="form-top">
+              <span class="form-label">Срок</span>
+              <span class="form-meta" id="yearsPreview">1 год 4 мес.</span>
+            </div>
+            <div class="form-input-row">
+              <input type="number" class="form-input" id="monthsInput" value="16" min="1" max="360" step="1" oninput="syncFromInput('months')">
+              <span class="form-unit">мес.</span>
+            </div>
+            <input type="range" class="ios-slider" id="monthsRange" value="16" min="6" max="360" step="1" oninput="syncFromRange('months')">
+          </div>
+        </div>
+
+        <div class="form-block" style="margin-top:12px; margin-bottom:0;">
+          <div class="form-top"><span class="form-label">День ежемесячного платежа (1–28)</span></div>
+          <div class="form-input-row">
+            <input type="number" class="form-input" id="payDayInput" value="18" min="1" max="28" oninput="recalc()">
+            <span class="form-unit">число</span>
+          </div>
+        </div>
+
+        <div class="toggle-row" id="sberCell">
+          <div>
+            <div class="toggle-title">«Сниженный платёж» Сбера</div>
+            <div class="toggle-sub">Учитывать отсроченные проценты</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="sberDeferredCheck" onchange="toggleDeferredInput()">
+            <span class="ios-track"></span>
+          </label>
+        </div>
+
+        <div class="form-block" id="deferredWrap" style="display:none; margin-top:10px; margin-bottom:0;">
+          <div class="form-top"><span class="form-label">Остаток отсроченных процентов</span></div>
+          <div class="form-input-row">
+            <input type="number" class="form-input" id="deferredAmount" value="85000" min="0" step="1000" oninput="recalc()">
+            <span class="form-unit">₽</span>
+          </div>
+        </div>
+
+        <div class="hint-text" id="bankTipBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Досрочное погашение</div>
+          <span class="card-badge">Шаг 2</span>
+        </div>
+
+        <div id="epList"></div>
+
+        <button class="btn btn-tint" style="width:100%;" onclick="openAddEpModal()">＋ Добавить досрочный платёж</button>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Маткапитал / 450 000 ₽</div>
+            <div class="toggle-sub">По закону снижает только платёж</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="matcapCheck" onchange="toggleMatcap()">
+            <span class="ios-track"></span>
+          </label>
+        </div>
+
+        <div class="form-block" id="matcapWrap" style="display:none; margin-top:10px; margin-bottom:0;">
+          <div class="form-top"><span class="form-label">Сумма сертификата / субсидии</span></div>
+          <div class="form-input-row">
+            <input type="number" class="form-input" id="matcapAmount" value="450000" min="0" step="1000" oninput="recalc()">
+            <span class="form-unit">₽</span>
+          </div>
+        </div>
+
+        <div class="hint-text" id="overdraftWarn"></div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="col-right">
+      <div class="wallet-card">
+        <div class="wallet-top">
+          <div>
+            <div class="wallet-kicker">Ежемесячный платёж сейчас</div>
+            <div class="wallet-pay" id="monthlyPay">0 ₽</div>
+            <div class="wallet-sub" id="newMonthlyPay">Стандартный платёж</div>
+          </div>
+          <div class="wallet-chip">
+            <span>Проценты / день</span>
+            <b id="dailyNow">0 ₽</b>
+          </div>
+        </div>
+
+        <div class="split-wrap">
+          <div class="split-head">
+            <span>Из ближайшего платежа уйдёт:</span>
+            <span id="splitRatioText" style="color:var(--green); font-weight:600;">—</span>
+          </div>
+          <div class="split-bar">
+            <div class="split-body" id="splitBody" style="width:50%"></div>
+            <div class="split-int" id="splitInt" style="width:50%"></div>
+          </div>
+          <div class="split-cols">
+            <div><span style="color:#34C759;">● Основной долг</span><b id="bodyPartText">0 ₽</b></div>
+            <div style="text-align:right;"><span style="color:#FF9500;">● Проценты</span><b id="intPartText">0 ₽</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="donut-row">
+          <div class="donut-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#FF9500" stroke-width="15"></circle>
+              <circle id="donutBodyArc" cx="50" cy="50" r="38" fill="none" stroke="#34C759" stroke-width="15" stroke-dasharray="238.76" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 50 50)"></circle>
+            </svg>
+          </div>
+          <div class="donut-legend">
+            <div class="dl-item">
+              <div class="dl-dot" style="background:var(--green);"></div>
+              <div><span>Сумма кредита (тело)</span><b id="donutBodyVal">0 ₽</b></div>
+            </div>
+            <div class="dl-item">
+              <div class="dl-dot" style="background:var(--orange);"></div>
+              <div><span>Переплата по процентам</span><b id="donutIntVal">0 ₽</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-2">
+        <div class="stat-tile">
+          <span>Экономия процентов</span>
+          <b style="color:var(--green);" id="savedMoney">0 ₽</b>
+          <small id="savedTime">Срок без изменений</small>
+        </div>
+        <div class="stat-tile">
+          <span>Накапало к сегодня</span>
+          <b id="accruedNow">0 ₽</b>
+          <small id="cycleText">С даты платежа</small>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="downloadScheduleCSV()">⬇ Скачать график</button>
+        <button class="btn btn-blue" onclick="openAddEpModal()">＋ Досрочка</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ГРАФИК ПЛАТЕЖЕЙ -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">График платежей</div>
+      <span class="card-badge" id="schedCountBadge">0 платежей</span>
+    </div>
+    <div class="ios-segments" id="yearTabs"></div>
+    <div class="sched-wrap">
+      <table class="sched-table">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Платёж</th>
+            <th>Проценты</th>
+            <th>Долг</th>
+            <th>Остаток</th>
+          </tr>
+        </thead>
+        <tbody id="schedBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- РАЗБОРЫ И ПОДДЕРЖКА -->
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Персональные разборы</div>
+        <span class="card-badge" style="color:var(--green); background:var(--green-soft);">Разово</span>
+      </div>
+
+      <div class="mod-item" id="mod_strategy">
+        <div class="mod-top">
+          <div>
+            <div class="toggle-title">Стратегия и ловушки банка</div>
+            <div class="toggle-sub">Под ставку <span id="ratePreview">18.2%</span> и лучший день</div>
+          </div>
+          <span class="mod-price">199 ₽</span>
+        </div>
+        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('strategy','Стратегия закрытия',199)">Открыть за 199 ₽</button>
+        <div class="mod-content" id="content_strategy"></div>
+      </div>
+
+      <div class="mod-item" id="mod_tax">
+        <div class="mod-top">
+          <div>
+            <div class="toggle-title">Налоговый вычет + шаблоны</div>
+            <div class="toggle-sub">Расчёт возврата НДФЛ до 650 000 ₽</div>
+          </div>
+          <span class="mod-price">299 ₽</span>
+        </div>
+        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('tax','Налоговый вычет',299)">Открыть за 299 ₽</button>
+        <div class="mod-content" id="content_tax"></div>
+      </div>
+
+      <div class="mod-item" id="mod_bundle">
+        <div class="mod-top">
+          <div>
+            <div class="toggle-title">Пакет «Всё включено»</div>
+            <div class="toggle-sub">Все разборы, шаблоны и PDF</div>
+          </div>
+          <span class="mod-price" style="background:var(--blue); color:#fff;">490 ₽</span>
+        </div>
+        <button class="btn btn-blue mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('bundle','Всё включено',490)">Открыть всё за 490 ₽</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Поддержать проект</div>
+        <span class="card-badge">Без подписок</span>
+      </div>
+      <div class="amt-seg">
+        <button class="amt-btn" onclick="selectDonateAmt(100,this)">100 ₽</button>
+        <button class="amt-btn active" onclick="selectDonateAmt(200,this)">200 ₽</button>
+        <button class="amt-btn" onclick="selectDonateAmt(500,this)">500 ₽</button>
+        <button class="amt-btn" onclick="selectDonateAmt(1000,this)">1 000 ₽</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:14px;">
+        <button class="btn btn-gray" onclick="donateAction('sbp')">⚡ СБП</button>
+        <button class="btn btn-gray" onclick="donateAction('card')">💳 Карта</button>
+        <button class="btn btn-gray" onclick="donateAction('yoomoney')">🟣 ЮMoney</button>
+        <button class="btn btn-gray" onclick="donateAction('crypto')">₿ Крипто</button>
+      </div>
+      <div id="coopLinks"></div>
+    </div>
+  </div>
+
+  <div class="footer-copy">© 2026 Ипотечный Стратег • Станислав Андреевич (Exkluzive88)</div>
+</div>
+
+<!-- iOS Bottom Sheet -->
+<div class="sheet-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="sheet">
+    <div class="sheet-grabber"></div>
     <div id="modalBody"></div>
   </div>
 </div>
 
-<div class="toast" id="toast">Скопировано в буфер обмена!</div>
+<div class="toast" id="toast">Готово</div>
 
 <script>
 const CONFIG = {
@@ -883,196 +854,184 @@ const CONFIG = {
   vkLink: "https://vk.ru/hard888",
   email: "Exklusive8@yandex.ru",
   promoCode: "START2026",
-
   sbpPhone: "+7 (965) 615-78-11",
   sbpBank: "Т-Банк / Сбер (Получатель: Станислав Андреевич.)",
   cardNumber: "4276 6200 4760 8140 (Сбер)",
   yoomoneyUrl: "https://yoomoney.ru/to/4100116359897456",
-  cryptoUsdtTon: "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   cryptoBtc: "bc1qgw7x47ds7877vxsy2f6j3a4f44mrxt2usupg4kqg4cd48zxdmymst5pg4q"
 };
 
 const BANK_META = {
-  sber: {
-    shortName: "Сбер",
-    color: "#21a038",
-    textColor: "#ffffff",
-    symbol: "✓",
-    tip: "💡 <b>Сбербанк:</b> досрочка списывается в любой день (сначала проценты за прошедшие дни, остаток — в тело долга). Если есть «Сниженный платёж», первыми закрываются отсроченные проценты."
-  },
-  tbank: {
-    shortName: "Т-Банк",
-    color: "#ffdd2d",
-    textColor: "#14181f",
-    symbol: "Т",
-    tip: "💡 <b>Т-Банк:</b> списание происходит в любой выбранный день сразу после заявки. Выгоднее вносить деньги в день получения зарплаты, не дожидаясь даты платежа."
-  },
-  vtb: {
-    shortName: "ВТБ",
-    color: "#002882",
-    textColor: "#ffffff",
-    symbol: "В",
-    tip: "💡 <b>ВТБ:</b> по стандартным условиям деньги резервируются и списываются в дату планового платежа. До этого дня выгоднее держать их на накопительном счёте."
-  },
-  alfa: {
-    shortName: "Альфа",
-    color: "#ef3124",
-    textColor: "#ffffff",
-    symbol: "А",
-    tip: "💡 <b>Альфа-Банк:</b> если подать две заявки на досрочку за один день, банк исполнит <b>только последнюю</b>, а первая отменится. Подавайте одной общей суммой."
-  },
-  domrf: {
-    shortName: "ДОМ.РФ",
-    color: "#8cc63f",
-    textColor: "#14181f",
-    symbol: "⌂",
-    tip: "💡 <b>ДОМ.РФ:</b> досрочное погашение доступно в любой день с пересчётом процентов за фактическое число дней пользования кредитом."
-  }
+  sber: { shortName: "Сбер", color: "#34C759", textColor: "#fff", symbol: "✓", tip: "Сбербанк: досрочка списывается в любой день (сначала проценты за прошедшие дни, остаток — в тело долга)." },
+  tbank: { shortName: "Т-Банк", color: "#FFCC00", textColor: "#000", symbol: "Т", tip: "Т-Банк: списание происходит в любой выбранный день сразу после заявки." },
+  vtb: { shortName: "ВТБ", color: "#007AFF", textColor: "#fff", symbol: "В", tip: "ВТБ: досрочный платёж резервируется и списывается в дату планового платежа." },
+  alfa: { shortName: "Альфа", color: "#FF3B30", textColor: "#fff", symbol: "А", tip: "Альфа-Банк: при подаче двух заявок за день исполняется только последняя." },
+  domrf: { shortName: "ДОМ.РФ", color: "#30D158", textColor: "#000", symbol: "⌂", tip: "ДОМ.РФ: досрочное погашение в любой день с пересчётом процентов за фактические дни." }
 };
 
-function renderCoopContacts() {
-  const box = document.getElementById('coopLinks');
-  box.innerHTML = `
-    <a class="coop-btn" href="https://t.me/${CONFIG.tgUsername}" target="_blank">✈️ Telegram автора</a>
-    <a class="coop-btn" href="${CONFIG.vkLink}" target="_blank">💬 Написать во ВК</a>
-    <button class="coop-btn" style="grid-column: span 2;" onclick="copyText('${CONFIG.email}', 'Email для предложений')">✉️ Почта: ${CONFIG.email}</button>
-  `;
-}
+const MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const FREQ_LABELS = { once: "Разово", monthly: "Ежемесячно", quarterly: "Раз в 3 мес.", halfyear: "Раз в полгода", yearly: "Раз в год" };
+const GOAL_LABELS = { term: "Срок", payment: "Платёж", hybrid: "Гибрид" };
 
 let state = {
-  bank: 'sber',
-  sberDeferred: false,
-  deferredAmount: 85000,
-  matcapEnabled: false,
-  matcapAmount: 690266,
-  debt: 4500000,
-  rate: 12.0,
-  months: 180,
-  payDay: 15,
-  depositRate: 19.0,
-  mode: 'term',
-  earlyPayments: [
-    { id: 1, freq: 'monthly', amount: 15000 },
-    { id: 2, freq: 'once', amount: 100000 }
-  ],
-  unlocked: {},
-  donateAmt: 200
+  bank: 'sber', sberDeferred: false, deferredAmount: 85000,
+  matcapEnabled: false, matcapAmount: 450000,
+  debt: 405936, rate: 18.2, months: 16, payDay: 18,
+  earlyPayments: [], selectedYear: 'all', unlocked: {}, donateAmt: 200
 };
+let lastSchedule = [];
 
 try {
-  const saved = localStorage.getItem('ipoteka_clean_v1');
+  const saved = localStorage.getItem('ipoteka_ios_v2');
   if (saved) state = { ...state, ...JSON.parse(saved) };
 } catch (e) {}
 
-function saveState() {
-  try { localStorage.setItem('ipoteka_clean_v1', JSON.stringify(state)); } catch (e) {}
-}
-
+function saveState() { try { localStorage.setItem('ipoteka_ios_v2', JSON.stringify(state)); } catch (e) {} }
 function fmt(num) { return Math.round(num).toLocaleString('ru-RU') + ' ₽'; }
-
 function formatMonths(m) {
-  const y = Math.floor(m / 12);
-  const rem = m % 12;
-  let res = [];
-  if (y > 0) res.push(y + (y === 1 ? ' год' : y < 5 ? ' года' : ' лет'));
-  if (rem > 0) res.push(rem + ' мес.');
-  return res.length ? res.join(' ') : '0 мес.';
+  const y = Math.floor(m / 12), rem = m % 12;
+  let r = [];
+  if (y > 0) r.push(y + (y === 1 ? ' год' : y < 5 ? ' года' : ' лет'));
+  if (rem > 0) r.push(rem + ' мес.');
+  return r.length ? r.join(' ') : '0 мес.';
 }
 
-function syncFromInput(type) {
-  if (type === 'debt') {
-    state.debt = Math.max(50000, Number(document.getElementById('debtInput').value) || 0);
-    document.getElementById('debtRange').value = Math.min(20000000, state.debt);
-  }
+function updateSliderFill(el) {
+  if (!el) return;
+  const min = Number(el.min) || 0, max = Number(el.max) || 100, val = Number(el.value) || 0;
+  const pct = Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100));
+  el.style.setProperty('--pct', pct + '%');
+}
+
+function hydrateInputs() {
+  document.getElementById('bankSelect').value = state.bank;
+  document.getElementById('sberDeferredCheck').checked = state.sberDeferred;
+  document.getElementById('deferredWrap').style.display = state.sberDeferred ? 'block' : 'none';
+  document.getElementById('deferredAmount').value = state.deferredAmount;
+  document.getElementById('matcapCheck').checked = state.matcapEnabled;
+  document.getElementById('matcapWrap').style.display = state.matcapEnabled ? 'block' : 'none';
+  document.getElementById('matcapAmount').value = state.matcapAmount;
+  document.getElementById('debtInput').value = state.debt;
+  document.getElementById('debtRange').value = Math.min(20000000, state.debt);
+  document.getElementById('rateInput').value = state.rate;
+  document.getElementById('rateRange').value = Math.min(30, state.rate);
+  document.getElementById('monthsInput').value = state.months;
+  document.getElementById('monthsRange').value = Math.min(360, state.months);
+  document.getElementById('payDayInput').value = state.payDay;
+  ['debtRange', 'rateRange', 'monthsRange'].forEach(id => updateSliderFill(document.getElementById(id)));
+}
+
+function renderCoopContacts() {
+  document.getElementById('coopLinks').innerHTML = `
+    <div class="btn-row" style="margin-bottom:0;">
+      <a class="btn btn-tint" style="text-decoration:none;" href="https://t.me/${CONFIG.tgUsername}" target="_blank">✈️ Telegram</a>
+      <a class="btn btn-tint" style="text-decoration:none;" href="${CONFIG.vkLink}" target="_blank">💬 ВКонтакте</a>
+    </div>
+  `;
+}
+
+function syncFromInput(t) {
+  if (t === 'debt') { state.debt = Math.max(10000, Number(document.getElementById('debtInput').value) || 0); const r = document.getElementById('debtRange'); r.value = Math.min(20000000, state.debt); updateSliderFill(r); }
+  if (t === 'rate') { state.rate = Math.max(0.1, Number(document.getElementById('rateInput').value) || 0.1); const r = document.getElementById('rateRange'); r.value = Math.min(30, state.rate); updateSliderFill(r); }
+  if (t === 'months') { state.months = Math.max(1, Number(document.getElementById('monthsInput').value) || 1); const r = document.getElementById('monthsRange'); r.value = Math.min(360, state.months); updateSliderFill(r); }
   recalc();
 }
-
-function syncFromRange(type) {
-  if (type === 'debt') {
-    state.debt = Number(document.getElementById('debtRange').value);
-    document.getElementById('debtInput').value = state.debt;
-  }
+function syncFromRange(t) {
+  const r = document.getElementById(t + 'Range');
+  updateSliderFill(r);
+  if (t === 'debt') { state.debt = Number(r.value); document.getElementById('debtInput').value = state.debt; }
+  if (t === 'rate') { state.rate = Number(r.value); document.getElementById('rateInput').value = state.rate; }
+  if (t === 'months') { state.months = Number(r.value); document.getElementById('monthsInput').value = state.months; }
   recalc();
-}
-
-function applyBankBadgeUI(bankKey) {
-  const meta = BANK_META[bankKey] || BANK_META.sber;
-  document.documentElement.style.setProperty('--bank-accent', meta.color);
-
-  const hIcon = document.getElementById('headerBankIcon');
-  hIcon.style.background = meta.color;
-  hIcon.style.color = meta.textColor;
-  hIcon.innerText = meta.symbol;
-  document.getElementById('headerBankName').innerText = meta.shortName;
-
-  const sIcon = document.getElementById('selectBankIcon');
-  sIcon.style.background = meta.color;
-  sIcon.style.color = meta.textColor;
-  sIcon.innerText = meta.symbol;
-
-  document.getElementById('bankTipBox').innerHTML = meta.tip;
 }
 
 function onBankChange() {
   state.bank = document.getElementById('bankSelect').value;
-  document.getElementById('sberBox').classList.toggle('active', state.bank === 'sber');
-  applyBankBadgeUI(state.bank);
+  document.getElementById('sberCell').style.display = state.bank === 'sber' ? 'flex' : 'none';
+  const m = BANK_META[state.bank] || BANK_META.sber;
+  document.documentElement.style.setProperty('--bank-accent', m.color);
+  const icon = document.getElementById('headerBankIcon');
+  icon.style.background = m.color; icon.style.color = m.textColor; icon.innerText = m.symbol;
+  document.getElementById('headerBankName').innerText = m.shortName;
+  document.getElementById('bankTipBox').innerText = m.tip;
   recalc();
 }
 
-function toggleDeferredInput() {
-  state.sberDeferred = document.getElementById('sberDeferredCheck').checked;
-  document.getElementById('deferredWrap').style.display = state.sberDeferred ? 'block' : 'none';
-  recalc();
+function toggleDeferredInput() { state.sberDeferred = document.getElementById('sberDeferredCheck').checked; document.getElementById('deferredWrap').style.display = state.sberDeferred ? 'block' : 'none'; recalc(); }
+function toggleMatcap() { state.matcapEnabled = document.getElementById('matcapCheck').checked; document.getElementById('matcapWrap').style.display = state.matcapEnabled ? 'block' : 'none'; recalc(); }
+
+function openAddEpModal() {
+  const now = new Date(), curY = now.getFullYear(), curM = now.getMonth();
+  let yOpts = ''; for (let y = curY; y <= curY + 20; y++) yOpts += `<option value="${y}">${y}</option>`;
+  let mOpts = MONTHS_RU.map((m, i) => `<option value="${i}" ${i === curM ? 'selected' : ''}>${m}</option>`).join('');
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="sheet-head"><h3>Досрочное погашение</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="form-block" style="background:#fff;">
+      <div class="form-top"><span class="form-label">Сумма платежа</span></div>
+      <div class="form-input-row"><input type="number" class="form-input" id="mEpAmount" value="30000" min="500" step="1000"><span class="form-unit">₽</span></div>
+    </div>
+    <div class="row-2" style="margin-bottom:12px;">
+      <div class="form-block" style="background:#fff; margin-bottom:0;">
+        <div class="form-top"><span class="form-label">Периодичность</span></div>
+        <select class="form-select" id="mEpFreq">
+          <option value="once">Разово</option>
+          <option value="monthly">Ежемесячно</option>
+          <option value="quarterly">Раз в 3 мес.</option>
+          <option value="halfyear">Раз в полгода</option>
+          <option value="yearly">Раз в год</option>
+        </select>
+      </div>
+      <div class="form-block" style="background:#fff; margin-bottom:0;">
+        <div class="form-top"><span class="form-label">Цель</span></div>
+        <select class="form-select" id="mEpGoal">
+          <option value="term">Уменьшить срок</option>
+          <option value="payment">Уменьшить платёж</option>
+          <option value="hybrid">Гибрид</option>
+        </select>
+      </div>
+    </div>
+    <div class="row-2" style="margin-bottom:16px;">
+      <div class="form-block" style="background:#fff; margin-bottom:0;">
+        <div class="form-top"><span class="form-label">Год начала</span></div>
+        <select class="form-select" id="mEpYear">${yOpts}</select>
+      </div>
+      <div class="form-block" style="background:#fff; margin-bottom:0;">
+        <div class="form-top"><span class="form-label">Месяц начала</span></div>
+        <select class="form-select" id="mEpMonth">${mOpts}</select>
+      </div>
+    </div>
+    <button class="btn btn-blue" style="width:100%;" onclick="saveEpFromModal()">Сохранить</button>
+  `;
+  document.getElementById('modalBg').classList.add('open');
 }
 
-function toggleMatcap() {
-  state.matcapEnabled = document.getElementById('matcapCheck').checked;
-  document.getElementById('matcapWrap').style.display = state.matcapEnabled ? 'block' : 'none';
-  recalc();
+function saveEpFromModal() {
+  state.earlyPayments.push({
+    id: Date.now(),
+    amount: Math.max(500, Number(document.getElementById('mEpAmount').value) || 0),
+    freq: document.getElementById('mEpFreq').value,
+    goal: document.getElementById('mEpGoal').value,
+    year: Number(document.getElementById('mEpYear').value),
+    month: Number(document.getElementById('mEpMonth').value)
+  });
+  closeModal(); renderEarlyPayments(); recalc(); showToast('Платёж добавлен');
 }
 
-function setMode(mode, btn) {
-  state.mode = mode;
-  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  recalc();
-}
-
-const freqNames = {
-  once: 'Разово сейчас',
-  weekly: 'Каждую неделю',
-  biweekly: 'Раз в 2 недели',
-  monthly: 'Каждый месяц',
-  yearly: 'Раз в год'
-};
+function removeEarlyPayment(id) { state.earlyPayments = state.earlyPayments.filter(x => x.id !== id); renderEarlyPayments(); recalc(); }
 
 function renderEarlyPayments() {
   const list = document.getElementById('epList');
-  list.innerHTML = '';
-  state.earlyPayments.forEach(ep => {
-    const div = document.createElement('div');
-    div.className = 'ep-item';
-    div.innerHTML = `
-      <div><b>${fmt(ep.amount)}</b> <span style="color:var(--muted); margin-left:4px;">${freqNames[ep.freq]}</span></div>
+  if (!state.earlyPayments.length) { list.innerHTML = ''; return; }
+  list.innerHTML = state.earlyPayments.map(ep => `
+    <div class="ep-item">
+      <div>
+        <div class="toggle-title">${fmt(ep.amount)} · ${FREQ_LABELS[ep.freq]}</div>
+        <div class="toggle-sub">${GOAL_LABELS[ep.goal]} · с ${MONTHS_RU[ep.month]} ${ep.year}</div>
+      </div>
       <button class="ep-del" onclick="removeEarlyPayment(${ep.id})">✕</button>
-    `;
-    list.appendChild(div);
-  });
-}
-
-function addEarlyPayment() {
-  const freq = document.getElementById('newEpFreq').value;
-  const amount = Math.max(500, Number(document.getElementById('newEpAmount').value) || 0);
-  state.earlyPayments.push({ id: Date.now(), freq, amount });
-  renderEarlyPayments();
-  recalc();
-}
-
-function removeEarlyPayment(id) {
-  state.earlyPayments = state.earlyPayments.filter(x => x.id !== id);
-  renderEarlyPayments();
-  recalc();
+    </div>
+  `).join('');
 }
 
 function calcAnnuity(principal, annualRate, months) {
@@ -1083,138 +1042,116 @@ function calcAnnuity(principal, annualRate, months) {
 }
 
 function simulateMortgage() {
-  const P0 = state.debt;
-  const rate = state.rate;
-  const n = state.months;
+  const P0 = state.debt, rate = state.rate, n = state.months;
   const basePmt = calcAnnuity(P0, rate, n);
 
-  let balBase = P0;
-  let totalIntBase = 0;
-  const baseCurve = [P0];
+  let balBase = P0, totalIntBase = 0;
   for (let m = 1; m <= n; m++) {
-    const interest = balBase * (rate / 100 / 12);
-    let body = basePmt - interest;
-    if (body > balBase) body = balBase;
-    totalIntBase += interest;
-    balBase -= body;
-    baseCurve.push(Math.max(0, balBase));
+    const intM = balBase * (rate / 100 / 12);
+    let bodyM = Math.min(balBase, basePmt - intM);
+    totalIntBase += intM; balBase -= bodyM;
     if (balBase <= 0.5) break;
   }
 
   let bal = P0;
   let deferredLeft = (state.bank === 'sber' && state.sberDeferred) ? state.deferredAmount : 0;
-  let totalInt = 0;
-  let currentPmt = basePmt;
-  let actualMonths = 0;
-  const earlyCurve = [P0];
+  let currentPmt = basePmt, totalInt = 0;
+  const schedule = [];
 
-  let matcapUsed = 0;
   if (state.matcapEnabled && state.matcapAmount > 0 && bal > 0) {
-    matcapUsed = Math.min(bal, state.matcapAmount);
-    bal -= matcapUsed;
+    bal = Math.max(0, bal - state.matcapAmount);
     currentPmt = bal > 0 ? calcAnnuity(bal, rate, n) : 0;
   }
-  const pmtAfterMatcap = currentPmt;
 
-  let onceNowTotal = state.earlyPayments
-    .filter(e => e.freq === 'once')
-    .reduce((acc, e) => acc + e.amount, 0);
+  const now = new Date();
+  let startYear = now.getFullYear(), startMonth = now.getMonth() + 1;
+  if (startMonth > 11) { startMonth = 0; startYear++; }
 
-  let onceToDeferred = 0;
-  let onceToBody = 0;
-  if (onceNowTotal > 0 && bal > 0) {
-    let avail = onceNowTotal;
-    if (deferredLeft > 0) {
-      onceToDeferred = Math.min(deferredLeft, avail);
-      deferredLeft -= onceToDeferred;
-      avail -= onceToDeferred;
-    }
-    onceToBody = Math.min(bal, avail);
-    bal -= onceToBody;
-    if (state.mode === 'payment' && bal > 0) {
-      currentPmt = calcAnnuity(bal, rate, n);
-    }
-  }
-
-  let monthlyRecurring = 0;
-  state.earlyPayments.forEach(e => {
-    if (e.freq === 'weekly') monthlyRecurring += e.amount * (52 / 12);
-    if (e.freq === 'biweekly') monthlyRecurring += e.amount * (26 / 12);
-    if (e.freq === 'monthly') monthlyRecurring += e.amount;
-    if (e.freq === 'yearly') monthlyRecurring += e.amount / 12;
-  });
-
-  for (let m = 1; m <= n; m++) {
+  for (let m = 0; m < n; m++) {
     if (bal <= 0.5) break;
-    actualMonths = m;
-    const interest = bal * (rate / 100 / 12);
-    totalInt += interest;
+    const d = new Date(startYear, startMonth + m, 1);
+    const y = d.getFullYear(), mo = d.getMonth();
 
-    let reqPmt = currentPmt;
-    let bodyFromReg = Math.max(0, reqPmt - interest);
-    if (bodyFromReg > bal) bodyFromReg = bal;
-    bal -= bodyFromReg;
+    const intM = bal * (rate / 100 / 12);
+    let bodyReg = Math.max(0, currentPmt - intM);
+    if (bodyReg > bal) bodyReg = bal;
+    let pmtTotal = intM + bodyReg;
+    bal -= bodyReg; totalInt += intM;
 
-    let extra = monthlyRecurring;
-    if (state.mode === 'hybrid') {
-      extra += Math.max(0, basePmt - currentPmt);
-    }
+    let extraSum = 0, appliedGoal = 'term';
+    state.earlyPayments.forEach(ep => {
+      const diffM = (y - ep.year) * 12 + (mo - ep.month);
+      if (diffM < 0) return;
+      let hit = (ep.freq === 'once' && diffM === 0) || ep.freq === 'monthly' ||
+                (ep.freq === 'quarterly' && diffM % 3 === 0) ||
+                (ep.freq === 'halfyear' && diffM % 6 === 0) ||
+                (ep.freq === 'yearly' && diffM % 12 === 0);
+      if (hit) { extraSum += ep.amount; appliedGoal = ep.goal; }
+    });
 
-    if (extra > 0 && bal > 0) {
+    if (appliedGoal === 'hybrid') extraSum += Math.max(0, basePmt - currentPmt);
+
+    let extraBody = 0;
+    if (extraSum > 0 && bal > 0) {
+      let avail = extraSum;
       if (deferredLeft > 0) {
-        const payDef = Math.min(deferredLeft, extra);
-        deferredLeft -= payDef;
-        extra -= payDef;
+        const payDef = Math.min(deferredLeft, avail);
+        deferredLeft -= payDef; avail -= payDef;
       }
-      const payBody = Math.min(bal, extra);
-      bal -= payBody;
-
-      if (state.mode === 'payment' || state.mode === 'hybrid') {
-        const leftM = Math.max(1, n - m);
-        currentPmt = calcAnnuity(bal, rate, leftM);
+      extraBody = Math.min(bal, avail);
+      bal -= extraBody;
+      if ((appliedGoal === 'payment' || appliedGoal === 'hybrid') && bal > 0) {
+        currentPmt = calcAnnuity(bal, rate, Math.max(1, n - m - 1));
       }
     }
 
-    earlyCurve.push(Math.max(0, bal));
+    schedule.push({
+      year: y, monthName: MONTHS_RU[mo],
+      payment: pmtTotal + extraBody, interest: intM,
+      principal: bodyReg + extraBody, extra: extraBody, balance: Math.max(0, bal)
+    });
   }
 
-  while (earlyCurve.length < baseCurve.length) earlyCurve.push(0);
-
-  return {
-    basePmt,
-    pmtAfterMatcap,
-    newPmt: currentPmt,
-    totalIntBase,
-    totalInt,
-    savedMoney: Math.max(0, totalIntBase - totalInt),
-    savedMonths: Math.max(0, n - actualMonths),
-    baseCurve,
-    earlyCurve,
-    matcapUsed,
-    onceNowTotal,
-    onceToDeferred,
-    onceToBody,
-    balAfterImmediate: Math.max(0, P0 - matcapUsed - onceToBody)
-  };
+  return { basePmt, newPmt: currentPmt, totalIntBase, totalInt, savedMoney: Math.max(0, totalIntBase - totalInt), savedMonths: Math.max(0, n - schedule.length), schedule };
 }
 
-function drawChart(baseCurve, earlyCurve) {
-  const svg = document.getElementById('debtChart');
-  const w = 360, h = 125;
-  const maxVal = Math.max(...baseCurve, 1);
-  const len = baseCurve.length;
+function renderSchedule(schedule) {
+  lastSchedule = schedule;
+  document.getElementById('schedCountBadge').innerText = `${schedule.length} платежей`;
+  const years = [...new Set(schedule.map(r => r.year))];
+  if (state.selectedYear !== 'all' && !years.includes(Number(state.selectedYear))) state.selectedYear = 'all';
 
-  const toPoints = (arr) => arr.map((v, i) => {
-    const x = (i / Math.max(1, len - 1)) * w;
-    const y = h - (v / maxVal) * (h - 15) - 5;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(' ');
+  document.getElementById('yearTabs').innerHTML =
+    `<button class="seg-tab ${state.selectedYear==='all'?'active':''}" onclick="setYearFilter('all')">Весь срок</button>` +
+    years.map(y => `<button class="seg-tab ${String(state.selectedYear)===String(y)?'active':''}" onclick="setYearFilter(${y})">${y}</button>`).join('');
 
-  svg.innerHTML = `
-    <line x1="0" y1="${h-5}" x2="${w}" y2="${h-5}" stroke="#e2e8f0" stroke-width="1" />
-    <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4" points="${toPoints(baseCurve)}" />
-    <polyline fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" points="${toPoints(earlyCurve)}" />
-  `;
+  const filtered = state.selectedYear === 'all' ? schedule : schedule.filter(r => r.year === Number(state.selectedYear));
+  let html = '', lastY = null;
+  filtered.forEach(r => {
+    if (r.year !== lastY) { html += `<tr class="year-row"><td colspan="5">${r.year}</td></tr>`; lastY = r.year; }
+    html += `
+      <tr class="${r.extra > 0 ? 'has-extra' : ''}">
+        <td>${r.monthName}${r.extra > 0 ? `<span class="extra-pill">+${Math.round(r.extra/1000)}к</span>` : ''}</td>
+        <td><b>${fmt(r.payment)}</b></td>
+        <td style="color:#FF9500;">${fmt(r.interest)}</td>
+        <td style="color:#1E8E3E;">${fmt(r.principal)}</td>
+        <td>${fmt(r.balance)}</td>
+      </tr>
+    `;
+  });
+  document.getElementById('schedBody').innerHTML = html || `<tr><td colspan="5" style="text-align:center; padding:16px;">Нет платежей</td></tr>`;
+}
+
+function setYearFilter(y) { state.selectedYear = y; renderSchedule(lastSchedule); }
+
+function downloadScheduleCSV() {
+  if (!lastSchedule.length) return;
+  let csv = '\uFEFFГод;Месяц;Платёж (₽);Проценты (₽);Основной долг (₽);Остаток долга (₽)\n';
+  lastSchedule.forEach(r => { csv += `${r.year};${r.monthName};${Math.round(r.payment)};${Math.round(r.interest)};${Math.round(r.principal)};${Math.round(r.balance)}\n`; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'grafik_ipoteki.csv'; a.click();
+  showToast('График сохранён (CSV)');
 }
 
 function recalc() {
@@ -1222,267 +1159,107 @@ function recalc() {
   state.rate = Number(document.getElementById('rateInput').value) || 0;
   state.months = Math.max(1, Number(document.getElementById('monthsInput').value) || 1);
   state.payDay = Math.min(28, Math.max(1, Number(document.getElementById('payDayInput').value) || 15));
-  state.depositRate = Number(document.getElementById('depositRateInput').value) || 0;
   state.deferredAmount = Number(document.getElementById('deferredAmount').value) || 0;
   state.matcapAmount = Number(document.getElementById('matcapAmount').value) || 0;
 
-  document.getElementById('debtLabel').innerText = fmt(state.debt);
+  document.getElementById('yearsPreview').innerText = formatMonths(state.months);
   document.getElementById('ratePreview').innerText = state.rate + '%';
-  document.getElementById('depPreview').innerText = state.depositRate + '%';
 
   const res = simulateMortgage();
-
   const dailyBefore = (state.debt * (state.rate / 100)) / 365;
-  const dailyAfter = (res.balAfterImmediate * (state.rate / 100)) / 365;
   const today = new Date().getDate();
   let daysPassed = today >= state.payDay ? (today - state.payDay) : (30 - state.payDay + today);
   if (daysPassed === 0) daysPassed = 1;
   const accrued = dailyBefore * daysPassed;
 
-  document.getElementById('dailyNow').innerText = fmt(dailyBefore) + ' / день';
-  if (res.onceToBody > 0 || res.matcapUsed > 0) {
-    document.getElementById('dailyAfter').innerText = `После внесения: ${fmt(dailyAfter)} / день (−${fmt(dailyBefore - dailyAfter)}/день)`;
-  } else {
-    document.getElementById('dailyAfter').innerText = `За 30 дней накапает: ${fmt(dailyBefore * 30)}`;
-  }
-  document.getElementById('accruedNow').innerText = fmt(accrued);
-  document.getElementById('cycleBar').style.width = Math.min(100, (daysPassed / 30) * 100) + '%';
-  document.getElementById('cycleText').innerText = `Прошло ${daysPassed} из 30 дн. с даты платежа (${state.payDay}-е число)`;
-
-  const estErrorCost = Math.max(15000, Math.round(res.savedMoney * 0.12));
-  document.getElementById('anchor_strategy').innerText = `💡 Цена ошибки на стратегии и датах: ~${fmt(estErrorCost)}`;
-
-  const eligibleDebt = Math.max(0, state.debt - res.matcapUsed);
-  const propTax = Math.min(260000, eligibleDebt * 0.13);
-  const intTax = Math.min(390000, res.totalInt * 0.13);
-  document.getElementById('anchor_tax').innerText = `💰 Ваш возврат от ФНС по расчёту: ~${fmt(propTax + intTax)}`;
-
-  const bdBox = document.getElementById('immediateBreakdown');
-  if (res.onceNowTotal > 0 || res.matcapUsed > 0) {
-    bdBox.style.display = 'block';
-    let lines = [];
-    if (res.matcapUsed > 0) {
-      lines.push(`• <b>Маткапитал / субсидия (${fmt(res.matcapUsed)}):</b> снизил обязательный платёж с ${fmt(res.basePmt)} до <b>${fmt(res.pmtAfterMatcap)}</b> (срок по закону не меняет).`);
-    }
-    if (res.onceNowTotal > 0) {
-      let s = `• <b>Разовый платёж (${fmt(res.onceNowTotal)}):</b> `;
-      if (res.onceToDeferred > 0) s += `${fmt(res.onceToDeferred)} на отсроченные % Сбера + `;
-      s += `<b>${fmt(res.onceToBody)}</b> в тело долга.`;
-      lines.push(s);
-    }
-    bdBox.innerHTML = lines.join('<br>');
-  } else {
-    bdBox.style.display = 'none';
-  }
-
-  const totalDayNeed = res.basePmt + res.onceNowTotal;
-  document.getElementById('overdraftWarn').innerHTML = `⚠️ <b>Защита от просрочки:</b> досрочный платёж не отменяет ближайший плановый. В дату платежа (${state.payDay}-го числа) на счёте должно быть <b>${fmt(totalDayNeed)}</b>.`;
-
-  document.getElementById('savedMoney').innerText = fmt(res.savedMoney);
-  document.getElementById('savedTime').innerText = res.savedMonths > 0
-    ? `Быстрее на ${formatMonths(res.savedMonths)}`
-    : (res.matcapUsed > 0 ? 'Снижен платёж (маткапитал)' : 'Срок без изменений');
-
   document.getElementById('monthlyPay').innerText = fmt(res.basePmt);
-  if (res.matcapUsed > 0 || state.mode === 'payment' || state.mode === 'hybrid') {
-    document.getElementById('newMonthlyPay').innerText = `Новый обязательный: ${fmt(res.newPmt)}`;
-  } else {
-    document.getElementById('newMonthlyPay').innerText = `С досрочкой: быстрее закрытие`;
-  }
+  document.getElementById('newMonthlyPay').innerText = res.savedMonths > 0
+    ? `Срок короче на ${formatMonths(res.savedMonths)}` : `Стандартный аннуитетный платёж`;
+  document.getElementById('dailyNow').innerText = fmt(dailyBefore);
 
   const firstInt = state.debt * (state.rate / 100 / 12);
   const firstBody = Math.max(0, res.basePmt - firstInt);
-  const totalFirst = Math.max(1, firstInt + firstBody);
-  const bodyPct = Math.round((firstBody / totalFirst) * 100);
+  const bodyPct = Math.round((firstBody / Math.max(1, firstInt + firstBody)) * 100);
+  document.getElementById('splitRatioText').innerText = `${bodyPct}% долг / ${100 - bodyPct}% проценты`;
   document.getElementById('splitBody').style.width = bodyPct + '%';
   document.getElementById('splitInt').style.width = (100 - bodyPct) + '%';
-  document.getElementById('bodyPartText').innerText = `Тело: ${fmt(firstBody)} (${bodyPct}%)`;
-  document.getElementById('intPartText').innerText = `Проценты: ${fmt(firstInt)} (${100 - bodyPct}%)`;
+  document.getElementById('bodyPartText').innerText = `${fmt(firstBody)} (${bodyPct}%)`;
+  document.getElementById('intPartText').innerText = `${fmt(firstInt)} (${100 - bodyPct}%)`;
 
-  drawChart(res.baseCurve, res.earlyCurve);
-  updateUnlockedContent(res, dailyBefore, propTax, intTax);
+  const totalAll = Math.max(1, state.debt + res.totalInt);
+  const circ = 2 * Math.PI * 38;
+  document.getElementById('donutBodyArc').setAttribute('stroke-dashoffset', (circ * (1 - state.debt / totalAll)).toFixed(1));
+  document.getElementById('donutBodyVal').innerText = fmt(state.debt);
+  document.getElementById('donutIntVal').innerText = fmt(res.totalInt);
+
+  document.getElementById('savedMoney').innerText = fmt(res.savedMoney);
+  document.getElementById('savedTime').innerText = res.savedMonths > 0 ? `Быстрее на ${formatMonths(res.savedMonths)}` : 'Срок без изменений';
+  document.getElementById('accruedNow').innerText = fmt(accrued);
+  document.getElementById('cycleText').innerText = `${daysPassed} дн. с ${state.payDay}-го числа`;
+  document.getElementById('overdraftWarn').innerText = `В дату платежа (${state.payDay}-го числа) на счёте должно быть не меньше ${fmt(res.basePmt)}.`;
+
+  renderSchedule(res.schedule);
+  updateUnlockedContent(res, dailyBefore);
   saveState();
 }
 
-function updateUnlockedContent(res, dailyBefore, propTax, intTax) {
+function updateUnlockedContent(res, dailyBefore) {
   const isAll = !!state.unlocked['bundle'];
-
   if (isAll || state.unlocked['strategy']) {
-    document.getElementById('mod_strategy').classList.add('unlocked');
-    const netDeposit = state.depositRate * 0.87;
-    const isDepositBetter = netDeposit > state.rate;
-    let advice = isDepositBetter
-      ? `✅ <b>Выгоднее копить на вкладе!</b> Ваша ипотека под <b>${state.rate}%</b>, а вклад даёт <b>${state.depositRate}%</b> (чистыми ~${netDeposit.toFixed(1)}%). Разница <b>+${(netDeposit - state.rate).toFixed(1)}%</b> в вашу пользу. Копите свободные деньги на пополняемом вкладе, а при снижении ставок ЦБ закройте долг одной суммой.`
-      : `✅ <b>Выгоднее гасить ипотеку досрочно!</b> Ставка по кредиту (<b>${state.rate}%</b>) выше доходности вкладов. Каждый внесённый рубль экономит вам ${state.rate}% годовых без налогов.`;
-
-    if (res.matcapUsed > 0) {
-      advice += `<br><br>👶 <b>По маткапиталу (${fmt(res.matcapUsed)}):</b> он снизил ваш обязательный платёж до <b>${fmt(res.pmtAfterMatcap)}</b>. Включите режим <b>«Гибрид»</b> и продолжайте платить прежние ${fmt(res.basePmt)} — разница ${fmt(res.basePmt - res.pmtAfterMatcap)}/мес. будет автоматически сокращать срок кредита.`;
-    }
-    if (state.bank === 'sber' && state.sberDeferred && state.deferredAmount > 0) {
-      advice += `<br><br>⚠️ <b>По отсроченным процентам Сбера (${fmt(state.deferredAmount)}):</b> на них не начисляются проценты сверху. Не торопитесь гасить их досрочно, пока ставки по вкладам высокие — подержите деньги на вкладе до 14-го месяца.`;
-    }
-    advice += `<br><br>📅 <b>Лучший день внесения:</b> сразу в день получения зарплаты (для Сбера/Т-Банка), чтобы остановить ежедневное начисление ${fmt(dailyBefore)}/день, или за 1 день до ${state.payDay}-го числа (для ВТБ/Альфы).`;
-    document.getElementById('content_strategy').innerHTML = advice;
+    document.getElementById('mod_strategy').classList.add('mod-unlocked');
+    document.getElementById('content_strategy').innerHTML = `При ставке <b>${state.rate}%</b> выгоднее сокращать срок и вносить досрочку в день зарплаты, останавливая начисление <b>${fmt(dailyBefore)}/день</b>.`;
   }
-
-  if (isAll || state.unlocked['stress']) {
-    document.getElementById('mod_stress').classList.add('unlocked');
-    const pillow3 = res.basePmt * 3;
-    const pillow6 = res.basePmt * 6;
-    document.getElementById('content_stress').innerHTML = `
-      <b>🛡️ Ваша безопасная подушка:</b><br>
-      • Минимум (на 3 мес. платежей): <b>${fmt(pillow3)}</b><br>
-      • Оптимально (на 6 мес.): <b>${fmt(pillow6)}</b><br><br>
-      <b>Рекомендация:</b> Пока на накопительном счёте нет суммы <b>${fmt(pillow3)}</b>, выбирайте в банке режим <b>«Уменьшение платежа»</b> (Гибрид), чтобы при форс-мажоре обязательный платёж был минимальным.
-    `;
-  }
-
   if (isAll || state.unlocked['tax']) {
-    document.getElementById('mod_tax').classList.add('unlocked');
-    document.getElementById('content_tax').innerHTML = `
-      <b>💰 Ваш потенциал налогового вычета (с учётом вычета маткапитала из базы):</b><br>
-      • За покупку жилья (до 260 000 ₽): <b>${fmt(propTax)}</b><br>
-      • За уплаченные проценты (до 390 000 ₽): <b>${fmt(intTax)}</b><br>
-      • <b>Итого можно вернуть от ФНС: ${fmt(propTax + intTax)}</b> (если в браке — оба супруга могут получить по 260 000 ₽!).<br><br>
-      <b>📋 Шаблон заявления в банк:</b><br>
-      <div style="background:var(--surface); padding:10px; border-radius:10px; font-size:11.5px; margin-top:4px;">
-        «Прошу направить денежные средства в размере _____ руб., размещённые на счёте №_____, на частичное досрочное погашение основного долга по кредитному договору №_____ с перерасчётом графика платежей в сторону уменьшения срока/платежа (нужное подчеркнуть).»
-      </div>
-    `;
+    document.getElementById('mod_tax').classList.add('mod-unlocked');
+    const propTax = Math.min(260000, state.debt * 0.13), intTax = Math.min(390000, res.totalInt * 0.13);
+    document.getElementById('content_tax').innerHTML = `Возврат НДФЛ: жильё <b>${fmt(propTax)}</b> + проценты <b>${fmt(intTax)}</b> = <b>${fmt(propTax + intTax)}</b>.`;
   }
-
-  if (isAll || state.unlocked['pdf']) {
-    document.getElementById('mod_pdf').classList.add('unlocked');
-    document.getElementById('content_pdf').innerHTML = `
-      <b>📊 Семейная сводка «До и После»:</b><br>
-      • Остаток долга: ${fmt(state.debt)} под ${state.rate}%<br>
-      • Плановый платёж: ${fmt(res.basePmt)} / мес.<br>
-      • Экономия на процентах: <b>${fmt(res.savedMoney)}</b><br>
-      • Сокращение срока: <b>${formatMonths(res.savedMonths)}</b><br><br>
-      <button class="btn-soft" onclick="window.print()">🖨️ Сохранить в PDF / Распечатать</button>
-    `;
-  }
-
-  if (isAll) document.getElementById('mod_bundle').classList.add('unlocked');
+  if (isAll) document.getElementById('mod_bundle').classList.add('mod-unlocked');
 }
 
 function openPrivacyModal() {
   document.getElementById('modalBody').innerHTML = `
-    <h3 style="font-size:17px; margin-bottom:8px;">🔒 100% анонимность и честные правила</h3>
-    <div class="honest-box">
-      <ul>
-        <li><b>Ноль слежки:</b> не собираем персональные данные — все расчёты живут только в вашем браузере.</li>
-        <li><b>Фиксированная цена:</b> разовый платёж <b>99 ₽</b>, <b>149 ₽</b>, <b>199 ₽</b> или <b>299 ₽</b> за конкретный разбор. Никаких автосписаний и скрытых тарифов.</li>
-        <li><b>Полный контроль:</b> очистили историю браузера — все данные об ипотеке бесследно удалились.</li>
-      </ul>
-    </div>
-    <button class="btn-buy" onclick="closeModal()">Понятно, спасибо</button>
+    <div class="sheet-head"><h3>🔒 100% анонимность</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="card" style="margin-bottom:14px; font-size:14px; color:var(--sub);">Все расчёты и график хранятся только в вашем браузере. Без регистрации, подписок и передачи данных.</div>
+    <button class="btn btn-blue" style="width:100%;" onclick="closeModal()">Понятно</button>
   `;
   document.getElementById('modalBg').classList.add('open');
 }
 
-function openPayModal(modId, title, price, valueNote) {
+function openPayModal(modId, title, price) {
   document.getElementById('modalBody').innerHTML = `
-    <h3 style="font-size:17px; margin-bottom:4px;">${title}</h3>
-    <div style="font-size:24px; font-weight:800; color:var(--primary); margin-bottom:6px;">${price} ₽ <span style="font-size:12px; color:var(--muted); font-weight:500;">(разовый платёж)</span></div>
-    <div style="background:var(--green-soft); color:var(--green-text); padding:8px 11px; border-radius:10px; font-size:12px; font-weight:700; margin-bottom:10px;">
-      ${valueNote}
-    </div>
-    <div class="honest-box">
-      <b>Как открыть прямо сейчас (без подписок):</b>
-      <ul>
-        <li>Переведите <b>${price} ₽</b> по СБП на номер <b>${CONFIG.sbpPhone}</b> (${CONFIG.sbpBank}) и напишите автору в Telegram/ВК — получите код доступа.</li>
-        <li>Или введите промокод доступа ниже:</li>
-      </ul>
-      <div style="display:flex; gap:6px; margin-top:8px;">
-        <input type="text" id="promoInput" placeholder="Код доступа" style="background:#fff; padding:9px 11px; font-size:13px;">
-        <button class="btn-buy" style="width:auto; padding:0 14px; background:var(--primary);" onclick="checkPromo('${modId}')">ОК</button>
+    <div class="sheet-head"><h3>${title} · ${price} ₽</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="card" style="margin-bottom:14px;">
+      <div style="font-size:13.5px; color:var(--sub); margin-bottom:12px;">
+        Переведите <b>${price} ₽</b> по СБП на <b>${CONFIG.sbpPhone}</b> (${CONFIG.sbpBank}) и напишите автору за кодом, либо введите промокод:
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" class="form-input" style="background:var(--surface); padding:10px 12px; border-radius:12px; font-size:15px;" id="promoInput" placeholder="Промокод">
+        <button class="btn btn-blue" style="padding:0 18px;" onclick="checkPromo('${modId}')">ОК</button>
       </div>
     </div>
-    <button class="btn-soft" onclick="unlockModule('${modId}')">🧪 Открыть бесплатно (тестовый режим)</button>
+    <button class="btn btn-tint" style="width:100%;" onclick="unlockModule('${modId}')">Открыть бесплатно (тест)</button>
   `;
   document.getElementById('modalBg').classList.add('open');
 }
 
 function checkPromo(modId) {
-  const val = (document.getElementById('promoInput').value || '').trim().toUpperCase();
-  if (val === CONFIG.promoCode.toUpperCase()) {
-    unlockModule(modId);
-  } else {
-    showToast('Неверный код доступа');
-  }
+  if ((document.getElementById('promoInput').value || '').trim().toUpperCase() === CONFIG.promoCode.toUpperCase()) unlockModule(modId);
+  else showToast('Неверный код');
 }
-
-function unlockModule(modId) {
-  state.unlocked[modId] = true;
-  saveState();
-  closeModal();
-  recalc();
-  showToast('Модуль разблокирован! Спасибо за доверие.');
+function unlockModule(modId) { state.unlocked[modId] = true; saveState(); closeModal(); recalc(); showToast('Модуль открыт'); }
+function selectDonateAmt(amt, el) { state.donateAmt = amt; document.querySelectorAll('.amt-btn').forEach(p => p.classList.remove('active')); el.classList.add('active'); }
+function copyText(text, label) { navigator.clipboard.writeText(text).then(() => showToast(`${label} скопирован`)); }
+function donateAction(m) {
+  if (m === 'sbp') copyText(CONFIG.sbpPhone, 'Номер СБП');
+  if (m === 'card') copyText(CONFIG.cardNumber, 'Номер карты');
+  if (m === 'yoomoney') window.open(CONFIG.yoomoneyUrl, '_blank');
+  if (m === 'crypto') copyText(CONFIG.cryptoBtc, 'BTC адрес');
 }
-
-function selectDonateAmt(amt, el) {
-  state.donateAmt = amt;
-  document.querySelectorAll('.amt-pill').forEach(p => p.classList.remove('active'));
-  el.classList.add('active');
-}
-
-function copyText(text, label) {
-  navigator.clipboard.writeText(text).then(() => {
-    showToast(`${label} скопирован: ${text}`);
-  }).catch(() => {
-    prompt('Скопируйте реквизиты:', text);
-  });
-}
-
-function donateAction(method) {
-  const amt = state.donateAmt;
-  if (method === 'sbp') {
-    document.getElementById('modalBody').innerHTML = `
-      <h3 style="font-size:17px; margin-bottom:8px;">⚡ Перевод по СБП (${amt} ₽)</h3>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Переведите <b>${amt} ₽</b> в приложении вашего банка по номеру телефона:</p>
-      <div style="background:var(--surface); padding:12px; border-radius:14px; margin-bottom:10px;">
-        <div style="font-size:18px; font-weight:800;">${CONFIG.sbpPhone}</div>
-        <div style="font-size:12px; color:var(--muted);">${CONFIG.sbpBank}</div>
-      </div>
-      <button class="btn-buy" style="background:var(--primary);" onclick="copyText('${CONFIG.sbpPhone}', 'Номер СБП')">📋 Скопировать номер телефона</button>
-    `;
-    document.getElementById('modalBg').classList.add('open');
-  } else if (method === 'card') {
-    copyText(CONFIG.cardNumber, 'Номер карты');
-  } else if (method === 'yoomoney') {
-    window.open(CONFIG.yoomoneyUrl, '_blank');
-  } else if (method === 'stars') {
-    showToast(`Откройте приложение в Telegram или ВК для поддержки на ${amt} ₽`);
-  } else if (method === 'crypto') {
-    document.getElementById('modalBody').innerHTML = `
-      <h3 style="font-size:17px; margin-bottom:8px;">₿ Крипто-поддержка</h3>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Спасибо за вклад в развитие народных сервисов!</p>
-      <div style="margin-bottom:10px;">
-        <div style="font-size:12px; font-weight:700;">USDT (TON / TRC20) / TON:</div>
-        <div style="font-size:11px; background:var(--surface); padding:8px; border-radius:10px; word-break:break-all; margin:4px 0;">${CONFIG.cryptoUsdtTon}</div>
-        <button class="btn-soft" onclick="copyText('${CONFIG.cryptoUsdtTon}', 'Адрес TON/USDT')">📋 Скопировать TON / USDT</button>
-      </div>
-      <div>
-        <div style="font-size:12px; font-weight:700;">Bitcoin (BTC):</div>
-        <div style="font-size:11px; background:var(--surface); padding:8px; border-radius:10px; word-break:break-all; margin:4px 0;">${CONFIG.cryptoBtc}</div>
-        <button class="btn-soft" onclick="copyText('${CONFIG.cryptoBtc}', 'Адрес BTC')">📋 Скопировать BTC</button>
-      </div>
-    `;
-    document.getElementById('modalBg').classList.add('open');
-  }
-}
-
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 2200); }
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.innerText = msg;
-  t.style.display = 'block';
-  setTimeout(() => { t.style.display = 'none'; }, 2800);
-}
-
-// Init
+hydrateInputs();
 renderCoopContacts();
 onBankChange();
 renderEarlyPayments();
