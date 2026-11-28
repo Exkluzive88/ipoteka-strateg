@@ -1118,13 +1118,22 @@ function recalc(keepPayInput = false) {
   saveState();
 }
 
-function downloadDoc(filename, text) {
-  const blob = new Blob(['\uFEFF' + text], { type: 'application/msword;charset=utf-8' });
+const BANK_FULL = {
+  sber: 'ПАО Сбербанк',
+  tbank: 'АО «ТБанк»',
+  vtb: 'Банк ВТБ (ПАО)',
+  alfa: 'АО «Альфа-Банк»',
+  domrf: 'АО «Банк ДОМ.РФ»'
+};
+
+function downloadDoc(filename, htmlBody) {
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.4;margin:2cm;} .right{margin-left:45%;text-align:left;} h2{text-align:center;font-size:13pt;margin:22px 0 12px;} p{text-indent:1.25cm;text-align:justify;margin:6px 0;}</style></head><body>${htmlBody}</body></html>`;
+  const blob = new Blob(['\uFEFF' + html], { type: 'application/msword;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename + '.doc';
   a.click();
-  showToast('Файл скачан');
+  showToast('Документ скачан');
 }
 
 function updateUnlockedContent(res, dailyBefore) {
@@ -1142,6 +1151,24 @@ function updateUnlockedContent(res, dailyBefore) {
 
   if (isAll || state.unlocked['tax']) {
     document.getElementById('mod_tax').classList.add('mod-unlocked');
+    const fullBank = BANK_FULL[state.bank] || 'ПАО Сбербанк';
+    const todayStr = new Date().toLocaleDateString('ru-RU');
+
+    const tplEarly = `
+<div class="right">
+  В ${fullBank}<br>
+  От: [ФИО полностью]<br>
+  Паспорт: серия [____] № [______], выдан [кем и когда]<br>
+  Тел.: [+7 (___) ___-__-__]<br>
+  <b>Кредитный договор № [Номер договора]</b> от [Дата договора]<br>
+  Счёт списания: № [Номер счёта]
+</div>
+<h2>ЗАЯВЛЕНИЕ<br>о частичном досрочном погашении кредита</h2>
+<p>Я, [ФИО полностью], уведомляю о намерении осуществить частичное досрочное погашение задолженности по <b>Кредитному договору № [Номер договора]</b> от [Дата договора].</p>
+<p>Прошу списать [Дата списания] денежные средства в размере [Сумма] ([Сумма прописью]) руб. со счёта № [Номер счёта] в счёт частичного досрочного погашения основного долга (сверх обязательного ежемесячного платежа).</p>
+<p>После списания прошу произвести перерасчёт графика платежей в сторону: <b>уменьшения срока кредита / уменьшения ежемесячного платежа</b> (ненужное зачеркнуть).</p>
+<p style="margin-top:24px;text-indent:0;">Дата: ${todayStr} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Подпись: _____________ / [И.О. Фамилия]</p>
+`;
     const propTax = Math.min(260000, state.debt * 0.13);
     const intTax = Math.min(390000, res.totalInt * 0.13);
 
