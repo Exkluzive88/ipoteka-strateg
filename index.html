@@ -789,7 +789,7 @@ const CONFIG = {
   tgUsername: "exkluzive",
   vkLink: "https://vk.ru/hard888",
   email: "Exklusive8@yandex.ru",
-  promoCode: "START2026",
+  authWorkerUrl: "https://falling-cell-4ae4.iaprogdev.workers.dev",
   sbpPhone: "+7 (965) 615-78-11",
   sbpBank: "Т-Банк / Сбер (Получатель: Станислав Андреевич.)",
   cardNumber: "4276 6200 4760 8140 (Сбер)",
@@ -1522,9 +1522,55 @@ function openPayModal(modId, title, price) {
   document.getElementById('modalBg').classList.add('open');
 }
 
-function checkPromo(modId) {
-  if ((document.getElementById('promoInput').value || '').trim().toUpperCase() === CONFIG.promoCode.toUpperCase()) unlockModule(modId);
-  else showToast('Неверный код');
+async function checkPromo(modId) {
+  const inputEl = document.getElementById('promoInput');
+  const code = (inputEl ? inputEl.value : '').trim();
+  if (!code) {
+    showToast('Введите промокод');
+    return;
+  }
+
+  const bankMeta = BANK_META[state.bank] || BANK_META.sber;
+  const fullBank = BANK_FULL[state.bank] || 'ПАО Сбербанк';
+  const now = new Date();
+  const dailyBefore = (state.debt * (state.rate / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
+
+  const ctx = {
+    bankShort: bankMeta.shortName,
+    bankFull: fullBank,
+    bankTip: bankMeta.tip,
+    rate: state.rate,
+    debt: state.debt,
+    totalInt: lastRes ? lastRes.totalInt : 0,
+    basePmt: lastRes ? lastRes.basePmt : 0,
+    dailyBefore,
+    payDay: state.payDay
+  };
+
+  try {
+    showToast('Проверяем код...');
+    const resp = await fetch(CONFIG.authWorkerUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, modId, ctx })
+    });
+    const data = await resp.json();
+
+    if (resp.ok && data && data.ok) {
+      state.unlocked[modId] = data.token || true;
+      if (data.content) {
+        state.serverContent = data.content;
+      }
+      saveState();
+      closeModal();
+      recalc();
+      showToast('Модуль открыт');
+    } else {
+      showToast((data && data.error) || 'Неверный код');
+    }
+  } catch (e) {
+    showToast('Ошибка соединения с сервером проверки');
+  }
 }
 function unlockModule(modId) { state.unlocked[modId] = true; saveState(); closeModal(); recalc(); showToast('Модуль открыт'); }
 function selectDonateAmt(amt, el) { state.donateAmt = amt; document.querySelectorAll('.amt-btn').forEach(p => p.classList.remove('active')); el.classList.add('active'); }
