@@ -515,13 +515,15 @@
   <symbol id="ico-bolt" viewBox="0 0 24 24">
     <path d="M13 2.5L5 13.5H11.5L10.5 21.5L19 10.5H12.5L13 2.5Z"/>
   </symbol>
-  <symbol id="ico-tg" viewBox="0 0 24 24">
-    <path d="M21 4L3 11.2L9.8 13.5L12 20.5L15.1 15.6L19.5 18.8L21 4Z"/>
-  </symbol>
-  <symbol id="ico-vk" viewBox="0 0 24 24">
-    <path d="M3.5 6.5H7.2C7.5 11.5 9.8 14.2 12.2 14.2V6.5H15.6V11.1C18 10.8 20.1 8.6 20.8 6.5H24C23.1 9.5 20.8 11.7 19.1 12.6C20.9 13.5 23 15.4 23.8 17.5H20.3C19.5 15.6 17.8 14.1 15.6 13.9V17.5H15.2C9.4 17.5 4.2 13.8 3.5 6.5Z"/>
-  </symbol>
-</svg>
+  
+  
+<symbol id="ico-telegram" viewBox="0 0 24 24">
+  <path fill="currentColor" d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+</symbol>
+
+<symbol id="ico-vk" viewBox="0 0 24 24">
+  <path fill="currentColor" d="M12.785 18.75h1.158s.35-.038.529-.232c.165-.179.16-.515.16-.515s-.023-1.572.707-1.803c.719-.228 1.642 1.519 2.62 2.19.74.508 1.302.397 1.302.397l2.617-.037s1.368-.084.72-1.158c-.053-.088-.378-.796-1.946-2.252-1.642-1.524-1.422-1.277.556-3.913 1.204-1.605 1.686-2.585 1.535-3.005-.144-.4-.998-.295-.998-.295l-2.948.018s-.218-.03-.38.067c-.158.095-.26.316-.26.316s-.467 1.243-1.09 2.301c-1.314 2.232-1.84 2.35-2.055 2.212-.5-.323-.375-1.298-.375-1.99 0-2.167.328-3.07-.64-3.304-.322-.078-.558-.129-1.381-.138-1.056-.011-1.95.003-2.456.25-.336.165-.595.532-.437.553.195.026.637.119.871.438.303.411.292 1.335.292 1.335s.174 2.546-.406 2.863c-.398.217-.944-.226-2.114-2.248-.599-1.035-1.051-2.18-1.051-2.18s-.087-.214-.242-.328c-.188-.138-.45-.182-.45-.182l-2.802.018s-.421.012-.575.195c-.137.163-.011.5-.011.5s2.195 5.134 4.68 7.723c2.279 2.375 4.867 2.22 4.867 2.22h1.174z"/>
+</symbol></svg>
 <div class="ios-nav">
   <div class="ios-nav-inner">
     <div class="nav-brand">
@@ -982,8 +984,8 @@ function hydrateInputs() {
 function renderCoopContacts() {
   document.getElementById('coopLinks').innerHTML = `
     <div class="btn-row" style="margin-bottom:0;">
-      <a class="btn btn-tint" style="text-decoration:none;" href="https://t.me/${CONFIG.tgUsername}" target="_blank"><svg class="ico ico-sm"><use href="#ico-tg"></use></svg> Telegram</a>
-      <a class="btn btn-tint" style="text-decoration:none;" href="${CONFIG.vkLink}" target="_blank"><svg class="ico ico-sm"><use href="#ico-vk"></use></svg> ВКонтакте</a>
+     '<a class="btn btn-tint" style="text-decoration:none;" href="https://t.me/${CONFIG.tgUsername}" target="_blank"><svg class="ico ico-sm"><use href="#ico-telegram"></use></svg> Telegram</a>' +
+    '<a class="btn btn-tint" style="text-decoration:none;" href="${CONFIG.vkLink}" target="_blank"><svg class="ico ico-sm"><use href="#ico-vk"></use></svg> ВКонтакте</a>' +
     </div>
   `;
 }
