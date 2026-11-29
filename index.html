@@ -742,12 +742,14 @@
       </div>
 
       <div class="btn-row">
-        <button class="btn btn-blue" onclick="<svg class="ico"><use href="#ico-calendar"></use></svg>"> График платежей</button>
-        <button class="btn btn-green" onclick="<svg class="ico"><use href="#ico-plus"></use></svg>"> Досрочка</button>
-      </div>
-      <div class="btn-row" style="margin-bottom:18px;">
-        <button class="btn btn-gray" onclick="<svg class="ico"><use href="#ico-image"></use></svg>"> Карточка (PNG)</button>
-        <button class="btn btn-tint" onclick="<svg class="ico"><use href="#ico-print"></use></svg>"> PDF-отчёт</button>
+       <div class="btn-row">
+      <button class="btn btn-blue" onclick="openScheduleModal()"><svg class="ico"><use href="#ico-calendar"></use></svg> График платежей</button>
+      <button class="btn btn-green" onclick="openEarlyModal()"><svg class="ico"><use href="#ico-plus"></use></svg> Досрочка</button>
+    </div>
+    <div class="btn-row" style="margin-bottom:18px;">
+      <button class="btn btn-gray" onclick="exportCardPng()"><svg class="ico"><use href="#ico-image"></use></svg> Карточка (PNG)</button>
+      <button class="btn btn-tint" onclick="exportPdfReport()"><svg class="ico"><use href="#ico-print"></use></svg> PDF-отчёт</button>
+    </div>
       </div>
     </div>
   </div>
