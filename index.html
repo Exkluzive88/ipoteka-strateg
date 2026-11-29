@@ -983,9 +983,17 @@ function hydrateInputs() {
 
 function renderCoopContacts() {
   document.getElementById('coopLinks').innerHTML = `
-    <div class="btn-row" style="margin-bottom:0;">
-     '<a class="btn btn-tint" style="text-decoration:none;" href="https://t.me/${CONFIG.tgUsername}" target="_blank"><svg class="ico ico-sm"><use href="#ico-telegram"></use></svg> Telegram</a>' +
-    '<a class="btn btn-tint" style="text-decoration:none;" href="${CONFIG.vkLink}" target="_blank"><svg class="ico ico-sm"><use href="#ico-vk"></use></svg> ВКонтакте</a>' +
+    <div style="display:flex; gap:10px; margin-bottom:0; flex-wrap:wrap;">
+      <a href="https://t.me/${CONFIG.tgUsername}" target="_blank" rel="noopener"
+         style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px; border-radius:12px; background:#24A1DE; color:#ffffff; font-weight:600; font-size:14px; line-height:1; text-decoration:none; box-shadow:0 2px 8px rgba(36,161,222,0.28);">
+        <svg style="width:16px; height:16px; flex:0 0 16px;"><use href="#ico-telegram"></use></svg>
+        <span>Telegram</span>
+      </a>
+      <a href="${CONFIG.vkLink}" target="_blank" rel="noopener"
+         style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px; border-radius:12px; background:#0077FF; color:#ffffff; font-weight:600; font-size:14px; line-height:1; text-decoration:none; box-shadow:0 2px 8px rgba(0,119,255,0.28);">
+        <svg style="width:16px; height:16px; flex:0 0 16px;"><use href="#ico-vk"></use></svg>
+        <span>ВКонтакте</span>
+      </a>
     </div>
   `;
 }
