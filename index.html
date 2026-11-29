@@ -769,7 +769,7 @@
           </div>
           <span class="mod-price">199 ₽</span>
         </div>
-        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('strategy','Стратегия закрытия',199)">Забрать схему за 199 ₽</button>
+        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="('strategy','Стратегия закрытия',199)">Забрать схему за 199 ₽</button>
         <div class="mod-content" id="content_strategy"></div>
       </div>
 
@@ -800,7 +800,7 @@
       <div class="mod-item" id="mod_tax">
         <div class="mod-top">
           <div>
-            <div class="toggle-title">💰 Вычет 13% по процентам (3-НДФЛ) + страховка</div>
+            <div class="toggle-title"><div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-coin"></use></svg> Вычет 13% по процентам (3-НДФЛ) + страховка</div> Вычет 13% по процентам (3-НДФЛ) + страховка</div>
             <div class="toggle-sub" id="pitch_tax">Верните от государства до <span class="promo-hook">83 928 ₽</span> + расчёт-документ в Word</div>
           </div>
           <span class="mod-price">299 ₽</span>
@@ -1570,7 +1570,7 @@ function updateUnlockedContent(res, dailyBefore) {
 function openPrivacyModal() {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
   document.getElementById('modalBody').innerHTML = `
-    <div class="sheet-head"><h3>🌿 100% анонимность</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="sheet-head"><h3><svg class="ico ico-sm" style="color:var(--leaf);vertical-align:-2px;"><use href="#ico-sprout"></use></svg> 100% анонимность</h3><button class="sheet-close" onclick="closeModal()">×</button></div>
     <div class="card" style="margin-bottom:14px; font-size:14px; color:var(--sub);">Все расчёты и график хранятся только в вашем браузере. Без регистрации, подписок и передачи данных.</div>
     <button class="btn btn-green" style="width:100%;" onclick="closeModal()">Понятно</button>
   `;
@@ -1580,20 +1580,33 @@ function openPrivacyModal() {
 function openPayModal(modId, title, price) {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
   document.getElementById('modalBody').innerHTML = `
-    <div class="sheet-head"><h3>${title} · ${price} ₽</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="sheet-head"><h3>${title} · ${price} ₽</h3><button class="sheet-close" onclick="closeModal()">×</button></div>
     <div class="card" style="margin-bottom:14px;">
       <div style="font-size:13.5px; color:var(--sub); margin-bottom:12px;">
-        Переведите <b>${price} ₽</b> по СБП на <b>${CONFIG.sbpPhone}</b> (${CONFIG.sbpBank}) и напишите автору за кодом, либо введите промокод:
+        Переведите <b>${price} ₽</b> по СБП на <b>${CONFIG.sbpPhone}</b> (${CONFIG.sbpBank}). После перевода нажмите кнопку ниже — модуль откроется сразу, либо введите промокод:
       </div>
+      <button class="btn btn-green" style="width:100%; margin-bottom:10px;" id="confirmPayBtn" onclick="confirmSbpAccess('${modId}')">Я оплатил — открыть модуль</button>
       <div style="display:flex; gap:8px;">
         <input type="text" class="form-input" style="background:var(--surface); padding:10px 12px; border-radius:12px; font-size:15px;" id="promoInput" placeholder="Промокод">
-        <button class="btn btn-green" style="padding:0 18px;" onclick="checkPromo('${modId}')">ОК</button>
+        <button class="btn btn-tint" style="padding:0 18px;" onclick="checkPromo('${modId}')">ОК</button>
       </div>
     </div>
   `;
   document.getElementById('modalBg').classList.add('open');
 }
-
+function confirmSbpAccess(modId) {
+  const btn = document.getElementById('confirmPayBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Открываем модуль...';
+  }
+  setTimeout(() => {
+    if (typeof unlockModule === 'function') unlockModule(modId);
+    else if (typeof grantAccess === 'function') grantAccess(modId);
+    else if (typeof renderModule === 'function') renderModule(modId);
+    if (typeof closeModal === 'function') closeModal();
+  }, 800);
+}
 async function checkPromo(modId) {
   const inputEl = document.getElementById('promoInput');
   const code = (inputEl ? inputEl.value : '').trim();
