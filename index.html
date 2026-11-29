@@ -1365,35 +1365,45 @@ function downloadDoc(filename, htmlBody) {
 
 function evalMarketPrice() {
   const regEl = document.getElementById('mkRegion');
+  const typeEl = document.getElementById('mkType');
   const areaEl = document.getElementById('mkArea');
   const priceEl = document.getElementById('mkPrice');
   if (!regEl || !areaEl || !priceEl) return;
 
   state.region = regEl.value;
+  if (typeEl) state.flatType = typeEl.value;
+  const flatType = state.flatType || 'new';
   state.flatArea = Math.max(10, Number(areaEl.value) || 40);
   state.flatPrice = Math.max(500000, Number(priceEl.value) || 5000000);
   saveState();
 
   const reg = REGION_PRICES[state.region] || REGION_PRICES.other;
+  const typeLabel = flatType === 'resale' ? 'вторичка' : 'новостройка';
+  const marketAvg = Math.round(reg.avg * (flatType === 'resale' ? 0.92 : 1));
   const sqm = state.flatPrice / state.flatArea;
-  const diffPct = Math.round(((sqm - reg.avg) / reg.avg) * 100);
-  const diffTotal = (sqm - reg.avg) * state.flatArea;
+  const diffPct = Math.round(((sqm - marketAvg) / marketAvg) * 100);
+  const diffTotal = (sqm - marketAvg) * state.flatArea;
   const mult = lastRes ? (1 + lastRes.totalInt / Math.max(1, state.debt)) : 1.2;
+
+  const qRegion = encodeURIComponent(reg.name);
+  const domclickUrl = `https://domclick.ru/search?deal_type=sale&category=living&region=${qRegion}`;
+  const cianUrl = `https://www.cian.ru/cat.php?deal_type=sale&engine_version=2&offer_type=flat&region_name=${qRegion}`;
 
   let verdictHtml = '';
   if (diffPct <= -5) {
-    verdictHtml = `<b style="color:#1E8E3E;">✅ Выгодно: на ${Math.abs(diffPct)}% ниже рынка</b><br>Ваша цена: <b>${fmt(sqm)}/м²</b> (средняя по региону: ${fmt(reg.avg)}/м²). Вы экономите <b>${fmt(Math.abs(diffTotal))}</b> от рыночной стоимости.`;
+    verdictHtml = `<b style="color:#1E8E3E;"><svg class="ico ico-sm"><use href="#ico-check"></use></svg> Выгодно: на ${Math.abs(diffPct)}% ниже рынка (${typeLabel})</b><br>Ваша цена: <b>${fmt(sqm)}/м²</b> (средняя по региону: <b>${fmt(marketAvg)}/м²</b>). Вы экономите <b>${fmt(Math.abs(diffTotal))}</b> от рыночной стоимости.`;
   } else if (diffPct <= 7) {
-    verdictHtml = `<b style="color:#007AFF;">⚖️ В рынке: ${diffPct >= 0 ? '+' : ''}${diffPct}% к средней</b><br>Ваша цена: <b>${fmt(sqm)}/м²</b> (по региону: ${fmt(reg.avg)}/м²). Просите торг 3–5% (${fmt(state.flatPrice * 0.04)}) за быстрый выход на сделку.`;
+    verdictHtml = `<b style="color:#007AFF;"><svg class="ico ico-sm"><use href="#ico-scale"></use></svg> В рынке: ${diffPct >= 0 ? '+' : ''}${diffPct}% к средней (${typeLabel})</b><br>Ваша цена: <b>${fmt(sqm)}/м²</b> (по региону: <b>${fmt(marketAvg)}/м²</b>). Просите торг 3–5% (<b>${fmt(state.flatPrice * 0.04)}</b>) за быстрый выход на сделку.`;
   } else {
-    verdictHtml = `<b style="color:#FF3B30;">⚠️ Дорого: на ${diffPct}% выше рынка</b><br>Ваша цена: <b>${fmt(sqm)}/м²</b> при средней <b>${fmt(reg.avg)}/м²</b>. Переплата по цене объекта — <b>${fmt(diffTotal)}</b> (с процентами по ипотеке это <b>${fmt(diffTotal * mult)}</b>).`;
+    verdictHtml = `<b style="color:#FF3B30;"><svg class="ico ico-sm"><use href="#ico-alert"></use></svg> Дорого: на ${diffPct}% выше рынка (${typeLabel})</b><br>Ваша цена: <b>${fmt(sqm)}/м²</b> при средней <b>${fmt(marketAvg)}/м²</b>. Переплата по цене объекта — <b>${fmt(diffTotal)}</b> (с процентами по ипотеке это около <b>${fmt(diffTotal * mult)}</b>).`;
   }
 
-  const out = document.getElementById('mkVerdict');
-  if (out) {
-    out.innerHTML = verdictHtml + `<div style="margin-top:8px;"><a href="https://domclick.ru/search?deal_type=sale&category=living&region=${reg.slug}" target="_blank" style="color:var(--blue); font-weight:600; text-decoration:none;">🔎 Сверить объявления в регионе (${reg.name}) →</a></div>`;
-  }
+  verdictHtml += `<div style="margin-top:8px; font-size:12.5px;">Сверить цены в регионе: <a href="${domclickUrl}" target="_blank" rel="noopener">ДомКлик</a> · <a href="${cianUrl}" target="_blank" rel="noopener">ЦИАН</a></div>`;
+
+  const verdictEl = document.getElementById('mkVerdict');
+  if (verdictEl) verdictEl.innerHTML = verdictHtml;
 }
+ 
 
 function recalc(keepPayInput = false) {
   state.debt = Number(document.getElementById('debtInput').value) || 0;
@@ -1475,16 +1485,22 @@ function updateUnlockedContent(res, dailyBefore) {
       '<b>3. Нюанс (' + bankMeta.shortName + '):</b> ' + bankMeta.tip;
   }
 
-  if (isAll || state.unlocked['market']) {
+ if (isAll || state.unlocked['market']) {
     document.getElementById('mod_market').classList.add('mod-unlocked');
     const regOpts = Object.keys(REGION_PRICES).map(k =>
       '<option value="' + k + '"' + (k === state.region ? ' selected' : '') + '>' + REGION_PRICES[k].name + '</option>'
     ).join('');
     document.getElementById('content_market').innerHTML =
-      '<div class="mini-field" style="margin-bottom:8px;"><label>Регион покупки</label><select id="mkRegion" onchange="evalMarketPrice()">' + regOpts + '</select></div>' +
+      '<div class="row-2" style="margin-bottom:8px;">' +
+        '<div class="mini-field"><label>Тип жилья</label><select id="mkType" onchange="evalMarketPrice()">' +
+          '<option value="new"' + ((state.flatType || 'new') === 'new' ? ' selected' : '') + '>Новостройка</option>' +
+          '<option value="resale"' + (state.flatType === 'resale' ? ' selected' : '') + '>Вторичка</option>' +
+        '</select></div>' +
+        '<div class="mini-field"><label>Регион покупки</label><select id="mkRegion" onchange="evalMarketPrice()">' + regOpts + '</select></div>' +
+      '</div>' +
       '<div class="row-2">' +
-      '<div class="mini-field"><label>Площадь (м²)</label><input type="number" id="mkArea" value="' + state.flatArea + '" min="10" step="1" oninput="evalMarketPrice()"></div>' +
-      '<div class="mini-field"><label>Цена объекта (₽)</label><input type="number" id="mkPrice" value="' + state.flatPrice + '" min="500000" step="100000" oninput="evalMarketPrice()"></div>' +
+        '<div class="mini-field"><label>Площадь (м²)</label><input type="number" id="mkArea" value="' + state.flatArea + '" min="10" step="1" oninput="evalMarketPrice()"></div>' +
+        '<div class="mini-field"><label>Цена объекта (₽)</label><input type="number" id="mkPrice" value="' + state.flatPrice + '" min="500000" step="100000" oninput="evalMarketPrice()"></div>' +
       '</div>' +
       '<div class="verdict-box" id="mkVerdict"></div>';
     evalMarketPrice();
@@ -1493,7 +1509,7 @@ function updateUnlockedContent(res, dailyBefore) {
   if (isAll || state.unlocked['audit']) {
     document.getElementById('mod_audit').classList.add('mod-unlocked');
     document.getElementById('content_audit').innerHTML =
-      '<b>🛡 Проверьте перед передачей аванса:</b><br>' +
+      '<b><svg class="ico ico-sm"><use href="#ico-shield-leaf"></use></svg> Проверьте перед передачей аванса:</b><br>' +
       '1. <b>Свежая выписка ЕГРН</b> в день сделки — нет ли обременений, залогов и споров.<br>' +
       '2. <b>Справка по капремонту</b> — долг по взносам переходит к новому владельцу.<br>' +
       '3. <b>Маткапитал:</b> при погашении им ипотеки детям должны быть выделены доли.<br>' +
