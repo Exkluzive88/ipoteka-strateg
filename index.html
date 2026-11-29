@@ -740,9 +740,7 @@
           <small id="cycleText">С даты платежа</small>
         </div>
       </div>
-
-      <div class="btn-row">
-       <div class="btn-row">
+<div class="btn-row">
       <button class="btn btn-blue" onclick="openScheduleModal()"><svg class="ico"><use href="#ico-calendar"></use></svg> График платежей</button>
       <button class="btn btn-green" onclick="openEarlyModal()"><svg class="ico"><use href="#ico-plus"></use></svg> Досрочка</button>
     </div>
@@ -750,7 +748,6 @@
       <button class="btn btn-gray" onclick="exportCardPng()"><svg class="ico"><use href="#ico-image"></use></svg> Карточка (PNG)</button>
       <button class="btn btn-tint" onclick="exportPdfReport()"><svg class="ico"><use href="#ico-print"></use></svg> PDF-отчёт</button>
     </div>
-      </div>
     </div>
   </div>
 
@@ -1696,7 +1693,53 @@ function donateAction(m) {
 }
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
 function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 2200); }
+window.openScheduleModal = window.openScheduleModal || function () {
+  const modal = document.getElementById('scheduleModal') || document.getElementById('modalSchedule');
+  if (modal) {
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+  }
+  if (typeof renderModalScheduleRows === 'function') renderModalScheduleRows();
+  if (document.getElementById('modalBg')) document.getElementById('modalBg').classList.add('open');
+};
 
+window.openEarlyModal = window.openEarlyModal || function () {
+  const earlyModal = document.getElementById('earlyModal') || document.getElementById('modalEarly');
+  if (earlyModal) {
+    earlyModal.classList.add('open');
+    earlyModal.style.display = 'flex';
+    if (document.getElementById('modalBg')) document.getElementById('modalBg').classList.add('open');
+    return;
+  }
+  if (typeof openAddEpModal === 'function') {
+    openAddEpModal();
+    return;
+  }
+  const block = document.querySelector('[id*="early"], [class*="early"]');
+  if (block) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+window.exportCardPng = window.exportCardPng || function () {
+  if (typeof html2canvas === 'function') {
+    const target = document.querySelector('.main-grid') || document.body;
+    html2canvas(target).then((canvas) => {
+      const link = document.createElement('a');
+      link.download = 'ipoteka-strateg-card.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+    return;
+  }
+  if (typeof showToast === 'function') {
+    showToast('Для экспорта в PNG нажмите PDF-отчёт или сохраните страницу');
+  }
+};
+
+window.exportPdfReport = window.exportPdfReport || function () {
+  if (typeof window.print === 'function') {
+    window.print();
+  }
+};
 hydrateInputs();
 renderCoopContacts();
 onBankChange();
