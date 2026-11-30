@@ -1670,26 +1670,13 @@ function updateUnlockedContent(res, dailyBefore) {
         <div id="simCompareResult"></div>
       </div>
 
-      <div style="background:#FFFFFF; border-radius:12px; padding:11px 12px; margin-bottom:10px; border:1px solid var(--sep);">
-        <div style="font-weight:700; margin-bottom:6px; color:var(--text);">3. Интерактивное сравнение «До / После»</div>
-        <div class="row-2" style="margin-bottom:8px;">
-          <div class="mini-field">
-            <label>Разовый взнос (₽)</label>
-            <input type="number" id="simLumpInput" value="${defaultLump}" min="0" step="10000" oninput="updateSimCompare()">
-          </div>
-          <div class="mini-field">
-            <label>Доплата в месяц (₽)</label>
-            <input type="number" id="simExtraInput" value="${defaultExtra}" min="0" step="1000" oninput="updateSimCompare()">
-          </div>
-        </div>
-        <div id="simCompareResult"></div>
+      
       </div>
 
       <div style="font-weight:700; margin-bottom:8px;">4. Пошаговый чек-лист управления долгом</div>
       ${renderCheckList('strat', strategyChecklist)}
     `;
     updateSimCompare();
-  }
   }
 
   if (isAll || state.unlocked['market']) {
@@ -1788,7 +1775,7 @@ function updateUnlockedContent(res, dailyBefore) {
       document.getElementById('mod_bundle').appendChild(div);
     }
   }
-
+}
 
 function openPrivacyModal() {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
