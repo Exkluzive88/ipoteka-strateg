@@ -63,8 +63,6 @@
     --blue-soft: rgba(0, 122, 255, 0.1);
     --green: #28A745;
     --leaf: #1E8E3E;
-    --grass: #84CC16;
-    --grass-light: #A3E635;
     --green-soft: rgba(40, 167, 69, 0.13);
     --orange: #FF9500;
     --red: #FF3B30;
@@ -104,30 +102,14 @@
   .ico-lg { width: 20px; height: 20px; }
 
   body {
-    position: relative;
     background: var(--bg);
     background-image:
-      radial-gradient(circle at 12% 0%, rgba(132, 204, 22, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 12% 0%, rgba(40, 167, 69, 0.08) 0%, transparent 42%),
       radial-gradient(circle at 88% 6%, rgba(0, 122, 255, 0.06) 0%, transparent 45%);
     color: var(--text);
     line-height: 1.45;
     padding-bottom: 64px;
     min-height: 100vh;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 11px;
-    pointer-events: none;
-    z-index: 60;
-    background-repeat: repeat-x;
-    background-position: left top;
-    background-size: 40px 11px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='11' viewBox='0 0 40 11'%3E%3Cpath d='M2 0 L4 8 M6 0 L5 10 M10 0 L12 7 M15 0 L14 9 M19 0 L21 6 M24 0 L23 10 M28 0 L30 7 M33 0 L32 9 M37 0 L39 6' stroke='%2384cc16' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3Cpath d='M4 0 L7 5 M12 0 L11 6 M22 0 L23 5 M30 0 L29 6 M35 0 L37 5' stroke='%23a3e635' stroke-width='1.1' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
   }
 
   .ios-nav {
@@ -162,11 +144,6 @@
     background: var(--bank-accent);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--bank-accent) 22%, transparent);
     transition: 0.3s;
-  }
-  .leaf-mark {
-    display: inline-flex;
-    align-items: center;
-    color: var(--leaf);
   }
   .bank-pill {
     display: inline-flex;
@@ -222,20 +199,6 @@
     border: 1px solid rgba(255, 255, 255, 0.85);
     position: relative;
     overflow: hidden;
-  }
-
-  .card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 16px;
-    width: 96px;
-    height: 11px;
-    background-repeat: no-repeat;
-    background-position: right top;
-    background-size: 96px 11px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='11' viewBox='0 0 96 11'%3E%3Cpath d='M4 0 L6 6 M11 0 L10 8 M18 0 L20 7 M26 0 L25 9 M33 0 L35 6 M41 0 L40 10 M48 0 L50 7 M56 0 L55 9 M63 0 L65 6 M71 0 L70 9 M78 0 L80 7 M86 0 L85 8 M92 0 L94 5' stroke='%2384cc16' stroke-width='1.35' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8 0 L10 5 M22 0 L21 6 M37 0 L39 5 M52 0 L51 6 M67 0 L69 5 M82 0 L81 6' stroke='%23a3e635' stroke-width='1.1' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
-    pointer-events: none;
   }
 
   .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
@@ -409,8 +372,8 @@
   .ep-del { border: none; background: rgba(255, 59, 48, 0.12); color: var(--red); width: 28px; height: 28px; border-radius: 50%; font-weight: 700; cursor: pointer; }
 
   .hook-banner {
-    background: linear-gradient(135deg, rgba(132, 204, 22, 0.14) 0%, rgba(40, 167, 69, 0.09) 100%);
-    border: 1px solid rgba(40, 167, 69, 0.25);
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.11) 0%, rgba(40, 167, 69, 0.06) 100%);
+    border: 1px solid rgba(40, 167, 69, 0.22);
     border-radius: var(--radius-lg);
     padding: 12px 14px;
     margin-bottom: 14px;
@@ -485,7 +448,6 @@
   @media print {
     .ios-nav, .anon-pill, .btn-row, .mod-btn, .sheet-bg, .toast, #donateCard { display: none !important; }
     body { background: #fff !important; padding-bottom: 0 !important; }
-    body::before { display: none !important; }
     body::after {
       content: "Ипотечный Стратег • exkluzive88.github.io/ipoteka-strateg/";
       display: block;
@@ -501,15 +463,6 @@
 </head>
 <body>
 <svg aria-hidden="true" style="position:fixed;width:0;height:0;overflow:hidden;">
-  <symbol id="ico-leaf" viewBox="0 0 24 24">
-    <path d="M20 4C11.5 4 5 9.5 4 17.5C3.8 19 4.3 20 5 20.5C7.5 18 11.5 14 17.5 9.5"/>
-    <path d="M5 20.5C9.5 19.5 14.5 16.5 18.5 11.5"/>
-  </symbol>
-  <symbol id="ico-sprout" viewBox="0 0 24 24">
-    <path d="M12 21V11"/>
-    <path d="M12 14C12 9.5 8.5 6.5 4 6.5C4 11 7.5 14 12 14Z"/>
-    <path d="M12 12C12 7.5 15.5 5 20 5C20 9.5 16.5 12 12 12Z"/>
-  </symbol>
   <symbol id="ico-calendar" viewBox="0 0 24 24">
     <rect x="3" y="5" width="18" height="16" rx="4"/>
     <path d="M8 3V7M16 3V7M3 10H21"/>
@@ -532,9 +485,9 @@
     <path d="M6 10V19.5C6 20.1 6.4 20.5 7 20.5H17C17.6 20.5 18 20.1 18 19.5V10"/>
     <path d="M10 20.5V14.5H14V20.5"/>
   </symbol>
-  <symbol id="ico-shield-leaf" viewBox="0 0 24 24">
+  <symbol id="ico-shield" viewBox="0 0 24 24">
     <path d="M12 3L5 6V11.5C5 16.2 8 20.1 12 21.5C16 20.1 19 16.2 19 11.5V6L12 3Z"/>
-    <path d="M9.5 12.5C11.5 12.5 13.5 11 14.5 9C12.5 9 10.5 10.5 9.5 12.5Z"/>
+    <path d="M9.5 12.5L11.5 14.5L15 10.5"/>
   </symbol>
   <symbol id="ico-coin" viewBox="0 0 24 24">
     <ellipse cx="12" cy="6.5" rx="7.5" ry="3.5"/>
@@ -571,9 +524,6 @@
     <div class="nav-brand">
       <span class="nav-dot"></span>
       <span>Ипотечный Стратег</span>
-      <span class="leaf-mark" aria-hidden="true">
-        <svg class="ico ico-sm" style="color:var(--leaf)"><use href="#ico-leaf"></use></svg>
-      </span>
     </div>
     <div class="bank-pill">
       <span class="bank-icon" id="headerBankIcon">✓</span>
@@ -585,7 +535,7 @@
 <div class="app">
   <div class="hero-header">
     <h1 class="hero-title">Ипотека</h1>
-    <div class="anon-pill" onclick="openPrivacyModal()"><svg class="ico ico-sm"><use href="#ico-sprout"></use></svg><span>100% анонимно</span></div>
+    <div class="anon-pill" onclick="openPrivacyModal()"><span>100% анонимно</span></div>
   </div>
 
   <div class="main-grid">
@@ -802,7 +752,7 @@
       </div>
 
       <div class="hook-banner" id="extraGainHook">
-        <svg class="ico ico-sm" style="color:var(--leaf);vertical-align:-2px;"><use href="#ico-sprout"></use></svg> <b>Скрытый резерв экономии:</b> при вашей ставке и сумме можно дополнительно сэкономить <b id="hookExtraAmount">0 ₽</b> за счёт оптимизации досрочных платежей и правил банка.
+        <b>Скрытый резерв экономии:</b> при вашей ставке и сумме можно дополнительно сэкономить <b id="hookExtraAmount">0 ₽</b> за счёт оптимизации досрочных платежей и правил банка.
       </div>
 
       <div class="mod-item" id="mod_strategy">
@@ -832,7 +782,7 @@
       <div class="mod-item" id="mod_audit">
         <div class="mod-top">
           <div>
-            <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-shield-leaf"></use></svg> Чек-лист проверки квартиры до задатка</div>
+            <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-shield"></use></svg> Чек-лист проверки квартиры до задатка</div>
             <div class="toggle-sub">Защита от чужих долгов ЖКХ, залогов и риска оспаривания сделки</div>
           </div>
           <span class="mod-price">129 ₽</span>
@@ -882,7 +832,7 @@
         <button class="btn btn-gray" onclick="donateAction('card')"><svg class="ico ico-sm"><use href="#ico-coin"></use></svg> Карта</button>
       </div>
       <div class="btn-row" style="margin-bottom:14px;">
-        <button class="btn btn-gray" onclick="donateAction('yoomoney')"><svg class="ico ico-sm"><use href="#ico-leaf"></use></svg> ЮMoney</button>
+        <button class="btn btn-gray" onclick="donateAction('yoomoney')">ЮMoney</button>
         <button class="btn btn-gray" onclick="donateAction('crypto')">₿ Крипто</button>
       </div>
       <div id="coopLinks"></div>
@@ -1569,7 +1519,7 @@ function updateUnlockedContent(res, dailyBefore) {
   if (isAll || state.unlocked['audit']) {
     document.getElementById('mod_audit').classList.add('mod-unlocked');
     document.getElementById('content_audit').innerHTML =
-      '<b><svg class="ico ico-sm"><use href="#ico-shield-leaf"></use></svg> Проверьте перед передачей аванса:</b><br>' +
+      '<b><svg class="ico ico-sm"><use href="#ico-shield"></use></svg> Проверьте перед передачей аванса:</b><br>' +
       '1. <b>Свежая выписка ЕГРН</b> в день сделки — нет ли обременений, залогов и споров.<br>' +
       '2. <b>Справка по капремонту</b> — долг по взносам переходит к новому владельцу.<br>' +
       '3. <b>Маткапитал:</b> при погашении им ипотеки детям должны быть выделены доли.<br>' +
@@ -1646,7 +1596,7 @@ function updateUnlockedContent(res, dailyBefore) {
 function openPrivacyModal() {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
   document.getElementById('modalBody').innerHTML = `
-    <div class="sheet-head"><h3><svg class="ico ico-sm" style="color:var(--leaf);vertical-align:-2px;"><use href="#ico-sprout"></use></svg> 100% анонимность</h3><button class="sheet-close" onclick="closeModal()">×</button></div>
+    <div class="sheet-head"><h3>100% анонимность</h3><button class="sheet-close" onclick="closeModal()">×</button></div>
     <div class="card" style="margin-bottom:14px; font-size:14px; color:var(--sub);">Все расчёты и график хранятся только в вашем браузере. Без регистрации, подписок и передачи данных.</div>
     <button class="btn btn-green" style="width:100%;" onclick="closeModal()">Понятно</button>
   `;
@@ -1697,16 +1647,16 @@ function openPayModal(modId, title, price) {
       <div class="btn-row" style="margin-bottom:10px;">
         <a href="${payUrl}" target="_blank" rel="noopener noreferrer"
            class="btn btn-green" style="text-decoration:none;">
-          🍃 ЮMoney (${resolvedPrice} ₽)
+          ЮMoney (${resolvedPrice} ₽)
         </a>
         <button class="btn btn-gray" onclick="copyText('${CONFIG.sbpPhone}', 'Номер СБП (${resolvedPrice} ₽)')">
-          ⚡ СБП (${resolvedPrice} ₽)
+          СБП (${resolvedPrice} ₽)
         </button>
       </div>
 
       <div class="btn-row" style="margin-bottom:12px;">
         <button class="btn btn-gray" onclick="copyText('${CONFIG.cardNumber}', 'Номер карты (${resolvedPrice} ₽)')">
-          💳 Карта (${resolvedPrice} ₽)
+          Карта (${resolvedPrice} ₽)
         </button>
         <button class="btn btn-gray" onclick="copyText('${CONFIG.cryptoBtc}', 'BTC-адрес (${resolvedPrice} ₽)')">
           ₿ Крипто BTC
@@ -1809,18 +1759,6 @@ function selectDonateAmt(amt, el) {
 
 function copyText(text, label) {
   navigator.clipboard.writeText(text).then(() => showToast(label + ' скопирован'));
-}
-
-function openYooMoneyUrl() {
-  const url = activeOrder ? buildYooMoneyOrderUrl(activeOrder) : ((CONFIG && CONFIG.yoomoneyUrl) || '');
-  if (!url) {
-    showToast('Ссылка ЮMoney не задана');
-    return;
-  }
-  const win = window.open(url, '_blank', 'noopener,noreferrer');
-  if (!win) {
-    window.location.href = url;
-  }
 }
 
 function donateAction(m) {
