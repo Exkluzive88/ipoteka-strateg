@@ -1540,12 +1540,156 @@ function updateUnlockedContent(res, dailyBefore) {
   const fullBank = BANK_FULL[state.bank] || 'ПАО Сбербанк';
   const todayStr = new Date().toLocaleDateString('ru-RU');
 
+  const defaultExtra = Math.max(5000, Math.round(res.basePmt * 0.25));
+  const defaultLump = Math.max(50000, Math.round(state.debt * 0.05));
+  
+
+  function simulateCustomPayoff(extraMonthly, lumpSum) {
+    const r = (state.rate / 100) / 12;
+    let bal = Math.max(0, Number(state.debt) - Math.max(0, Number(lumpSum) || 0));
+    const basePmt = Number(res.basePmt) || 0;
+
+    let intNoExtra = 0;
+    let b1 = Number(state.debt);
+    let m1 = 0;
+    while (b1 > 0.5 && m1 < 480) {
+      m1++;
+      const interest = r > 0 ? b1 * r : 0;
+      intNoExtra += interest;
+      const principal = Math.min(b1, Math.max(1, basePmt - interest));
+      b1 -= principal;
+    }
+
+    let intWithExtra = 0;
+    let m2 = 0;
+    const targetPmt = basePmt + Math.max(0, Number(extraMonthly) || 0);
+    while (bal > 0.5 && m2 < 480) {
+      m2++;
+      const interest = r > 0 ? bal * r : 0;
+      intWithExtra += interest;
+      const principal = Math.min(bal, Math.max(1, targetPmt - interest));
+      bal -= principal;
+    }
+
+    return {
+      monthsBefore: m1,
+      monthsAfter: m2,
+      monthsSaved: Math.max(0, m1 - m2),
+      intBefore: intNoExtra,
+      intAfter: intWithExtra,
+      savedRub: Math.max(0, intNoExtra - intWithExtra)
+    };
+  }
+
+  window.updateSimCompare = function() {
+    const extraEl = document.getElementById('simExtraInput');
+    const lumpEl = document.getElementById('simLumpInput');
+    const extraVal = Math.max(0, Number(extraEl ? extraEl.value : defaultExtra) || 0);
+    const lumpVal = Math.max(0, Number(lumpEl ? lumpEl.value : defaultLump) || 0);
+    const sim = simulateCustomPayoff(extraVal, lumpVal);
+
+    const out = document.getElementById('simCompareResult');
+    if (!out) return;
+
+    out.innerHTML = `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <div style="background:#FFF8F8; border:1px solid #F3C6C6; border-radius:10px; padding:9px;">
+          <div style="font-size:11px; color:#A63A3A; font-weight:700;">ДО (без досрочки)</div>
+          <div style="font-size:13px; font-weight:700; margin-top:3px;">${sim.monthsBefore} мес.</div>
+          <div style="font-size:11.5px; color:var(--sub);">Проценты: <b>${fmt(sim.intBefore)}</b></div>
+        </div>
+        <div style="background:#F2FBF5; border:1px solid #B7E4C7; border-radius:10px; padding:9px;">
+          <div style="font-size:11px; color:var(--leaf); font-weight:700;">ПОСЛЕ (с досрочкой)</div>
+          <div style="font-size:13px; font-weight:700; color:var(--leaf); margin-top:3px;">${sim.monthsAfter} мес. (−${sim.monthsSaved} мес.)</div>
+          <div style="font-size:11.5px; color:var(--text);">Проценты: <b>${fmt(sim.intAfter)}</b></div>
+        </div>
+      </div>
+      <div style="background:#FFFFFF; border:1px solid var(--sep); border-radius:10px; padding:9px 10px; font-size:12px; line-height:1.42;">
+        <b>Итоговая выгода по процентам:</b> <span style="color:var(--leaf); font-weight:700;">${fmt(sim.savedRub)}</span><br>
+        <span style="color:var(--sub);">При разовом взносе <b>${fmt(lumpVal)}</b> и добавке <b>+${fmt(extraVal)}/мес.</b></span>
+      </div>
+    `;
+  };
+
   if (isAll || state.unlocked['strategy']) {
     document.getElementById('mod_strategy').classList.add('mod-unlocked');
-    document.getElementById('content_strategy').innerHTML =
-      '<b>1. Когда вносить:</b> сразу, как появились свободные деньги (не ждите ' + state.payDay + '-го числа), чтобы снизить начисление <b>' + fmt(dailyBefore) + '/день</b>.<br><br>' +
-      '<b>2. Что выбрать:</b> при ставке <b>' + state.rate + '%</b> выгоднее сокращать <b>срок</b>. Если нет подушки на 3 платежа (' + fmt(res.basePmt * 3) + '), выбирайте <b>уменьшение платежа</b>, но платите прежнюю сумму.<br><br>' +
-      '<b>3. Нюанс (' + bankMeta.shortName + '):</b> ' + bankMeta.tip;
+    const strategyChecklist = [
+      {
+        title: 'Ликвидный буфер (бизнес-правило)',
+        desc: `Не «вымывайте» весь кэш в досрочку: сохраняйте резерв на 2–3 плановых платежа (${fmt(cushion3)}), чтобы не создать кассовый разрыв при падении дохода.`
+      },
+      {
+        title: 'Цена промедления по дням',
+        desc: `При долге ${fmt(state.debt)} и ставке ${state.rate}% проценты капают ежедневно (~${fmt(dailyBefore)}/сут). Внесение средств раньше даты расчёта снижает базу начисления процентов.`
+      },
+      {
+        title: 'Выбор механики: срок vs платёж',
+        desc: `Сокращение срока даёт максимальную экономию на процентах при сохранении текущей финансовой нагрузки; уменьшение платежа повышает устойчивость бюджета — при этом разницу можно направлять в досрочку добровольно.`
+      },
+      {
+        title: 'Регламент банка и проверка графика',
+        desc: `Учитывайте порядок списания в ${fullBank} (${bankMeta.tip}) и после каждого досрочного платежа фиксируйте обновлённый график и остаток долга.`
+      },
+      {
+        title: 'Тест регулярного шага',
+        desc: `Проверьте в калькуляторе добавку ${fmt(extraMonthlyIdeas)}/мес. — даже умеренный регулярный платёж на длинной дистанции заметно сокращает переплату.`
+      }
+    ];
+
+    document.getElementById('content_strategy').innerHTML = `
+      <div style="background:#FFFFFF; border-radius:12px; padding:11px 12px; margin-bottom:10px; border:1px solid var(--sep);">
+        <div style="font-weight:700; margin-bottom:6px; color:var(--leaf);">1. Финансовый аудит позиции (взгляд предпринимателя)</div>
+        <div style="font-size:12.5px; line-height:1.45;">
+          • Тело долга: <b>${fmt(state.debt)}</b> · Ставка: <b>${state.rate}%</b> годовых (~${(annualRatePerDay * 100).toFixed(4)}% в день).<br>
+          • Суточная стоимость кредита сейчас: <b>${fmt(dailyBefore)}/день</b> · Плановый платёж: <b>${fmt(res.basePmt)}</b> (${state.payDay}-е число).<br>
+          • Прогнозная переплата по модели: <b>${fmt(res.totalInt)}</b>${res.savedMoney > 0 ? ` · Текущая экономия: <b style="color:var(--leaf);">${fmt(res.savedMoney)}</b>` : ''}.<br>
+          • Окупаемость разбора: ~<b>${paybackStrategy}×</b> к стоимости модуля (${MODULE_PRICES.strategy} ₽).
+        </div>
+      </div>
+
+      <div style="background:#FFFFFF; border-radius:12px; padding:11px 12px; margin-bottom:10px; border:1px solid var(--sep);">
+        <div style="font-weight:700; margin-bottom:6px; color:var(--text);">2. Юридические и операционные ловушки кредитного договора</div>
+        <div style="font-size:12.5px; line-height:1.45;">
+          • <b>Условия банка (${fullBank}):</b> ${bankMeta.tip}<br>
+          • <b>Риск просрочки и штрафов:</b> если в дату платежа (${state.payDay}-е число) на счёте недостаточно средств, банк вправе начислить неустойку и передать сведения в БКИ.<br>
+          • <b>Дополнительные обязательства:</b> перед досрочным погашением сверяйте условия кредитного договора и допсоглашений (отсроченные проценты, страховки, порядок подачи заявления).
+        </div>
+      </div>
+      <div style="background:#FFFFFF; border-radius:12px; padding:11px 12px; margin-bottom:10px; border:1px solid var(--sep);">
+        <div style="font-weight:700; margin-bottom:6px; color:var(--text);">3. Интерактивное сравнение «До / После»</div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <div class="mini-field">
+            <label>Разовый взнос (₽)</label>
+            <input type="number" id="simLumpInput" value="${defaultLump}" min="0" step="10000" oninput="updateSimCompare()">
+          </div>
+          <div class="mini-field">
+            <label>Доплата в месяц (₽)</label>
+            <input type="number" id="simExtraInput" value="${defaultExtra}" min="0" step="1000" oninput="updateSimCompare()">
+          </div>
+        </div>
+        <div id="simCompareResult"></div>
+      </div>
+
+      <div style="background:#FFFFFF; border-radius:12px; padding:11px 12px; margin-bottom:10px; border:1px solid var(--sep);">
+        <div style="font-weight:700; margin-bottom:6px; color:var(--text);">3. Интерактивное сравнение «До / После»</div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <div class="mini-field">
+            <label>Разовый взнос (₽)</label>
+            <input type="number" id="simLumpInput" value="${defaultLump}" min="0" step="10000" oninput="updateSimCompare()">
+          </div>
+          <div class="mini-field">
+            <label>Доплата в месяц (₽)</label>
+            <input type="number" id="simExtraInput" value="${defaultExtra}" min="0" step="1000" oninput="updateSimCompare()">
+          </div>
+        </div>
+        <div id="simCompareResult"></div>
+      </div>
+
+      <div style="font-weight:700; margin-bottom:8px;">4. Пошаговый чек-лист управления долгом</div>
+      ${renderCheckList('strat', strategyChecklist)}
+    `;
+    updateSimCompare();
+  }
   }
 
   if (isAll || state.unlocked['market']) {
