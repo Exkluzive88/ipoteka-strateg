@@ -86,7 +86,7 @@
   flex-shrink: 0;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.9;  no
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1688,7 +1688,18 @@ function copyText(text, label) { navigator.clipboard.writeText(text).then(() => 
 function donateAction(m) {
   if (m === 'sbp') copyText(CONFIG.sbpPhone, 'Номер СБП');
   if (m === 'card') copyText(CONFIG.cardNumber, 'Номер карты');
-  if (m === 'yoomoney') window.open(CONFIG.yoomoneyUrl, '_blank');
+  if (m === 'yoomoney') {
+    const url = (CONFIG && CONFIG.yoomoneyUrl) || '';
+    if (!url) {
+      if (typeof showToast === 'function') showToast('Ссылка ЮMoney не задана');
+      return;
+    }
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      window.location.href = url;
+    }
+  }
+
   if (m === 'crypto') copyText(CONFIG.cryptoBtc, 'BTC адрес');
 }
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
