@@ -12,6 +12,13 @@
 <meta property="og:description" content="Считайте реальную экономию на процентах, сокращение срока и платежа, оценку м² по региону и формируйте расчёт вычета 13% без регистрации.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exkluzive88.github.io/ipoteka-strateg/">
+<meta property="og:image" content="https://exkluzive88.github.io/ipoteka-strateg/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ипотечный Стратег — Умный калькулятор ипотеки и досрочного погашения">
+<meta name="twitter:description" content="Считайте реальную экономию на процентах, сокращение срока и платежа, оценку м² по региону и формируйте расчёт вычета 13% без регистрации.">
+<meta name="twitter:image" content="https://exkluzive88.github.io/ipoteka-strateg/og-preview.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -56,7 +63,8 @@
     --blue-soft: rgba(0, 122, 255, 0.1);
     --green: #28A745;
     --leaf: #1E8E3E;
-    --grass: #52B788;
+    --grass: #84CC16;
+    --grass-light: #A3E635;
     --green-soft: rgba(40, 167, 69, 0.13);
     --orange: #FF9500;
     --red: #FF3B30;
@@ -76,33 +84,50 @@
     font-family: "Manrope", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
     -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
-  }.form-input, .wallet-pay, .stat-tile b, .dl-item b, .sched-table td, .mod-price {
-  font-variant-numeric: tabular-nums;
-}
+  }
 
-.ico {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;  no
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.ico-sm { width: 15px; height: 15px; }
-.ico-lg { width: 20px; height: 20px; }
+  .form-input, .wallet-pay, .stat-tile b, .dl-item b, .sched-table td, .mod-price {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ico {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ico-sm { width: 15px; height: 15px; }
+  .ico-lg { width: 20px; height: 20px; }
 
   body {
+    position: relative;
     background: var(--bg);
     background-image:
-      radial-gradient(circle at 12% 0%, rgba(82, 183, 136, 0.16) 0%, transparent 45%),
-      radial-gradient(circle at 88% 6%, rgba(0, 122, 255, 0.07) 0%, transparent 45%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2328A745' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M18 110 C18 82, 26 64, 38 50'/%3E%3Cpath d='M26 78 C16 74, 12 64, 16 56 C24 60, 28 68, 26 78Z'/%3E%3Cpath d='M32 62 C40 56, 48 58, 52 66 C44 70, 36 68, 32 62Z'/%3E%3Cpath d='M96 108 C94 86, 86 70, 74 58'/%3E%3Cpath d='M84 76 C92 70, 102 72, 106 80 C98 84, 90 82, 84 76Z'/%3E%3C/g%3E%3C/svg%3E");
+      radial-gradient(circle at 12% 0%, rgba(132, 204, 22, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 88% 6%, rgba(0, 122, 255, 0.06) 0%, transparent 45%);
     color: var(--text);
     line-height: 1.45;
     padding-bottom: 64px;
     min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 11px;
+    pointer-events: none;
+    z-index: 60;
+    background-repeat: repeat-x;
+    background-position: left top;
+    background-size: 40px 11px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='11' viewBox='0 0 40 11'%3E%3Cpath d='M2 0 L4 8 M6 0 L5 10 M10 0 L12 7 M15 0 L14 9 M19 0 L21 6 M24 0 L23 10 M28 0 L30 7 M33 0 L32 9 M37 0 L39 6' stroke='%2384cc16' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3Cpath d='M4 0 L7 5 M12 0 L11 6 M22 0 L23 5 M30 0 L29 6 M35 0 L37 5' stroke='%23a3e635' stroke-width='1.1' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
   }
 
   .ios-nav {
@@ -170,6 +195,9 @@
   .hero-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding: 0 4px; }
   .hero-title { font-size: 32px; font-weight: 800; letter-spacing: -0.9px; }
   .anon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12.5px;
     font-weight: 600;
     color: var(--leaf);
@@ -195,14 +223,18 @@
     position: relative;
     overflow: hidden;
   }
+
   .card::before {
     content: "";
     position: absolute;
-    top: -12px;
-    right: -12px;
-    width: 68px;
-    height: 68px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M52 10 C34 10, 20 22, 16 42 C34 40, 50 28, 52 10Z' fill='%2328A745' fill-opacity='0.08'/%3E%3Cpath d='M16 42 C28 30, 38 22, 50 12' stroke='%2328A745' stroke-opacity='0.18' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat center/contain;
+    top: 0;
+    right: 16px;
+    width: 96px;
+    height: 11px;
+    background-repeat: no-repeat;
+    background-position: right top;
+    background-size: 96px 11px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='11' viewBox='0 0 96 11'%3E%3Cpath d='M4 0 L6 6 M11 0 L10 8 M18 0 L20 7 M26 0 L25 9 M33 0 L35 6 M41 0 L40 10 M48 0 L50 7 M56 0 L55 9 M63 0 L65 6 M71 0 L70 9 M78 0 L80 7 M86 0 L85 8 M92 0 L94 5' stroke='%2384cc16' stroke-width='1.35' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8 0 L10 5 M22 0 L21 6 M37 0 L39 5 M52 0 L51 6 M67 0 L69 5 M82 0 L81 6' stroke='%23a3e635' stroke-width='1.1' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
     pointer-events: none;
   }
 
@@ -288,7 +320,7 @@
     border-radius: var(--radius-lg);
     margin-top: 10px;
   }
-  .toggle-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; }
+  .toggle-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; }
   .toggle-sub { font-size: 12.5px; color: var(--sub); margin-top: 2px; line-height: 1.35; }
   .promo-hook { color: var(--leaf); font-weight: 700; }
 
@@ -377,7 +409,7 @@
   .ep-del { border: none; background: rgba(255, 59, 48, 0.12); color: var(--red); width: 28px; height: 28px; border-radius: 50%; font-weight: 700; cursor: pointer; }
 
   .hook-banner {
-    background: linear-gradient(135deg, rgba(82, 183, 136, 0.14) 0%, rgba(40, 167, 69, 0.09) 100%);
+    background: linear-gradient(135deg, rgba(132, 204, 22, 0.14) 0%, rgba(40, 167, 69, 0.09) 100%);
     border: 1px solid rgba(40, 167, 69, 0.25);
     border-radius: var(--radius-lg);
     padding: 12px 14px;
@@ -448,11 +480,12 @@
   .sheet-head h3 { font-size: 19px; font-weight: 700; }
   .sheet-close { border: none; background: rgba(120,120,128,0.16); color: var(--sub); width: 30px; height: 30px; border-radius: 50%; font-weight: 700; cursor: pointer; }
 
-  .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: rgba(21, 40, 28, 0.94); color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 13.5px; font-weight: 600; display: none; z-index: 200; }
+  .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: rgba(21, 40, 28, 0.94); color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 13.5px; font-weight: 600; display: none; z-index: 200; text-align: center; max-width: 90vw; }
 
   @media print {
     .ios-nav, .anon-pill, .btn-row, .mod-btn, .sheet-bg, .toast, #donateCard { display: none !important; }
     body { background: #fff !important; padding-bottom: 0 !important; }
+    body::before { display: none !important; }
     body::after {
       content: "Ипотечный Стратег • exkluzive88.github.io/ipoteka-strateg/";
       display: block;
@@ -515,22 +548,31 @@
   <symbol id="ico-bolt" viewBox="0 0 24 24">
     <path d="M13 2.5L5 13.5H11.5L10.5 21.5L19 10.5H12.5L13 2.5Z"/>
   </symbol>
-  
-  
-<symbol id="ico-telegram" viewBox="0 0 24 24">
-  <path fill="currentColor" d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
-</symbol>
+  <symbol id="ico-check" viewBox="0 0 24 24">
+    <path d="M5 12.5L9.5 17L19 7.5"/>
+  </symbol>
+  <symbol id="ico-scale" viewBox="0 0 24 24">
+    <path d="M12 4V20M5 8H19M7 8L4 14H10L7 8ZM17 8L14 14H20L17 8Z"/>
+  </symbol>
+  <symbol id="ico-alert" viewBox="0 0 24 24">
+    <path d="M12 4L3 19H21L12 4Z"/>
+    <path d="M12 10V14M12 17H12.01"/>
+  </symbol>
+  <symbol id="ico-telegram" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+  </symbol>
+  <symbol id="ico-vk" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12.785 18.75h1.158s.35-.038.529-.232c.165-.179.16-.515.16-.515s-.023-1.572.707-1.803c.719-.228 1.642 1.519 2.62 2.19.74.508 1.302.397 1.302.397l2.617-.037s1.368-.084.72-1.158c-.053-.088-.378-.796-1.946-2.252-1.642-1.524-1.422-1.277.556-3.913 1.204-1.605 1.686-2.585 1.535-3.005-.144-.4-.998-.295-.998-.295l-2.948.018s-.218-.03-.38.067c-.158.095-.26.316-.26.316s-.467 1.243-1.09 2.301c-1.314 2.232-1.84 2.35-2.055 2.212-.5-.323-.375-1.298-.375-1.99 0-2.167.328-3.07-.64-3.304-.322-.078-.558-.129-1.381-.138-1.056-.011-1.95.003-2.456.25-.336.165-.595.532-.437.553.195.026.637.119.871.438.303.411.292 1.335.292 1.335s.174 2.546-.406 2.863c-.398.217-.944-.226-2.114-2.248-.599-1.035-1.051-2.18-1.051-2.18s-.087-.214-.242-.328c-.188-.138-.45-.182-.45-.182l-2.802.018s-.421.012-.575.195c-.137.163-.011.5-.011.5s2.195 5.134 4.68 7.723c2.279 2.375 4.867 2.22 4.867 2.22h1.174z"/>
+  </symbol>
+</svg>
 
-<symbol id="ico-vk" viewBox="0 0 24 24">
-  <path fill="currentColor" d="M12.785 18.75h1.158s.35-.038.529-.232c.165-.179.16-.515.16-.515s-.023-1.572.707-1.803c.719-.228 1.642 1.519 2.62 2.19.74.508 1.302.397 1.302.397l2.617-.037s1.368-.084.72-1.158c-.053-.088-.378-.796-1.946-2.252-1.642-1.524-1.422-1.277.556-3.913 1.204-1.605 1.686-2.585 1.535-3.005-.144-.4-.998-.295-.998-.295l-2.948.018s-.218-.03-.38.067c-.158.095-.26.316-.26.316s-.467 1.243-1.09 2.301c-1.314 2.232-1.84 2.35-2.055 2.212-.5-.323-.375-1.298-.375-1.99 0-2.167.328-3.07-.64-3.304-.322-.078-.558-.129-1.381-.138-1.056-.011-1.95.003-2.456.25-.336.165-.595.532-.437.553.195.026.637.119.871.438.303.411.292 1.335.292 1.335s.174 2.546-.406 2.863c-.398.217-.944-.226-2.114-2.248-.599-1.035-1.051-2.18-1.051-2.18s-.087-.214-.242-.328c-.188-.138-.45-.182-.45-.182l-2.802.018s-.421.012-.575.195c-.137.163-.011.5-.011.5s2.195 5.134 4.68 7.723c2.279 2.375 4.867 2.22 4.867 2.22h1.174z"/>
-</symbol></svg>
 <div class="ios-nav">
   <div class="ios-nav-inner">
     <div class="nav-brand">
       <span class="nav-dot"></span>
       <span>Ипотечный Стратег</span>
       <span class="leaf-mark" aria-hidden="true">
-       <svg class="ico ico-sm" style="color:var(--leaf)"><use href="#ico-leaf"></use></svg>
+        <svg class="ico ico-sm" style="color:var(--leaf)"><use href="#ico-leaf"></use></svg>
       </span>
     </div>
     <div class="bank-pill">
@@ -543,7 +585,7 @@
 <div class="app">
   <div class="hero-header">
     <h1 class="hero-title">Ипотека</h1>
-   <div class="anon-pill" onclick="openPrivacyModal()"><svg class="ico ico-sm"><use href="#ico-sprout"></use></svg><span>100% анонимно</span></div>
+    <div class="anon-pill" onclick="openPrivacyModal()"><svg class="ico ico-sm"><use href="#ico-sprout"></use></svg><span>100% анонимно</span></div>
   </div>
 
   <div class="main-grid">
@@ -740,14 +782,15 @@
           <small id="cycleText">С даты платежа</small>
         </div>
       </div>
-<div class="btn-row">
-      <button class="btn btn-blue" onclick="openScheduleModal()"><svg class="ico"><use href="#ico-calendar"></use></svg> График платежей</button>
-      <button class="btn btn-green" onclick="openEarlyModal()"><svg class="ico"><use href="#ico-plus"></use></svg> Досрочка</button>
-    </div>
-    <div class="btn-row" style="margin-bottom:18px;">
-      <button class="btn btn-gray" onclick="exportCardPng()"><svg class="ico"><use href="#ico-image"></use></svg> Карточка (PNG)</button>
-      <button class="btn btn-tint" onclick="exportPdfReport()"><svg class="ico"><use href="#ico-print"></use></svg> PDF-отчёт</button>
-    </div>
+
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="openScheduleModal()"><svg class="ico"><use href="#ico-calendar"></use></svg> График платежей</button>
+        <button class="btn btn-green" onclick="openEarlyModal()"><svg class="ico"><use href="#ico-plus"></use></svg> Досрочка</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:18px;">
+        <button class="btn btn-gray" onclick="exportCardPng()"><svg class="ico"><use href="#ico-image"></use></svg> Карточка (PNG)</button>
+        <button class="btn btn-tint" onclick="exportPdfReport()"><svg class="ico"><use href="#ico-print"></use></svg> PDF-отчёт</button>
+      </div>
     </div>
   </div>
 
@@ -759,49 +802,49 @@
       </div>
 
       <div class="hook-banner" id="extraGainHook">
-       <svg class="ico ico-sm" style="color:var(--leaf);vertical-align:-2px;"><use href="#ico-sprout"></use></svg> <b>Скрытый резерв экономии:</b> при вашей ставке и сумме можно дополнительно сэкономить <b id="hookExtraAmount">0 ₽</b> за счёт оптимизации досрочных платежей и правил банка.
+        <svg class="ico ico-sm" style="color:var(--leaf);vertical-align:-2px;"><use href="#ico-sprout"></use></svg> <b>Скрытый резерв экономии:</b> при вашей ставке и сумме можно дополнительно сэкономить <b id="hookExtraAmount">0 ₽</b> за счёт оптимизации досрочных платежей и правил банка.
       </div>
 
       <div class="mod-item" id="mod_strategy">
         <div class="mod-top">
           <div>
-            <div class="toggle-title"><div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-bolt"></use></svg> Стратегия закрытия + ловушки банка</div>
+            <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-bolt"></use></svg> Стратегия закрытия + ловушки банка</div>
             <div class="toggle-sub" id="pitch_strategy">Срежьте переплату на <span class="promo-hook">~16 000 ₽</span> по нашей схеме</div>
           </div>
           <span class="mod-price">199 ₽</span>
         </div>
-        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="('strategy','Стратегия закрытия',199)">Забрать схему за 199 ₽</button>
+        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('strategy','Стратегия закрытия',199)">Забрать схему за 199 ₽</button>
         <div class="mod-content" id="content_strategy"></div>
       </div>
 
       <div class="mod-item" id="mod_market">
-  <div class="mod-top">
-    <div>
-      <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-home"></use></svg> Оценка м² по рынку региона</div>
-      <div class="toggle-sub" id="pitch_market">Проверка цены за м² по актуальной базе региона, чтобы <span class="promo-hook">не переплатить 300 000+ ₽</span></div>
-    </div>
-    <span class="mod-price">149 ₽</span>
-  </div>
-  <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('market','Оценка м² по рынку',149)">Проверить цену за 149 ₽</button>
-  <div class="mod-content" id="content_market"></div>
-</div>
+        <div class="mod-top">
+          <div>
+            <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-home"></use></svg> Оценка м² по рынку региона</div>
+            <div class="toggle-sub" id="pitch_market">Проверка цены за м² по актуальной базе региона, чтобы <span class="promo-hook">не переплатить 300 000+ ₽</span></div>
+          </div>
+          <span class="mod-price">149 ₽</span>
+        </div>
+        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('market','Оценка м² по рынку',149)">Проверить цену за 149 ₽</button>
+        <div class="mod-content" id="content_market"></div>
+      </div>
 
-<div class="mod-item" id="mod_audit">
-  <div class="mod-top">
-    <div>
-      <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-shield-leaf"></use></svg> Чек-лист проверки квартиры до задатка</div>
-      <div class="toggle-sub">Защита от чужих долгов ЖКХ, залогов и риска оспаривания сделки</div>
-    </div>
-    <span class="mod-price">129 ₽</span>
-  </div>
-  <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('audit','Чек-лист проверки жилья',129)">Открыть чек-лист за 129 ₽</button>
-  <div class="mod-content" id="content_audit"></div>
-</div>
+      <div class="mod-item" id="mod_audit">
+        <div class="mod-top">
+          <div>
+            <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-shield-leaf"></use></svg> Чек-лист проверки квартиры до задатка</div>
+            <div class="toggle-sub">Защита от чужих долгов ЖКХ, залогов и риска оспаривания сделки</div>
+          </div>
+          <span class="mod-price">129 ₽</span>
+        </div>
+        <button class="btn btn-tint mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('audit','Чек-лист проверки жилья',129)">Открыть чек-лист за 129 ₽</button>
+        <div class="mod-content" id="content_audit"></div>
+      </div>
 
       <div class="mod-item" id="mod_tax">
         <div class="mod-top">
           <div>
-            <div class="toggle-title"><div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-coin"></use></svg> Вычет 13% по процентам (3-НДФЛ) + страховка</div> Вычет 13% по процентам (3-НДФЛ) + страховка</div>
+            <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-coin"></use></svg> Вычет 13% по процентам (3-НДФЛ) + страховка</div>
             <div class="toggle-sub" id="pitch_tax">Верните от государства до <span class="promo-hook">83 928 ₽</span> + расчёт-документ в Word</div>
           </div>
           <span class="mod-price">299 ₽</span>
@@ -814,31 +857,32 @@
         <div class="mod-top">
           <div>
             <div class="toggle-title"><svg class="ico ico-sm"><use href="#ico-crown"></use></svg> Пакет «Всё включено» (выгода 37%)</div>
-      <div class="toggle-sub">Все 4 разбора, оценка м², расчёт 13% и PDF-отчёт вместо 776 ₽</div>
+            <div class="toggle-sub">Все 4 разбора, оценка м², расчёт 13% и PDF-отчёт вместо 776 ₽</div>
+          </div>
+          <span class="mod-price" style="background:var(--green); color:#fff;">490 ₽</span>
+        </div>
+        <button class="btn btn-green mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('bundle','Пакет «Всё включено»',490)">Открыть всё за 490 ₽</button>
+        <div class="mod-content" id="content_bundle"></div>
+      </div>
     </div>
-    <span class="mod-price" style="background:var(--green); color:#fff;">490 ₽</span>
-  </div>
-  <button class="btn btn-green mod-btn" style="width:100%; margin-top:10px;" onclick="openPayModal('bundle','Пакет «Всё включено»',490)">Открыть всё за 490 ₽</button>
-  <div class="mod-content" id="content_bundle"></div>
-</div>
 
-<div class="card" id="donateCard">
-  <div class="card-head">
-    <div class="card-title">Поддержать проект</div>
-    <span class="card-badge">Без подписок</span>
-  </div>
-  <div class="amt-seg">
-    <button class="amt-btn" onclick="selectDonateAmt(100,this)">100 ₽</button>
-    <button class="amt-btn active" onclick="selectDonateAmt(200,this)">200 ₽</button>
-    <button class="amt-btn" onclick="selectDonateAmt(500,this)">500 ₽</button>
-    <button class="amt-btn" onclick="selectDonateAmt(1000,this)">1 000 ₽</button>
-  </div>
-  <div class="btn-row" style="margin-bottom:14px;">
-    <button class="btn btn-gray" onclick="donateAction('sbp')"><svg class="ico ico-sm"><use href="#ico-bolt"></use></svg> СБП</button>
-    <button class="btn btn-gray" onclick="donateAction('card')"><svg class="ico ico-sm"><use href="#ico-coin"></use></svg> Карта</button>
-    <button class="btn btn-gray" onclick="donateAction('yoomoney')"><svg class="ico ico-sm"><use href="#ico-leaf"></use></svg> ЮMoney</button>
-  </div>
-</div>
+    <div class="card" id="donateCard">
+      <div class="card-head">
+        <div class="card-title">Поддержать проект</div>
+        <span class="card-badge">Без подписок</span>
+      </div>
+      <div class="amt-seg">
+        <button class="amt-btn" onclick="selectDonateAmt(100,this)">100 ₽</button>
+        <button class="amt-btn active" onclick="selectDonateAmt(200,this)">200 ₽</button>
+        <button class="amt-btn" onclick="selectDonateAmt(500,this)">500 ₽</button>
+        <button class="amt-btn" onclick="selectDonateAmt(1000,this)">1 000 ₽</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-gray" onclick="donateAction('sbp')"><svg class="ico ico-sm"><use href="#ico-bolt"></use></svg> СБП</button>
+        <button class="btn btn-gray" onclick="donateAction('card')"><svg class="ico ico-sm"><use href="#ico-coin"></use></svg> Карта</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:14px;">
+        <button class="btn btn-gray" onclick="donateAction('yoomoney')"><svg class="ico ico-sm"><use href="#ico-leaf"></use></svg> ЮMoney</button>
         <button class="btn btn-gray" onclick="donateAction('crypto')">₿ Крипто</button>
       </div>
       <div id="coopLinks"></div>
@@ -868,6 +912,14 @@ const CONFIG = {
   cardNumber: "4276 6200 4760 8140 (Сбер)",
   yoomoneyUrl: "https://yoomoney.ru/to/4100116359897456",
   cryptoBtc: "bc1qgw7x47ds7877vxsy2f6j3a4f44mrxt2usupg4kqg4cd48zxdmymst5pg4q"
+};
+
+const MODULE_PRICES = {
+  strategy: 199,
+  market: 149,
+  audit: 129,
+  tax: 299,
+  bundle: 490
 };
 
 const BANK_META = {
@@ -915,6 +967,7 @@ let state = {
   earlyPayments: [], selectedYear: 'all', unlocked: {}, donateAmt: 200
 };
 let lastRes = null;
+let activeOrder = null;
 
 try {
   const saved = localStorage.getItem('ipoteka_ios_v8');
@@ -984,12 +1037,12 @@ function renderCoopContacts() {
   document.getElementById('coopLinks').innerHTML = `
     <div style="display:flex; gap:10px; margin-bottom:0; flex-wrap:wrap;">
       <a href="https://t.me/${CONFIG.tgUsername}" target="_blank" rel="noopener"
-         style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px; border-radius:12px; background:#24A1DE; color:#ffffff; font-weight:600; font-size:14px; line-height:1; text-decoration:none; box-shadow:0 2px 8px rgba(36,161,222,0.28);">
+         style="flex:1; min-width:130px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:12px; background:#24A1DE; color:#ffffff; font-weight:600; font-size:14px; line-height:1; text-decoration:none; box-shadow:0 2px 8px rgba(36,161,222,0.28);">
         <svg style="width:16px; height:16px; flex:0 0 16px;"><use href="#ico-telegram"></use></svg>
         <span>Telegram</span>
       </a>
       <a href="${CONFIG.vkLink}" target="_blank" rel="noopener"
-         style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px; border-radius:12px; background:#0077FF; color:#ffffff; font-weight:600; font-size:14px; line-height:1; text-decoration:none; box-shadow:0 2px 8px rgba(0,119,255,0.28);">
+         style="flex:1; min-width:130px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:12px; background:#0077FF; color:#ffffff; font-weight:600; font-size:14px; line-height:1; text-decoration:none; box-shadow:0 2px 8px rgba(0,119,255,0.28);">
         <svg style="width:16px; height:16px; flex:0 0 16px;"><use href="#ico-vk"></use></svg>
         <span>ВКонтакте</span>
       </a>
@@ -1223,7 +1276,6 @@ function downloadShareCardPNG() {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1080);
 
-    // Водяной знак по диагонали
     ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
     ctx.font = '700 34px -apple-system, sans-serif';
@@ -1412,7 +1464,6 @@ function evalMarketPrice() {
   const verdictEl = document.getElementById('mkVerdict');
   if (verdictEl) verdictEl.innerHTML = verdictHtml;
 }
- 
 
 function recalc(keepPayInput = false) {
   state.debt = Number(document.getElementById('debtInput').value) || 0;
@@ -1494,7 +1545,7 @@ function updateUnlockedContent(res, dailyBefore) {
       '<b>3. Нюанс (' + bankMeta.shortName + '):</b> ' + bankMeta.tip;
   }
 
- if (isAll || state.unlocked['market']) {
+  if (isAll || state.unlocked['market']) {
     document.getElementById('mod_market').classList.add('mod-unlocked');
     const regOpts = Object.keys(REGION_PRICES).map(k =>
       '<option value="' + k + '"' + (k === state.region ? ' selected' : '') + '>' + REGION_PRICES[k].name + '</option>'
@@ -1602,41 +1653,103 @@ function openPrivacyModal() {
   document.getElementById('modalBg').classList.add('open');
 }
 
+function createOrderLabel(modId) {
+  const cleanMod = String(modId || 'bundle').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  const timePart = Date.now().toString(36).toUpperCase();
+  const randPart = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `IS_${cleanMod}_${timePart}_${randPart}`;
+}
+
+function buildYooMoneyOrderUrl(order) {
+  const baseUrl = (CONFIG && CONFIG.yoomoneyUrl) || '';
+  if (!baseUrl) return '';
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  const params = new URLSearchParams();
+  if (order && order.price > 0) params.set('sum', String(order.price));
+  if (order && order.label) params.set('label', order.label);
+  const query = params.toString();
+  return query ? `${baseUrl}${sep}${query}` : baseUrl;
+}
+
 function openPayModal(modId, title, price) {
+  const resolvedPrice = Number(price) || MODULE_PRICES[modId] || 129;
+  activeOrder = {
+    modId,
+    title,
+    price: resolvedPrice,
+    label: createOrderLabel(modId),
+    createdAt: Date.now()
+  };
+
+  const payUrl = buildYooMoneyOrderUrl(activeOrder);
+
   document.getElementById('modalSheet').classList.remove('sheet-wide');
   document.getElementById('modalBody').innerHTML = `
-    <div class="sheet-head"><h3>${title} · ${price} ₽</h3><button class="sheet-close" onclick="closeModal()">×</button></div>
+    <div class="sheet-head">
+      <h3>${title} · ${resolvedPrice} ₽</h3>
+      <button class="sheet-close" onclick="closeModal()">✕</button>
+    </div>
     <div class="card" style="margin-bottom:14px;">
-      <div style="font-size:13.5px; color:var(--sub); margin-bottom:12px;">
-        Переведите <b>${price} ₽</b> по СБП на <b>${CONFIG.sbpPhone}</b> (${CONFIG.sbpBank}). После перевода нажмите кнопку ниже — модуль откроется сразу, либо введите промокод:
+      <div style="font-size:13.5px; color:var(--sub); margin-bottom:12px; line-height:1.45;">
+        <b>Шаг 1.</b> Оплатите <b>${resolvedPrice} ₽</b> через ЮMoney (сумма и метка заказа подставятся автоматически) или выберите другой способ:
       </div>
-      <button class="btn btn-green" style="width:100%; margin-bottom:10px;" id="confirmPayBtn" onclick="confirmSbpAccess('${modId}')">Я оплатил — открыть модуль</button>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <a href="${payUrl}" target="_blank" rel="noopener noreferrer"
+           class="btn btn-green" style="text-decoration:none;">
+          🍃 ЮMoney (${resolvedPrice} ₽)
+        </a>
+        <button class="btn btn-gray" onclick="copyText('${CONFIG.sbpPhone}', 'Номер СБП (${resolvedPrice} ₽)')">
+          ⚡ СБП (${resolvedPrice} ₽)
+        </button>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn btn-gray" onclick="copyText('${CONFIG.cardNumber}', 'Номер карты (${resolvedPrice} ₽)')">
+          💳 Карта (${resolvedPrice} ₽)
+        </button>
+        <button class="btn btn-gray" onclick="copyText('${CONFIG.cryptoBtc}', 'BTC-адрес (${resolvedPrice} ₽)')">
+          ₿ Крипто BTC
+        </button>
+      </div>
+
+      <div style="background:var(--surface); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:12.5px;">
+        <div style="color:var(--sub); margin-bottom:4px;">Код / метка вашего заказа:</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <b id="orderLabelCode" style="font-family:monospace; font-size:13px; color:var(--text); word-break:break-all;">${activeOrder.label}</b>
+          <button class="btn btn-gray" style="padding:6px 10px; font-size:12px; flex-shrink:0;"
+                  onclick="copyText('${activeOrder.label}', 'Код заказа')">
+            Копировать
+          </button>
+        </div>
+        <div style="color:var(--sub); margin-top:6px; font-size:11.5px; line-height:1.4;">
+          СБП: <b>${CONFIG.sbpPhone}</b> (${CONFIG.sbpBank})<br>
+          Карта: <b>${CONFIG.cardNumber}</b>
+        </div>
+      </div>
+
+      <div style="font-size:13.5px; color:var(--sub); margin-bottom:8px;">
+        <b>Шаг 2.</b> После оплаты нажмите «Проверить» (код заказа уже подставлен) или введите промокод:
+      </div>
       <div style="display:flex; gap:8px;">
-        <input type="text" class="form-input" style="background:var(--surface); padding:10px 12px; border-radius:12px; font-size:15px;" id="promoInput" placeholder="Промокод">
-        <button class="btn btn-tint" style="padding:0 18px;" onclick="checkPromo('${modId}')">ОК</button>
+        <input type="text" class="form-input"
+               style="background:var(--surface); padding:10px 12px; border-radius:12px; font-size:14px;"
+               id="promoInput" value="${activeOrder.label}" placeholder="Код заказа или промокод">
+        <button class="btn btn-green" style="padding:0 18px;" id="checkCodeBtn" onclick="checkPromo('${modId}')">
+          Проверить
+        </button>
       </div>
     </div>
   `;
   document.getElementById('modalBg').classList.add('open');
 }
-function confirmSbpAccess(modId) {
-  const btn = document.getElementById('confirmPayBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Открываем модуль...';
-  }
-  setTimeout(() => {
-    if (typeof unlockModule === 'function') unlockModule(modId);
-    else if (typeof grantAccess === 'function') grantAccess(modId);
-    else if (typeof renderModule === 'function') renderModule(modId);
-    if (typeof closeModal === 'function') closeModal();
-  }, 800);
-}
+
 async function checkPromo(modId) {
   const inputEl = document.getElementById('promoInput');
+  const btnEl = document.getElementById('checkCodeBtn');
   const code = (inputEl ? inputEl.value : '').trim();
   if (!code) {
-    showToast('Введите промокод');
+    showToast('Введите код заказа или промокод');
     return;
   }
 
@@ -1654,11 +1767,14 @@ async function checkPromo(modId) {
     totalInt: lastRes ? lastRes.totalInt : 0,
     basePmt: lastRes ? lastRes.basePmt : 0,
     dailyBefore,
-    payDay: state.payDay
+    payDay: state.payDay,
+    orderLabel: activeOrder ? activeOrder.label : null
   };
 
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = '...'; }
+
   try {
-    showToast('Проверяем код...');
+    showToast('Проверяем оплату на сервере...');
     const resp = await fetch(CONFIG.authWorkerUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1666,91 +1782,83 @@ async function checkPromo(modId) {
     });
     const data = await resp.json();
 
-    if (resp.ok && data && data.ok) {
-      state.unlocked[modId] = data.token || true;
+    if (resp.ok && data && data.ok === true && data.token) {
+      state.unlocked[modId] = data.token;
       if (data.content) {
         state.serverContent = data.content;
       }
       saveState();
       closeModal();
       recalc();
-      showToast('Модуль открыт');
+      showToast('Оплата подтверждена — модуль открыт');
     } else {
-      showToast((data && data.error) || 'Неверный код');
+      showToast((data && data.error) || 'Оплата ещё не поступила или неверный код');
     }
   } catch (e) {
     showToast('Ошибка соединения с сервером проверки');
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = 'Проверить'; }
   }
 }
-function unlockModule(modId) { state.unlocked[modId] = true; saveState(); closeModal(); recalc(); showToast('Модуль открыт'); }
-function selectDonateAmt(amt, el) { state.donateAmt = amt; document.querySelectorAll('.amt-btn').forEach(p => p.classList.remove('active')); el.classList.add('active'); }
-function copyText(text, label) { navigator.clipboard.writeText(text).then(() => showToast(label + ' скопирован')); }
+
+function selectDonateAmt(amt, el) {
+  state.donateAmt = amt;
+  document.querySelectorAll('.amt-btn').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function copyText(text, label) {
+  navigator.clipboard.writeText(text).then(() => showToast(label + ' скопирован'));
+}
+
+function openYooMoneyUrl() {
+  const url = activeOrder ? buildYooMoneyOrderUrl(activeOrder) : ((CONFIG && CONFIG.yoomoneyUrl) || '');
+  if (!url) {
+    showToast('Ссылка ЮMoney не задана');
+    return;
+  }
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    window.location.href = url;
+  }
+}
+
 function donateAction(m) {
-  if (m === 'sbp') copyText(CONFIG.sbpPhone, 'Номер СБП');
-  if (m === 'card') copyText(CONFIG.cardNumber, 'Номер карты');
+  const amtText = state.donateAmt ? ` (сумма ${state.donateAmt} ₽)` : '';
+  if (m === 'sbp') copyText(CONFIG.sbpPhone, `Номер СБП${amtText}`);
+  if (m === 'card') copyText(CONFIG.cardNumber, `Номер карты${amtText}`);
   if (m === 'yoomoney') {
-    const url = (CONFIG && CONFIG.yoomoneyUrl) || '';
-    if (!url) {
-      if (typeof showToast === 'function') showToast('Ссылка ЮMoney не задана');
-      return;
-    }
+    const baseUrl = (CONFIG && CONFIG.yoomoneyUrl) || '';
+    if (!baseUrl) { showToast('Ссылка ЮMoney не задана'); return; }
+    const sep = baseUrl.includes('?') ? '&' : '?';
+    const url = state.donateAmt ? `${baseUrl}${sep}sum=${encodeURIComponent(state.donateAmt)}` : baseUrl;
     const win = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!win) {
-      window.location.href = url;
-    }
+    if (!win) window.location.href = url;
   }
-
-  if (m === 'crypto') copyText(CONFIG.cryptoBtc, 'BTC адрес');
+  if (m === 'crypto') copyText(CONFIG.cryptoBtc, `BTC-адрес${amtText}`);
 }
+
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
-function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 2200); }
-window.openScheduleModal = window.openScheduleModal || function () {
-  const modal = document.getElementById('scheduleModal') || document.getElementById('modalSchedule');
-  if (modal) {
-    modal.classList.add('open');
-    modal.style.display = 'flex';
-  }
-  if (typeof renderModalScheduleRows === 'function') renderModalScheduleRows();
-  if (document.getElementById('modalBg')) document.getElementById('modalBg').classList.add('open');
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+
+window.openEarlyModal = function () {
+  if (typeof openAddEpModal === 'function') openAddEpModal();
 };
 
-window.openEarlyModal = window.openEarlyModal || function () {
-  const earlyModal = document.getElementById('earlyModal') || document.getElementById('modalEarly');
-  if (earlyModal) {
-    earlyModal.classList.add('open');
-    earlyModal.style.display = 'flex';
-    if (document.getElementById('modalBg')) document.getElementById('modalBg').classList.add('open');
-    return;
-  }
-  if (typeof openAddEpModal === 'function') {
-    openAddEpModal();
-    return;
-  }
-  const block = document.querySelector('[id*="early"], [class*="early"]');
-  if (block) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+window.exportCardPng = function () {
+  downloadShareCardPNG();
 };
 
-window.exportCardPng = window.exportCardPng || function () {
-  if (typeof html2canvas === 'function') {
-    const target = document.querySelector('.main-grid') || document.body;
-    html2canvas(target).then((canvas) => {
-      const link = document.createElement('a');
-      link.download = 'ipoteka-strateg-card.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    });
-    return;
-  }
-  if (typeof showToast === 'function') {
-    showToast('Для экспорта в PNG нажмите PDF-отчёт или сохраните страницу');
-  }
+window.exportPdfReport = function () {
+  window.print();
 };
 
-window.exportPdfReport = window.exportPdfReport || function () {
-  if (typeof window.print === 'function') {
-    window.print();
-  }
-};
 hydrateInputs();
 renderCoopContacts();
 onBankChange();
