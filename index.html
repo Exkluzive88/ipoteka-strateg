@@ -295,6 +295,44 @@
   .ios-switch input:checked + .ios-track { background: var(--green); }
   .ios-switch input:checked + .ios-track::before { transform: translateX(20px); }
 
+  .goal-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .goal-chk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--sep);
+    border-radius: 12px;
+    padding: 10px 11px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: 0.15s;
+  }
+  .goal-chk.active {
+    border-color: var(--green);
+    background: rgba(40, 167, 69, 0.08);
+    color: var(--leaf);
+  }
+  .goal-chk-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--sub);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .goal-chk.active .goal-chk-box {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
   .hint-text { font-size: 12.5px; color: var(--sub); margin-top: 10px; padding: 0 4px; line-height: 1.45; }
 
   .wallet-card {
@@ -433,7 +471,10 @@
   table.sched-table tr.year-row td { background: var(--surface); font-weight: 700; text-align: center; font-size: 12px; color: var(--sub); padding: 6px; }
   table.sched-table tr.has-extra { background: rgba(40, 167, 69, 0.08); }
   table.sched-table tr.promo-row { background: rgba(0, 122, 255, 0.04); }
+  table.sched-table tr.past-row { opacity: 0.62; background: #FAFBF9; }
+  table.sched-table tr.past-row.has-extra { background: rgba(40, 167, 69, 0.06); opacity: 0.82; }
   .extra-pill { display: inline-block; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; margin-left: 4px; }
+  .mk-pill { display: inline-block; background: #7C3AED; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; margin-left: 4px; }
   .rate-pill { display: inline-block; background: rgba(0, 122, 255, 0.12); color: var(--blue); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; margin-left: 4px; }
   .rate-pill.high { background: rgba(255, 149, 0, 0.15); color: #B26200; }
 
@@ -663,10 +704,18 @@
           </div>
         </div>
 
+        <div class="form-block">
+          <div class="form-top">
+            <span class="form-label">Дата выдачи ипотеки</span>
+            <span class="form-meta">Для учёта прошлых лет</span>
+          </div>
+          <input type="date" class="form-input" id="loanStartDate" style="font-size:16px;" onchange="onLoanStartChange()">
+        </div>
+
         <div class="row-2">
           <div class="form-block" style="margin-bottom:0;">
             <div class="form-top">
-              <span class="form-label">Платёж сейчас</span>
+              <span class="form-label">Платёж по договору</span>
               <span class="form-meta" id="payModeTag" style="cursor:pointer;" onclick="resetCustomPayment()">Авто</span>
             </div>
             <div class="form-input-row">
@@ -750,7 +799,7 @@
         </div>
 
         <div class="form-block" id="deferredWrap" style="display:none; margin-top:10px; margin-bottom:0;">
-          <div class="form-top"><span class="form-label">Остаток отсроченных процентов на сегодня</span></div>
+          <div class="form-top"><span class="form-label">Остаток отсроченных процентов на старт расчёта</span></div>
           <div class="form-input-row">
             <input type="number" class="form-input" id="deferredAmount" value="85000" min="0" step="1000" oninput="recalc()">
             <span class="form-unit">₽</span>
@@ -773,7 +822,7 @@
         <div class="toggle-row">
           <div>
             <div class="toggle-title">Маткапитал / 450 000 ₽</div>
-            <div class="toggle-sub">По закону снижает только платёж</div>
+            <div class="toggle-sub">Укажите дату и что уменьшать: платёж или срок</div>
           </div>
           <label class="ios-switch">
             <input type="checkbox" id="matcapCheck" onchange="toggleMatcap()">
@@ -781,11 +830,29 @@
           </label>
         </div>
 
-        <div class="form-block" id="matcapWrap" style="display:none; margin-top:10px; margin-bottom:0;">
-          <div class="form-top"><span class="form-label">Сумма сертификата / субсидии</span></div>
-          <div class="form-input-row">
-            <input type="number" class="form-input" id="matcapAmount" value="450000" min="0" step="1000" oninput="recalc()">
-            <span class="form-unit">₽</span>
+        <div id="matcapWrap" style="display:none; margin-top:10px; background:var(--surface); border-radius:var(--radius-lg); padding:12px;">
+          <div class="row-2" style="margin-bottom:0;">
+            <div class="form-block" style="background:#fff; margin-bottom:0;">
+              <div class="form-top"><span class="form-label">Сумма сертификата</span></div>
+              <div class="form-input-row">
+                <input type="number" class="form-input" id="matcapAmount" value="450000" min="0" step="1000" oninput="recalc()">
+                <span class="form-unit">₽</span>
+              </div>
+            </div>
+            <div class="form-block" style="background:#fff; margin-bottom:0;">
+              <div class="form-top"><span class="form-label">Дата погашения</span></div>
+              <input type="date" class="form-input" id="matcapDate" style="font-size:15px;" onchange="recalc()">
+            </div>
+          </div>
+          <div class="goal-checks">
+            <div class="goal-chk active" id="mkGoalPayment" onclick="setMatcapGoal('payment')">
+              <span class="goal-chk-box" id="mkGoalPaymentBox">✓</span>
+              <span>Уменьшить платёж</span>
+            </div>
+            <div class="goal-chk" id="mkGoalTerm" onclick="setMatcapGoal('term')">
+              <span class="goal-chk-box" id="mkGoalTermBox"></span>
+              <span>Уменьшить срок</span>
+            </div>
           </div>
         </div>
 
@@ -835,7 +902,7 @@
           <div class="donut-legend">
             <div class="dl-item">
               <div class="dl-dot" style="background:var(--green);"></div>
-              <div><span>Сумма кредита (тело)</span><b id="donutBodyVal">0 ₽</b></div>
+              <div><span id="donutBodyLabel">Сумма кредита (тело)</span><b id="donutBodyVal">0 ₽</b></div>
             </div>
             <div class="dl-item">
               <div class="dl-dot" style="background:var(--orange);"></div>
@@ -1089,17 +1156,20 @@ const MONTHS_GEN = ["января","февраля","марта","апреля",
 const FREQ_LABELS = { once: "Разово", monthly: "Ежемесячно", quarterly: "Раз в 3 мес.", halfyear: "Раз в полгода", yearly: "Раз в год" };
 const GOAL_LABELS = { term: "Уменьшить срок", payment: "Уменьшить платёж", hybrid: "Гибрид" };
 
+const TODAY_ISO = new Date().toISOString().slice(0, 10);
+
 let state = {
   deviceId: null,
   bank: 'sber',
+  loanStartDate: TODAY_ISO,
   sberDeferred: false, deferredAmount: 85000,
   promoEnabled: false,
-  promoStartDate: new Date().toISOString().slice(0, 10),
+  promoStartDate: TODAY_ISO,
   promoMonths: 13,
   promoRate: 14.9,
   afterRate: 21.5,
   deferSharePct: 30,
-  matcapEnabled: false, matcapAmount: 450000,
+  matcapEnabled: false, matcapAmount: 450000, matcapDate: TODAY_ISO, matcapGoal: 'payment',
   debt: 405936, rate: 18.2, months: 16, payDay: 18,
   customPayment: null,
   region: 'tatarstan', flatType: 'new', flatArea: 42, flatPrice: 6800000,
@@ -1116,6 +1186,9 @@ try {
 if (!state.deviceId) {
   state.deviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
 }
+if (!state.loanStartDate) state.loanStartDate = TODAY_ISO;
+if (!state.matcapDate) state.matcapDate = state.loanStartDate || TODAY_ISO;
+if (!state.matcapGoal) state.matcapGoal = 'payment';
 
 function saveState() { try { localStorage.setItem('ipoteka_ios_v8', JSON.stringify(state)); } catch (e) {} }
 function fmt(num) { return Math.round(num).toLocaleString('ru-RU') + ' ₽'; }
@@ -1128,6 +1201,15 @@ function formatMonths(m) {
 }
 
 function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0); }
+
+function parseIsoDate(str) {
+  if (str && /^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    const [yy, mm, dd] = str.split('-').map(Number);
+    return new Date(yy, mm - 1, dd);
+  }
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
 
 function calcExactInterest(balance, annualRate, prevDate, currDate) {
   if (balance <= 0 || annualRate <= 0) return 0;
@@ -1144,20 +1226,22 @@ function calcExactInterest(balance, annualRate, prevDate, currDate) {
   return balance * r * (d1 / (isLeap(y1) ? 366 : 365) + d2 / (isLeap(y2) ? 366 : 365));
 }
 
-function getNextPaymentDate(payDay) {
-  const now = new Date();
-  let y = now.getFullYear(), m = now.getMonth();
-  if (now.getDate() >= payDay) { m++; if (m > 11) { m = 0; y++; } }
+function getLoanStartObj() {
+  return parseIsoDate(state.loanStartDate);
+}
+
+function getFirstPaymentDate(startDateObj, payDay) {
+  let y = startDateObj.getFullYear();
+  let m = startDateObj.getMonth();
+  if (startDateObj.getDate() >= payDay) {
+    m++;
+    if (m > 11) { m = 0; y++; }
+  }
   return new Date(y, m, payDay);
 }
 
 function getPromoStartObj() {
-  if (state.promoStartDate && /^\d{4}-\d{2}-\d{2}$/.test(state.promoStartDate)) {
-    const [yy, mm, dd] = state.promoStartDate.split('-').map(Number);
-    return new Date(yy, mm - 1, dd);
-  }
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return parseIsoDate(state.promoStartDate);
 }
 
 function getPromoEndObj() {
@@ -1189,15 +1273,40 @@ function updateSliderFill(el) {
   el.style.setProperty('--pct', pct + '%');
 }
 
+function syncMatcapGoalUI() {
+  const isPay = state.matcapGoal !== 'term';
+  const pEl = document.getElementById('mkGoalPayment');
+  const tEl = document.getElementById('mkGoalTerm');
+  const pBox = document.getElementById('mkGoalPaymentBox');
+  const tBox = document.getElementById('mkGoalTermBox');
+  if (pEl) pEl.classList.toggle('active', isPay);
+  if (tEl) tEl.classList.toggle('active', !isPay);
+  if (pBox) pBox.innerText = isPay ? '✓' : '';
+  if (tBox) tBox.innerText = !isPay ? '✓' : '';
+}
+
+function setMatcapGoal(goal) {
+  state.matcapGoal = goal === 'term' ? 'term' : 'payment';
+  syncMatcapGoalUI();
+  recalc();
+}
+
+function onLoanStartChange() {
+  state.loanStartDate = document.getElementById('loanStartDate').value || TODAY_ISO;
+  state.customPayment = null;
+  recalc();
+}
+
 function hydrateInputs() {
   document.getElementById('bankSelect').value = state.bank;
+  document.getElementById('loanStartDate').value = state.loanStartDate || TODAY_ISO;
   document.getElementById('sberDeferredCheck').checked = !!state.sberDeferred;
   document.getElementById('deferredWrap').style.display = state.sberDeferred ? 'block' : 'none';
   document.getElementById('deferredAmount').value = state.deferredAmount;
 
   document.getElementById('promoRateCheck').checked = !!state.promoEnabled;
   document.getElementById('promoRateWrap').style.display = state.promoEnabled ? 'block' : 'none';
-  document.getElementById('promoStartDate').value = state.promoStartDate || new Date().toISOString().slice(0, 10);
+  document.getElementById('promoStartDate').value = state.promoStartDate || TODAY_ISO;
   document.getElementById('promoMonthsInput').value = state.promoMonths || 13;
   document.getElementById('promoRateInput').value = state.promoRate ?? 14.9;
   document.getElementById('afterRateInput').value = state.afterRate ?? 21.5;
@@ -1206,6 +1315,9 @@ function hydrateInputs() {
   document.getElementById('matcapCheck').checked = !!state.matcapEnabled;
   document.getElementById('matcapWrap').style.display = state.matcapEnabled ? 'block' : 'none';
   document.getElementById('matcapAmount').value = state.matcapAmount;
+  document.getElementById('matcapDate').value = state.matcapDate || TODAY_ISO;
+  syncMatcapGoalUI();
+
   document.getElementById('debtInput').value = state.debt;
   document.getElementById('debtRange').value = Math.min(20000000, state.debt);
   document.getElementById('rateInput').value = state.rate;
@@ -1280,9 +1392,15 @@ function toggleMatcap() { state.matcapEnabled = document.getElementById('matcapC
 
 function openAddEpModal() {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
-  const nextD = getNextPaymentDate(state.payDay);
-  const curY = nextD.getFullYear(), curM = nextD.getMonth();
-  let yOpts = ''; for (let y = curY; y <= curY + 20; y++) yOpts += `<option value="${y}">${y}</option>`;
+  const now = new Date();
+  const curY = now.getFullYear(), curM = now.getMonth();
+  const loanY = getLoanStartObj().getFullYear();
+  const minY = Math.min(loanY, curY - 10);
+  const maxY = Math.max(curY, loanY) + 30;
+  let yOpts = '';
+  for (let y = minY; y <= maxY; y++) {
+    yOpts += `<option value="${y}" ${y === curY ? 'selected' : ''}>${y}</option>`;
+  }
   let mOpts = MONTHS_RU.map((m, i) => `<option value="${i}" ${i === curM ? 'selected' : ''}>${m}</option>`).join('');
 
   document.getElementById('modalBody').innerHTML = `
@@ -1313,7 +1431,7 @@ function openAddEpModal() {
     </div>
     <div class="row-2" style="margin-bottom:16px;">
       <div class="form-block" style="background:#fff; margin-bottom:0;">
-        <div class="form-top"><span class="form-label">Год первого платежа</span></div>
+        <div class="form-top"><span class="form-label">Год платежа</span></div>
         <select class="form-select" id="mEpYear">${yOpts}</select>
       </div>
       <div class="form-block" style="background:#fff; margin-bottom:0;">
@@ -1363,17 +1481,19 @@ function calcAnnuity(principal, annualRate, months) {
 
 function simulateMortgage() {
   const P0 = state.debt, n = state.months;
-  const firstPayDate = getNextPaymentDate(state.payDay);
+  const loanStart = getLoanStartObj();
+  const firstPayDate = getFirstPaymentDate(loanStart, state.payDay);
   const startYear = firstPayDate.getFullYear(), startMonth = firstPayDate.getMonth();
 
   const initialRate = getRateForDate(firstPayDate);
   const autoPmt = calcAnnuity(P0, initialRate, n);
-  const basePmt = (state.customPayment && state.customPayment > 0) ? state.customPayment : autoPmt;
+  const initialBasePmt = (state.customPayment && state.customPayment > 0) ? state.customPayment : autoPmt;
 
-  // Базовая модель без досрочек (с идентичным учётом отложенных процентов)
-  let balBase = P0, totalIntBase = 0, pmtBase = basePmt, defBase = state.sberDeferred ? state.deferredAmount : 0;
+  // Базовая модель без досрочек и без маткапитала (но с учётом даты выдачи и смены ставки по периодам)
+  let balBase = P0, totalIntBase = 0, pmtBase = initialBasePmt, defBase = state.sberDeferred ? state.deferredAmount : 0;
   let wasPromoBase = isDateInPromo(firstPayDate);
-  let prevBaseD = new Date(startYear, startMonth - 1, state.payDay);
+  let prevBaseD = loanStart;
+  let baseMonthsCount = 0;
   for (let m = 0; m < 600; m++) {
     if (balBase <= 0.5 && defBase <= 0.5) break;
     const currD = new Date(startYear, startMonth + m, state.payDay);
@@ -1402,29 +1522,25 @@ function simulateMortgage() {
     totalIntBase += intM;
     balBase -= bodyM;
     prevBaseD = currD;
+    baseMonthsCount++;
     if (bodyM <= 0 && !inPromoM && defBase <= 0.5) break;
   }
 
-  // Основная модель с досрочными платежами и первоочередным списанием отложенных процентов
+  // Основная модель с учётом даты маткапитала (срок/платёж), досрочек за любые годы и отложенных процентов
   let bal = P0;
   let deferredLeft = state.sberDeferred ? state.deferredAmount : 0;
-  let currentPmt = basePmt, totalInt = 0, totalDeferredAccrued = deferredLeft;
+  let currentPmt = initialBasePmt, totalInt = 0, totalDeferredAccrued = deferredLeft;
   const schedule = [];
 
-  if (state.matcapEnabled && state.matcapAmount > 0 && bal > 0) {
-    let availMat = state.matcapAmount;
-    if (deferredLeft > 0) {
-      const dPaid = Math.min(deferredLeft, availMat);
-      deferredLeft -= dPaid;
-      availMat -= dPaid;
-    }
-    bal = Math.max(0, bal - availMat);
-    currentPmt = bal > 0 ? calcAnnuity(bal, initialRate, n) : 0;
-  }
+  const matcapDateObj = state.matcapEnabled ? parseIsoDate(state.matcapDate) : null;
+  let matcapDone = false;
 
   let wasInPromo = isDateInPromo(firstPayDate);
   let afterPromoPmt = null;
-  let prevD = new Date(startYear, startMonth - 1, state.payDay);
+  let prevD = loanStart;
+
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
   for (let m = 0; m < 600; m++) {
     if (bal <= 0.5 && deferredLeft <= 0.5) break;
@@ -1462,6 +1578,34 @@ function simulateMortgage() {
     bal -= bodyReg;
     totalInt += intM;
 
+    // 1. Маткапитал по дате погашения
+    let matcapApplied = 0;
+    let matcapDefPaid = 0;
+    let matcapBodyPaid = 0;
+    if (state.matcapEnabled && !matcapDone && state.matcapAmount > 0 && matcapDateObj) {
+      const hitMatcap = (m === 0 && matcapDateObj <= currD) || (matcapDateObj > prevD && matcapDateObj <= currD);
+      if (hitMatcap && (bal > 0 || deferredLeft > 0)) {
+        matcapDone = true;
+        let availMat = state.matcapAmount;
+        if (deferredLeft > 0) {
+          matcapDefPaid = Math.min(deferredLeft, availMat);
+          deferredLeft -= matcapDefPaid;
+          availMat -= matcapDefPaid;
+        }
+        matcapBodyPaid = Math.min(bal, availMat);
+        bal -= matcapBodyPaid;
+        matcapApplied = matcapDefPaid + matcapBodyPaid;
+
+        if (state.matcapGoal === 'payment' && bal > 0) {
+          const nextMDate = new Date(y, mo + 1, state.payDay);
+          const remM = Math.max(1, n - m - 1);
+          const defPart = (!isDateInPromo(nextMDate) && deferredLeft > 0) ? (deferredLeft / remM) : 0;
+          currentPmt = calcAnnuity(bal, getRateForDate(nextMDate), remM) + defPart;
+        }
+      }
+    }
+
+    // 2. Обычные досрочные платежи (сначала отложенные проценты, потом тело)
     let extraSum = 0, appliedGoal = 'term';
     state.earlyPayments.forEach(ep => {
       const diffM = (y - ep.year) * 12 + (mo - ep.month);
@@ -1473,7 +1617,7 @@ function simulateMortgage() {
       if (hit) { extraSum += ep.amount; appliedGoal = ep.goal; }
     });
 
-    if (appliedGoal === 'hybrid') extraSum += Math.max(0, basePmt - currentPmt);
+    if (appliedGoal === 'hybrid') extraSum += Math.max(0, initialBasePmt - currentPmt);
 
     let extraBody = 0;
     let extraDeferredPaid = 0;
@@ -1495,39 +1639,54 @@ function simulateMortgage() {
     }
 
     schedule.push({
+      dateObj: currD,
+      isPast: currD < todayStart,
       year: y,
       monthName: MONTHS_RU[mo],
       rateUsed: activeRate,
       inPromo,
       deferredAccrued: deferredThisMonth,
-      deferredPaid: extraDeferredPaid + defRegularPaid,
+      deferredPaid: extraDeferredPaid + defRegularPaid + matcapDefPaid,
       deferredLeft: Math.max(0, deferredLeft),
       paidIntCash: paidIntCash + defRegularPaid,
       bodyReg,
-      payment: pmtTotal + extraDeferredPaid + extraBody,
+      regularPayment: pmtTotal,
+      matcap: matcapApplied,
+      payment: pmtTotal + extraDeferredPaid + extraBody + matcapApplied,
       interest: intM,
-      principal: bodyReg + extraBody,
+      principal: bodyReg + extraBody + matcapBodyPaid,
       extra: extraDeferredPaid + extraBody,
       balance: Math.max(0, bal)
     });
 
     prevD = currD;
-    if (bodyReg <= 0 && extraBody <= 0 && !inPromo && deferredLeft <= 0.5) break;
+    if (bodyReg <= 0 && extraBody <= 0 && matcapBodyPaid <= 0 && !inPromo && deferredLeft <= 0.5) break;
   }
 
+  let nextIdx = schedule.findIndex(r => !r.isPast);
+  if (nextIdx === -1) nextIdx = Math.max(0, schedule.length - 1);
+  const nextRow = schedule[nextIdx] || null;
+  const currentBalanceNow = nextIdx > 0 ? schedule[nextIdx - 1].balance : P0;
+  const currentUpcomingPmt = nextRow ? nextRow.regularPayment : initialBasePmt;
+  const currentRateNow = nextRow ? nextRow.rateUsed : initialRate;
+
   return {
-    basePmt,
+    initialBasePmt,
+    basePmt: currentUpcomingPmt,
     autoPmt,
     newPmt: currentPmt,
     afterPromoPmt,
-    initialRate,
+    initialRate: currentRateNow,
+    currentBalanceNow,
+    nextRow,
+    nextIdx,
     totalIntBase,
     totalInt,
     totalDeferredAccrued,
     deferredRemaining: Math.max(0, deferredLeft),
     savedMoney: Math.max(0, totalIntBase - totalInt),
-    savedMonths: Math.max(0, n - schedule.length),
-    firstPayDate,
+    savedMonths: Math.max(0, baseMonthsCount - schedule.length),
+    firstPayDate: nextRow ? nextRow.dateObj : firstPayDate,
     schedule
   };
 }
@@ -1573,7 +1732,7 @@ function downloadShareCardPNG() {
 
     ctx.fillStyle = 'rgba(235, 245, 238, 0.72)';
     ctx.font = '500 30px -apple-system, sans-serif';
-    ctx.fillText('Остаток долга: ' + fmt(state.debt) + ' · Ставка ' + lastRes.initialRate + '%', 84, 310);
+    ctx.fillText('Остаток долга сейчас: ' + fmt(lastRes.currentBalanceNow) + ' · Ставка ' + lastRes.initialRate + '%', 84, 310);
 
     ctx.fillStyle = 'rgba(255,255,255,0.09)';
     ctx.beginPath();
@@ -1617,7 +1776,7 @@ function openScheduleModal() {
     </div>
 
     <div class="actual-banner" id="actualBanner">
-      <span>⚠️ <b>Данные актуальны на ${todayStr}</b><br>Расчёт по точным календарным дням с учётом смены ставки по периодам и первоочередного списания отложенных процентов при досрочках.</span>
+      <span>⚠️ <b>Данные актуальны на ${todayStr}</b><br>В графике отображаются прошлые (✓) и будущие платежи с учётом даты выдачи, маткапитала, смены ставки и первоочередного списания отложенных процентов.</span>
       <button onclick="document.getElementById('actualBanner').style.display='none'">✕</button>
     </div>
 
@@ -1664,9 +1823,17 @@ function renderModalScheduleRows() {
     const rateBadge = state.promoEnabled
       ? `<span class="rate-pill ${r.inPromo ? '' : 'high'}">${r.rateUsed}%</span>`
       : '';
+    const pastMark = r.isPast ? '<span style="color:var(--leaf); font-weight:700; margin-right:3px;">✓</span>' : '';
+    const mkBadge = r.matcap > 0 ? `<span class="mk-pill">МК +${Math.round(r.matcap/1000)}к</span>` : '';
+    const exBadge = r.extra > 0 ? `<span class="extra-pill">+${Math.round(r.extra/1000)}к</span>` : '';
+    const rowCls = [
+      r.isPast ? 'past-row' : '',
+      (r.extra > 0 || r.matcap > 0) ? 'has-extra' : (r.inPromo ? 'promo-row' : '')
+    ].filter(Boolean).join(' ');
+
     html += `
-      <tr class="${r.extra > 0 ? 'has-extra' : (r.inPromo ? 'promo-row' : '')}">
-        <td>${r.monthName}${rateBadge}${r.extra > 0 ? `<span class="extra-pill">+${Math.round(r.extra/1000)}к</span>` : ''}</td>
+      <tr class="${rowCls}">
+        <td>${pastMark}${r.monthName}${rateBadge}${mkBadge}${exBadge}</td>
         <td><b>${fmt(r.payment)}</b></td>
         <td style="color:#FF9500;">${fmt(r.interest)}</td>
         <td style="color:#1E8E3E;">${fmt(r.principal)}</td>
@@ -1683,8 +1850,10 @@ function setYearFilter(y) { state.selectedYear = y; renderModalScheduleRows(); }
 
 function downloadScheduleCSV() {
   if (!lastRes || !lastRes.schedule.length) return;
-  let csv = '\uFEFFГод;Месяц;Ставка (%);Платёж (₽);Проценты (₽);Основной долг (₽);Остаток отложенных % (₽);Остаток долга (₽)\n';
-  lastRes.schedule.forEach(r => { csv += `${r.year};${r.monthName};${r.rateUsed};${Math.round(r.payment)};${Math.round(r.interest)};${Math.round(r.principal)};${Math.round(r.deferredLeft)};${Math.round(r.balance)}\n`; });
+  let csv = '\uFEFFГод;Месяц;Статус;Ставка (%);Платёж (₽);Проценты (₽);Основной долг (₽);Маткапитал (₽);Досрочка (₽);Остаток отложенных % (₽);Остаток долга (₽)\n';
+  lastRes.schedule.forEach(r => {
+    csv += `${r.year};${r.monthName};${r.isPast ? 'Оплачено' : 'План'};${r.rateUsed};${Math.round(r.payment)};${Math.round(r.interest)};${Math.round(r.principal)};${Math.round(r.matcap)};${Math.round(r.extra)};${Math.round(r.deferredLeft)};${Math.round(r.balance)}\n`;
+  });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'grafik_ipoteki.csv'; a.click();
@@ -1724,7 +1893,7 @@ function toggleCheckItem(key) {
   saveState();
   if (lastRes) {
     const now = new Date();
-    const dailyBefore = (state.debt * (lastRes.initialRate / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
+    const dailyBefore = (lastRes.currentBalanceNow * (lastRes.initialRate / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
     updateUnlockedContent(lastRes, dailyBefore);
   }
 }
@@ -1778,6 +1947,13 @@ function recalc(keepPayInput = false) {
   state.deferredAmount = Number(document.getElementById('deferredAmount').value) || 0;
   state.matcapAmount = Number(document.getElementById('matcapAmount').value) || 0;
 
+  if (document.getElementById('loanStartDate')) {
+    state.loanStartDate = document.getElementById('loanStartDate').value || state.loanStartDate || TODAY_ISO;
+  }
+  if (document.getElementById('matcapDate')) {
+    state.matcapDate = document.getElementById('matcapDate').value || state.matcapDate || TODAY_ISO;
+  }
+
   if (document.getElementById('promoStartDate')) {
     state.promoStartDate = document.getElementById('promoStartDate').value || state.promoStartDate;
     state.promoMonths = Math.max(1, Number(document.getElementById('promoMonthsInput').value) || 13);
@@ -1800,24 +1976,25 @@ function recalc(keepPayInput = false) {
     }
   }
 
-  if (!keepPayInput) document.getElementById('currentPayInput').value = Math.round(res.basePmt);
+  if (!keepPayInput) document.getElementById('currentPayInput').value = Math.round(res.initialBasePmt);
   document.getElementById('payModeTag').innerText = state.customPayment ? 'Свой (сбросить)' : 'Авто';
 
   const now = new Date();
   const activeRateNow = res.initialRate;
-  const dailyBefore = (state.debt * (activeRateNow / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
+  const dailyBefore = (res.currentBalanceNow * (activeRateNow / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
   let daysPassed = now.getDate() >= state.payDay ? (now.getDate() - state.payDay) : (30 - state.payDay + now.getDate());
   if (daysPassed === 0) daysPassed = 1;
   const accrued = dailyBefore * daysPassed;
 
   document.getElementById('monthlyPay').innerText = fmt(res.basePmt);
-  document.getElementById('nextPayDateText').innerText = 'Спишется ' + res.firstPayDate.getDate() + ' ' + MONTHS_GEN[res.firstPayDate.getMonth()];
-  document.getElementById('newMonthlyPay').innerText = res.afterPromoPmt
+  const nextDateYear = res.firstPayDate.getFullYear() !== now.getFullYear() ? ' ' + res.firstPayDate.getFullYear() : '';
+  document.getElementById('nextPayDateText').innerText = 'Спишется ' + res.firstPayDate.getDate() + ' ' + MONTHS_GEN[res.firstPayDate.getMonth()] + nextDateYear;
+  document.getElementById('newMonthlyPay').innerText = (res.afterPromoPmt && res.nextRow && res.nextRow.inPromo)
     ? 'После ' + state.promoMonths + ' мес. → ' + fmt(res.afterPromoPmt) + ' (' + state.afterRate + '%)'
     : (res.savedMonths > 0 ? 'Срок короче на ' + formatMonths(res.savedMonths) : 'Ежемесячный платёж по графику');
   document.getElementById('dailyNow').innerText = fmt(dailyBefore);
 
-  const firstRow = res.schedule[0] || { paidIntCash: 0, bodyReg: 0, interest: 0 };
+  const firstRow = res.nextRow || { paidIntCash: 0, bodyReg: 0, interest: 0 };
   const firstInt = firstRow.paidIntCash !== undefined ? firstRow.paidIntCash : firstRow.interest;
   const firstBody = firstRow.bodyReg !== undefined ? firstRow.bodyReg : Math.max(0, res.basePmt - firstInt);
   const bodyPct = Math.round((firstBody / Math.max(1, firstInt + firstBody)) * 100);
@@ -1830,7 +2007,9 @@ function recalc(keepPayInput = false) {
   const totalAll = Math.max(1, state.debt + res.totalInt);
   const circ = 2 * Math.PI * 38;
   document.getElementById('donutBodyArc').setAttribute('stroke-dashoffset', (circ * (1 - state.debt / totalAll)).toFixed(1));
-  document.getElementById('donutBodyVal').innerText = fmt(state.debt);
+  const hasPast = res.nextIdx > 0;
+  document.getElementById('donutBodyLabel').innerText = hasPast ? 'Остаток долга сегодня (из ' + fmt(state.debt) + ')' : 'Сумма кредита (тело)';
+  document.getElementById('donutBodyVal').innerText = fmt(hasPast ? res.currentBalanceNow : state.debt);
   document.getElementById('donutIntVal').innerText = fmt(res.totalInt);
 
   document.getElementById('savedMoney').innerText = fmt(res.savedMoney);
@@ -1864,21 +2043,22 @@ function updateUnlockedContent(res, dailyBefore) {
   const now = new Date();
   const daysInYear = isLeap(now.getFullYear()) ? 366 : 365;
   const effectiveRate = res.initialRate || state.rate;
+  const activeDebt = res.currentBalanceNow || state.debt;
   const annualRatePerDay = (effectiveRate / 100) / daysInYear;
   const cushion3 = res.basePmt * 3;
   const extraMonthlyIdeas = Math.max(3000, Math.round(res.basePmt * 0.15));
   const paybackStrategy = Math.max(1, Math.round((res.totalInt * 0.32) / MODULE_PRICES.strategy));
 
   const defaultExtra = Math.max(5000, Math.round(res.basePmt * 0.25));
-  const defaultLump = Math.max(50000, Math.round(state.debt * 0.05));
+  const defaultLump = Math.max(50000, Math.round(activeDebt * 0.05));
 
   function simulateCustomPayoff(extraMonthly, lumpSum) {
     const r = (effectiveRate / 100) / 12;
-    let bal = Math.max(0, Number(state.debt) - Math.max(0, Number(lumpSum) || 0));
+    let bal = Math.max(0, Number(activeDebt) - Math.max(0, Number(lumpSum) || 0));
     const basePmt = Number(res.basePmt) || 0;
 
     let intNoExtra = 0;
-    let b1 = Number(state.debt);
+    let b1 = Number(activeDebt);
     let m1 = 0;
     while (b1 > 0.5 && m1 < 480) {
       m1++;
@@ -1968,7 +2148,7 @@ function updateUnlockedContent(res, dailyBefore) {
       <div style="background:#FFFFFF; border-radius:12px; padding:11px 12px; margin-bottom:10px; border:1px solid var(--sep);">
         <div style="font-weight:700; margin-bottom:6px; color:var(--leaf);">1. Финансовый аудит позиции (взгляд предпринимателя)</div>
         <div style="font-size:12.5px; line-height:1.45;">
-          • Тело долга: <b>${fmt(state.debt)}</b> · Текущая ставка: <b>${effectiveRate}%</b> годовых (~${(annualRatePerDay * 100).toFixed(4)}% в день).<br>
+          • Остаток долга сейчас: <b>${fmt(activeDebt)}</b> · Текущая ставка: <b>${effectiveRate}%</b> годовых (~${(annualRatePerDay * 100).toFixed(4)}% в день).<br>
           • Суточная стоимость кредита сейчас: <b>${fmt(dailyBefore)}/день</b> · Плановый платёж: <b>${fmt(res.basePmt)}</b> (${state.payDay}-е число).<br>
           • Прогнозная переплата по модели: <b>${fmt(res.totalInt)}</b>${res.savedMoney > 0 ? ` · Текущая экономия: <b style="color:var(--leaf);">${fmt(res.savedMoney)}</b>` : ''}.<br>
           • Окупаемость разбора: ~<b>${paybackStrategy}×</b> к стоимости модуля (${MODULE_PRICES.strategy} ₽).
@@ -2053,7 +2233,7 @@ function updateUnlockedContent(res, dailyBefore) {
       'Банк-кредитор: ' + fullBank +
       '</div>' +
       '<h2>РАСЧЁТ И ДАННЫЕ ДЛЯ ВЫЧЕТА 13% ПО ПРОЦЕНТАМ ИПОТЕКИ<br>(к декларации 3-НДФЛ / обращению в ФНС)</h2>' +
-      '<p><b>1. Параметры расчёта:</b> остаток/сумма кредита — ' + fmt(state.debt) + ', ставка — ' + effectiveRate + '%, расчётная сумма процентов — ' + fmt(res.totalInt) + '.</p>' +
+      '<p><b>1. Параметры расчёта:</b> сумма кредита — ' + fmt(state.debt) + ', ставка — ' + effectiveRate + '%, расчётная сумма процентов — ' + fmt(res.totalInt) + '.</p>' +
       '<p><b>2. Оценка вычета 13% по процентам (лимит базы 3 000 000 ₽ — до 390 000 ₽):</b><br>' +
       '• По текущему телу кредита: ориентировочно <b>' + fmt(intBase13) + '</b>.<br>' +
       '• По полной сумме процентов в модели: ориентировочно <b>' + fmt(intActual13) + '</b> (фактический возврат зависит от уплаченных за год процентов по справке банка и удержанного НДФЛ).</p>' +
@@ -2274,7 +2454,8 @@ async function checkPromo(modId) {
   const fullBank = BANK_FULL[state.bank] || 'ПАО Сбербанк';
   const now = new Date();
   const effectiveRate = lastRes ? lastRes.initialRate : state.rate;
-  const dailyBefore = (state.debt * (effectiveRate / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
+  const activeDebt = lastRes ? lastRes.currentBalanceNow : state.debt;
+  const dailyBefore = (activeDebt * (effectiveRate / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
 
   const payload = {
     code,
@@ -2287,7 +2468,7 @@ async function checkPromo(modId) {
       bankFull: fullBank,
       bankTip: bankMeta.tip,
       rate: effectiveRate,
-      debt: state.debt,
+      debt: activeDebt,
       totalInt: lastRes ? lastRes.totalInt : 0,
       basePmt: lastRes ? lastRes.basePmt : 0,
       dailyBefore,
