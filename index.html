@@ -3082,7 +3082,6 @@ function openPayModal(modId, title, price) {
     createdAt: Date.now()
   };
 
-  const payUrl = buildYooMoneyOrderUrl(activeOrder);
   const showUpsell = modId !== 'bundle';
 
   document.getElementById('modalSheet').classList.remove('sheet-wide');
@@ -3102,8 +3101,8 @@ function openPayModal(modId, title, price) {
     ` : ''}
 
     <div class="card" style="margin-bottom:14px;">
-      <div style="font-size:13.5px; color:var(--sub); margin-bottom:10px; line-height:1.45;">
-        <b>Шаг 1.</b> Оплатите <b>${resolvedPrice} ₽</b> через ЮKassa (СБП с открытием приложения банка / карта), по номеру через банк, через ЮMoney или в крипто:
+      <div style="font-size:13.5px; color:var(--sub); margin-bottom:12px; line-height:1.45;">
+        Выберите удобный способ оплаты <b>${resolvedPrice} ₽</b> — доступ к разбору откроется автоматически сразу после подтверждения:
       </div>
 
       <button type="button" class="btn btn-blue" id="yookassaPayBtn" style="width:100%; margin-bottom:10px;" onclick="startYooKassaPayment('${modId}')">
@@ -3111,9 +3110,9 @@ function openPayModal(modId, title, price) {
         <span>Оплатить через ЮKassa (${resolvedPrice} ₽)</span>
       </button>
 
-      <div style="background:var(--surface); border-radius:14px; padding:11px 12px; margin-bottom:10px;">
+      <div style="background:var(--surface); border-radius:14px; padding:11px 12px; margin-bottom:12px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px; font-size:12px; color:var(--sub);">
-          <span><b>СБП (нажмите на банк):</b></span>
+          <span><b>Быстрая оплата через банк:</b></span>
           <span class="bank-chips">
             <button type="button" class="b-chip b-sber" onclick="payBankAction('sber')">✓ Сбер ↗</button>
             <button type="button" class="b-chip b-tbank" onclick="payBankAction('tbank')">Т Т-Банк ↗</button>
@@ -3121,61 +3120,33 @@ function openPayModal(modId, title, price) {
             <button type="button" class="b-chip b-ypay" onclick="payBankAction('yapay')"><span style="color:#FC3F1D;">⚡</span> Яндекс Пэй ↗</button>
           </span>
         </div>
-        <button class="btn btn-green" style="width:100%;" onclick="copyText('${CONFIG.sbpPhone}', 'Номер СБП (${resolvedPrice} ₽)')">
+        <button type="button" class="btn btn-green" style="width:100%;" onclick="startYooKassaPayment('${modId}', 'sbp')">
           <svg class="ico ico-sm"><use href="#ico-sbp"></use></svg>
-          <span>Скопировать номер СБП (${resolvedPrice} ₽)</span>
+          <span>Оплатить по СБП (${resolvedPrice} ₽)</span>
         </button>
       </div>
 
-      <a href="${payUrl}" target="_blank" rel="noopener noreferrer"
-         class="btn btn-tint" style="width:100%; margin-bottom:10px; text-decoration:none;">
-        <svg class="ico ico-sm"><use href="#ico-yoomoney"></use></svg>
-        <span>ЮMoney (${resolvedPrice} ₽)</span>
-      </a>
-
-      <div class="btn-row" style="margin-bottom:12px;">
-        <button class="btn btn-gray" onclick="copyText('${CONFIG.cryptoBtc}', 'BTC-адрес (${resolvedPrice} ₽)')">
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-gray" onclick="copyText('${CONFIG.cryptoBtc}', 'BTC-адрес (${resolvedPrice} ₽)')">
           <svg class="ico-brand"><use href="#ico-btc"></use></svg>
           <span>Bitcoin (BTC)</span>
         </button>
-        <button class="btn btn-gray" onclick="copyUsdt('${resolvedPrice} ₽')">
+        <button type="button" class="btn btn-gray" onclick="copyUsdt('${resolvedPrice} ₽')">
           <svg class="ico-brand"><use href="#ico-usdt"></use></svg>
           <span>USDT (ERC-20/BEP-20)</span>
         </button>
       </div>
 
-      <div style="background:var(--surface); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:12.5px;">
-        <div style="color:var(--sub); margin-bottom:4px;">Код заказа:</div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <b id="orderLabelCode" style="font-family:monospace; font-size:13px; color:var(--text); word-break:break-all;">${activeOrder.label}</b>
-          <button class="btn btn-gray" style="padding:6px 10px; font-size:12px; flex-shrink:0;"
-                  onclick="copyText('${activeOrder.label}', 'Код заказа')">
-            Копировать
-          </button>
-        </div>
-        <div style="color:var(--sub); margin-top:8px; font-size:11.5px; line-height:1.45;">
-          Номер СБП: <b>${CONFIG.sbpPhone}</b><br>
-          Получатель: <b>${CONFIG.recipientShort}</b> (${CONFIG.sbpBanksLabel})
-        </div>
-      </div>
-
-      <div style="font-size:13.5px; color:var(--sub); margin-bottom:8px;">
-        <b>Шаг 2.</b> Введите промокод или код заказа и нажмите «Открыть»:
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" class="form-input"
-               style="background:var(--surface); padding:10px 12px; border-radius:12px; font-size:14px;"
-               id="promoInput" placeholder="Введите промокод">
-        <button class="btn btn-green" style="padding:0 18px;" id="checkCodeBtn" onclick="checkPromo('${modId}')">
-          Открыть
-        </button>
+      <div style="font-size:11.5px; color:var(--sub); text-align:center; line-height:1.4;">
+        После оплаты через ЮKassa или СБП вас вернёт на сайт и блок откроется сам.<br>
+        При оплате криптовалютой напишите в Telegram <b>@${CONFIG.tgUsername}</b>.
       </div>
     </div>
   `;
   document.getElementById('modalBg').classList.add('open');
 }
 
-async function startYooKassaPayment(modId) {
+async function startYooKassaPayment(modId, payMethod = null) {
   const btn = document.getElementById('yookassaPayBtn');
   const price = (activeOrder && activeOrder.price) || MODULE_PRICES[modId] || 199;
   const origHtml = btn ? btn.innerHTML : '';
@@ -3184,6 +3155,7 @@ async function startYooKassaPayment(modId) {
     btn.disabled = true;
     btn.innerText = 'Переходим в ЮKassa...';
   }
+  showToast('Открываем страницу оплаты...');
 
   try {
     const baseUrl = String(CONFIG.authWorkerUrl || '').replace(/\/+$/, '');
@@ -3193,6 +3165,7 @@ async function startYooKassaPayment(modId) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         modId,
+        payMethod,
         deviceId: state.deviceId,
         returnUrl: cleanReturnUrl
       })
@@ -3221,7 +3194,13 @@ function payBankAction(bankKey) {
   const b = BANK_URLS[bankKey] || BANK_URLS.sber;
   const priceText = activeOrder && activeOrder.price ? ` (${activeOrder.price} ₽)` : '';
   if (CONFIG.yookassaEnabled && activeOrder) {
-    startYooKassaPayment(activeOrder.modId);
+    const methodMap = {
+      sber: 'sberbank',
+      tbank: 'tinkoff_bank',
+      ozon: 'sbp',
+      yapay: 'sbp'
+    };
+    startYooKassaPayment(activeOrder.modId, methodMap[bankKey] || 'sbp');
     return;
   }
   copyText(CONFIG.sbpPhone, `Номер СБП скопирован! Переведите${priceText} в ${b.name}`);
