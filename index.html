@@ -525,8 +525,10 @@
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
   }
   .sim-preset-btn:hover { border-color: var(--green); color: var(--leaf); background: var(--green-soft); }
+  .sim-preset-btn:active { transform: scale(0.96); }
 
   .progress-bar-bg { width: 100%; height: 7px; border-radius: 99px; background: rgba(34, 68, 46, 0.12); overflow: hidden; margin: 6px 0 8px; }
   .progress-bar-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.25s ease; }
@@ -828,7 +830,7 @@
           </div>
         </div>
 
-        <!-- TOGGLE 1: SBER REDUCED PAYMENT (13 MONTHS) — RATE REDUCTION + DEFERRED INTEREST -->
+        <!-- TOGGLE 1: SBER REDUCED PAYMENT (13 MONTHS) -->
         <div class="toggle-row" id="sberCell">
           <div>
             <div class="toggle-title">«Сниженный платёж» Сбера (13 мес.)</div>
@@ -1255,7 +1257,8 @@
 </div>
 
 <div class="toast" id="toast">Готово</div>
-  <script>
+
+<script>
 const CONFIG = {
   tgUsername: "exkluzive",
   vkLink: "https://vk.ru/hard888",
@@ -1422,7 +1425,6 @@ let state = {
   payDay: 15,
   customPayment: null,
 
-  // Программа 1: Сниженный платёж Сбера (13 мес.) — снижение ставки по ПВ и цене жилья + пул отложенных %
   sberReduced: false,
   sberPropPrice: 7500000,
   sberDownPayment: 1500000,
@@ -1431,7 +1433,6 @@ let state = {
   sberMonths: 13,
   sberDeferPct: 30,
 
-  // Программа 2: Временная / субсидированная ставка
   promoEnabled: false,
   promoStartDate: TODAY_ISO,
   promoDateManual: false,
@@ -1439,17 +1440,14 @@ let state = {
   promoRate: 6.0,
   afterRate: 18.0,
 
-  // Маткапитал / 450 000 ₽
   matcapEnabled: false,
   matcapAmount: 450000,
   matcapDate: TODAY_ISO,
   matcapGoal: 'term',
 
-  // Досрочные платежи
   earlyPayments: [],
   selectedYear: 'all',
 
-  // Модули и оплата
   unlocked: {},
   checks: {},
   donateAmt: 200,
@@ -1483,12 +1481,17 @@ function saveState() {
   try { localStorage.setItem('ipoteka_strateg_v11', JSON.stringify(state)); } catch (e) {}
 }
 
+function numOr(val, fallback = 0) {
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 function fmt(num) {
-  return Math.round(Number(num) || 0).toLocaleString('ru-RU') + ' ₽';
+  return Math.round(numOr(num, 0)).toLocaleString('ru-RU') + ' ₽';
 }
 
 function formatMonths(m) {
-  const total = Math.max(0, Math.round(Number(m) || 0));
+  const total = Math.max(0, Math.round(numOr(m, 0)));
   const y = Math.floor(total / 12), rem = total % 12;
   const parts = [];
   if (y > 0) parts.push(y + (y === 1 ? ' год' : y < 5 ? ' года' : ' лет'));
@@ -1511,7 +1514,7 @@ function parseIsoDate(str) {
 
 function addMonthsClamped(dateObj, monthsToAdd, targetDay) {
   const baseY = dateObj.getFullYear();
-  const baseM = dateObj.getMonth() + Number(monthsToAdd || 0);
+  const baseM = dateObj.getMonth() + Math.round(numOr(monthsToAdd, 0));
   const y = baseY + Math.floor(baseM / 12);
   const m = ((baseM % 12) + 12) % 12;
   const maxDay = new Date(y, m + 1, 0).getDate();
@@ -1525,7 +1528,6 @@ function diffCalendarDays(d1, d2) {
   return Math.round((u2 - u1) / 86400000);
 }
 
-// Безопасный расчёт процентов по точным календарным дням (365/366) без зацикливания на 31 декабря
 function calcExactInterest(balance, annualRate, prevDate, currDate) {
   if (balance <= 0 || annualRate <= 0) return 0;
   const totalDays = diffCalendarDays(prevDate, currDate);
@@ -1564,6 +1566,7 @@ function calcAnnuity(principal, annualRate, months) {
   const r = annualRate / 100 / 12;
   if (r <= 0) return principal / months;
   const pwr = Math.pow(1 + r, months);
+  if (!Number.isFinite(pwr) || pwr <= 1) return principal / months;
   return principal * (r * pwr) / (pwr - 1);
 }
 
@@ -1572,8 +1575,10 @@ function calcRemainingMonths(balance, payment, annualRate, fallbackMonths) {
   const r = annualRate / 100 / 12;
   if (r <= 0) return payment > 0 ? Math.max(1, Math.ceil(balance / payment)) : Math.max(1, fallbackMonths);
   if (payment <= balance * r * 1.0001) return Math.max(1, fallbackMonths);
-  const n = -Math.log(1 - (balance * r) / payment) / Math.log(1 + r);
-  if (!isFinite(n) || n <= 0) return Math.max(1, fallbackMonths);
+  const ratio = 1 - (balance * r) / payment;
+  if (ratio <= 0) return Math.max(1, fallbackMonths);
+  const n = -Math.log(ratio) / Math.log(1 + r);
+  if (!Number.isFinite(n) || n <= 0) return Math.max(1, fallbackMonths);
   return Math.max(1, Math.min(600, Math.round(n)));
 }
 
@@ -1582,7 +1587,7 @@ function getLoanStartObj() {
 }
 
 function getFirstPaymentDate(startDateObj, payDay) {
-  const day = Math.min(28, Math.max(1, Number(payDay) || 15));
+  const day = Math.min(28, Math.max(1, Math.round(numOr(payDay, 15))));
   if (startDateObj.getDate() < day) {
     return new Date(startDateObj.getFullYear(), startDateObj.getMonth(), day);
   }
@@ -1595,7 +1600,7 @@ function getPromoStartObj() {
 
 function getPromoEndObj() {
   const start = getPromoStartObj();
-  const monthsCount = Math.max(1, Number(state.promoMonths) || 24);
+  const monthsCount = Math.max(1, Math.round(numOr(state.promoMonths, 24)));
   return addMonthsClamped(start, monthsCount, start.getDate());
 }
 
@@ -1603,13 +1608,12 @@ function isSberReducedActive() {
   return state.bank === 'sber' && Boolean(state.sberReduced);
 }
 
-// Расчёт сниженной ставки на льготный период (13 мес.) в зависимости от ПВ и суммы недвижимости
 function computeSberReducedInfo() {
-  const baseR = Math.max(0.1, Number(state.rate) || 18.2);
-  const debtVal = Math.max(10000, Number(state.debt) || 0);
-  const propPrice = Math.max(debtVal, Number(state.sberPropPrice) || (debtVal * 1.25));
+  const baseR = Math.max(0.1, numOr(state.rate, 18.2));
+  const debtVal = Math.max(10000, numOr(state.debt, 6000000));
+  const propPrice = Math.max(debtVal, numOr(state.sberPropPrice, debtVal * 1.25));
   const downPay = (state.sberDownPayment !== undefined && state.sberDownPayment !== null && state.sberDownPayment !== '')
-    ? Math.max(0, Number(state.sberDownPayment))
+    ? Math.max(0, numOr(state.sberDownPayment, 0))
     : Math.max(0, propPrice - debtVal);
   const downPct = propPrice > 0 ? Math.min(90, Math.max(0, (downPay / propPrice) * 100)) : 0;
 
@@ -1624,8 +1628,8 @@ function computeSberReducedInfo() {
 
   discount = Math.min(baseR - 0.5, Math.max(0.5, discount));
   const autoPromoRate = Number((baseR - discount).toFixed(2));
-  const activePromoRate = (state.sberRateManual && state.sberPromoRate !== null && Number(state.sberPromoRate) > 0)
-    ? Math.min(baseR, Number(state.sberPromoRate))
+  const activePromoRate = (state.sberRateManual && state.sberPromoRate !== null && numOr(state.sberPromoRate, 0) > 0)
+    ? Math.min(baseR, numOr(state.sberPromoRate, autoPromoRate))
     : autoPromoRate;
 
   return {
@@ -1639,22 +1643,25 @@ function computeSberReducedInfo() {
 }
 
 function getRateForDate(targetDate, monthIndex) {
-  let r = Number(state.rate) || 0.01;
+  let r = Math.max(0.01, numOr(state.rate, 18.2));
 
   if (state.promoEnabled) {
     const start = getPromoStartObj();
     const end = getPromoEndObj();
     if (targetDate >= start && targetDate < end) {
-      r = Number(state.promoRate) || r;
+      r = numOr(state.promoRate, r);
     } else if (targetDate >= end) {
-      r = Number(state.afterRate) || Number(state.rate) || r;
+      r = numOr(state.afterRate, r);
     }
   }
 
   if (isSberReducedActive()) {
-    const sberRedMonths = Math.max(1, Math.round(Number(state.sberMonths) || 13));
+    const sberRedMonths = Math.max(1, Math.round(numOr(state.sberMonths, 13)));
     if (monthIndex >= 1 && monthIndex <= sberRedMonths) {
       r = computeSberReducedInfo().activePromoRate;
+    } else if (monthIndex > sberRedMonths && !state.promoEnabled) {
+      // После завершения льготного периода возвращаемся к базовой ставке договора
+      r = Math.max(0.01, numOr(state.rate, 18.2));
     }
   }
 
@@ -1663,7 +1670,7 @@ function getRateForDate(targetDate, monthIndex) {
 
 function isDateInPromo(targetDate, monthIndex) {
   if (isSberReducedActive()) {
-    const sberRedMonths = Math.max(1, Math.round(Number(state.sberMonths) || 13));
+    const sberRedMonths = Math.max(1, Math.round(numOr(state.sberMonths, 13)));
     if (monthIndex >= 1 && monthIndex <= sberRedMonths) return true;
   }
   if (!state.promoEnabled) return false;
@@ -1676,12 +1683,12 @@ function expandPrepayments(epList, matcapEnabled, matcapAmount, matcapDateStr, m
   const events = [];
   const stepMap = { once: 0, monthly: 1, quarterly: 3, halfyear: 6, yearly: 12 };
 
-  if (matcapEnabled && Number(matcapAmount) > 0 && matcapDateStr) {
+  if (matcapEnabled && numOr(matcapAmount, 0) > 0 && matcapDateStr) {
     const md = parseIsoDate(matcapDateStr);
     if (md > loanStart) {
       events.push({
         date: md,
-        amount: Number(matcapAmount),
+        amount: numOr(matcapAmount, 0),
         goal: matcapGoal === 'payment' ? 'payment' : 'term',
         isMatcap: true
       });
@@ -1689,10 +1696,10 @@ function expandPrepayments(epList, matcapEnabled, matcapAmount, matcapDateStr, m
   }
 
   (epList || []).forEach(ep => {
-    const amt = Number(ep.amount) || 0;
+    const amt = numOr(ep.amount, 0);
     if (amt <= 0) return;
-    const payD = Math.min(28, Math.max(1, Number(state.payDay) || 15));
-    const startD = new Date(Number(ep.year), Number(ep.month), payD);
+    const payD = Math.min(28, Math.max(1, Math.round(numOr(state.payDay, 15))));
+    const startD = new Date(Math.round(numOr(ep.year, 2026)), Math.round(numOr(ep.month, 0)), payD);
     const step = stepMap[ep.freq] || 0;
 
     if (step === 0) {
@@ -1716,24 +1723,23 @@ function expandPrepayments(epList, matcapEnabled, matcapAmount, matcapDateStr, m
   return events;
 }
 
-// Единый расчётный движок (прогоняется дважды: без досрочек/МК и с ними)
 function runLoanEngine(withPrepayments, overrideEpList) {
-  const P0 = Math.max(10000, Number(state.debt) || 0);
-  const n = Math.max(1, Math.min(480, Math.round(Number(state.months) || 240)));
-  const payDay = Math.min(28, Math.max(1, Math.round(Number(state.payDay) || 15)));
+  const P0 = Math.max(10000, numOr(state.debt, 6000000));
+  const n = Math.max(1, Math.min(480, Math.round(numOr(state.months, 240))));
+  const payDay = Math.min(28, Math.max(1, Math.round(numOr(state.payDay, 15))));
   const loanStart = getLoanStartObj();
   const firstPayDate = getFirstPaymentDate(loanStart, payDay);
   const maxDate = addMonthsClamped(firstPayDate, n + 24, payDay);
 
   const sberActive = isSberReducedActive();
-  const sberRedMonths = Math.max(1, Math.round(Number(state.sberMonths) || 13));
-  const sberDeferFrac = Math.min(0.75, Math.max(0.01, (Number(state.sberDeferPct) || 30) / 100));
+  const sberRedMonths = Math.max(1, Math.round(numOr(state.sberMonths, 13)));
+  const sberDeferFrac = Math.min(0.75, Math.max(0.01, numOr(state.sberDeferPct, 30) / 100));
 
   const initialRate = getRateForDate(firstPayDate, 1);
-  const contractRate = Number(state.rate) || initialRate;
+  const contractRate = Math.max(0.01, numOr(state.rate, initialRate));
   const autoPmt = calcAnnuity(P0, initialRate, n);
-  const hasCustomPmt = state.customPayment !== null && Number(state.customPayment) > 0;
-  const initialBasePmt = hasCustomPmt ? Number(state.customPayment) : autoPmt;
+  const hasCustomPmt = state.customPayment !== null && numOr(state.customPayment, 0) > 0;
+  const initialBasePmt = hasCustomPmt ? numOr(state.customPayment, autoPmt) : autoPmt;
 
   const epList = overrideEpList !== undefined ? overrideEpList : state.earlyPayments;
   const events = withPrepayments
@@ -1761,7 +1767,6 @@ function runLoanEngine(withPrepayments, overrideEpList) {
     const inPromo = isDateInPromo(currD, m);
     const isSberGraceMonth = sberActive && m <= sberRedMonths;
 
-    // 1. Пересчёт аннуитета при смене ставки или выходе из льготного периода (после 13 мес.)
     if (m > 1 && Math.abs(activeRate - prevRate) > 0.0001) {
       const effRem = Math.min(origRem, calcRemainingMonths(bal, currentPmt, prevRate, origRem));
       currentPmt = calcAnnuity(bal, activeRate, effRem);
@@ -1791,7 +1796,6 @@ function runLoanEngine(withPrepayments, overrideEpList) {
       let defHit = 0;
       let prinHit = 0;
 
-      // Отложенные проценты гасятся в первую очередь целиком
       if (deferredLeft > 0.01 && amt > 0) {
         defHit = Math.min(amt, deferredLeft);
         deferredLeft -= defHit;
@@ -1831,7 +1835,6 @@ function runLoanEngine(withPrepayments, overrideEpList) {
       }
     };
 
-    // 2. Досрочки СТРОГО ДО дня платежа (prevD, currD)
     while (evIdx < events.length && events[evIdx].date < currD && (bal > 0.5 || deferredLeft > 0.5)) {
       const ev = events[evIdx];
       evIdx++;
@@ -1841,10 +1844,8 @@ function runLoanEngine(withPrepayments, overrideEpList) {
       applyPrepayEvent(ev, origRem);
     }
 
-    // Доначисляем проценты до даты планового платежа currD
     periodInt += calcExactInterest(bal, activeRate, cursorD, currD);
 
-    // 3. Плановый платёж в дату currD
     const periodDays = Math.max(1, diffCalendarDays(prevD, currD));
     let bodyReg = 0;
     let deferredDelta = 0;
@@ -1858,7 +1859,6 @@ function runLoanEngine(withPrepayments, overrideEpList) {
         deferredLeft = 0;
       }
     } else {
-      // Защита 1-го неполного месяца (< 25 дней)
       if (m === 1 && periodDays < 25) {
         const fullMonthInt = bal * (activeRate / 100) / 12;
         const fullMonthBody = Math.max(0, currentPmt - fullMonthInt);
@@ -1888,7 +1888,6 @@ function runLoanEngine(withPrepayments, overrideEpList) {
       }
     }
 
-    // 4. Досрочки В ДЕНЬ ПЛАТЕЖА (ev.date === currD) — строго ПОСЛЕ планового платежа!
     while (evIdx < events.length && events[evIdx].date.getTime() === currD.getTime() && (bal > 0.5 || deferredLeft > 0.5)) {
       const ev = events[evIdx];
       evIdx++;
@@ -1968,7 +1967,7 @@ function runLoanEngine(withPrepayments, overrideEpList) {
 
 function updateSliderFill(el) {
   if (!el) return;
-  const min = Number(el.min) || 0, max = Number(el.max) || 100, val = Number(el.value) || 0;
+  const min = numOr(el.min, 0), max = Math.max(numOr(el.min, 0) + 1, numOr(el.max, 100)), val = numOr(el.value, min);
   const pct = Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100));
   el.style.setProperty('--pct', pct + '%');
 }
@@ -2007,7 +2006,7 @@ function onPromoStartManual() {
 }
 
 function onSberPromoRateManual() {
-  const val = Number(document.getElementById('sberPromoRateInput').value);
+  const val = numOr(document.getElementById('sberPromoRateInput').value, 0);
   if (val > 0) {
     state.sberPromoRate = val;
     state.sberRateManual = true;
@@ -2019,7 +2018,6 @@ function hydrateInputs() {
   document.getElementById('bankSelect').value = state.bank;
   document.getElementById('loanStartDate').value = state.loanStartDate || TODAY_ISO;
 
-  // Toggle 1: Сниженный платёж Сбера (только для Сбера)
   const sberCell = document.getElementById('sberCell');
   if (sberCell) sberCell.style.display = state.bank === 'sber' ? 'flex' : 'none';
   const showSberBox = state.bank === 'sber' && Boolean(state.sberReduced);
@@ -2033,7 +2031,6 @@ function hydrateInputs() {
   document.getElementById('sberMonthsInput').value = state.sberMonths ?? 13;
   document.getElementById('sberDeferPctInput').value = state.sberDeferPct ?? 30;
 
-  // Toggle 2: Временная / субсидированная ставка (все банки)
   document.getElementById('promoRateCheck').checked = Boolean(state.promoEnabled);
   document.getElementById('promoRateWrap').style.display = state.promoEnabled ? 'block' : 'none';
   document.getElementById('promoStartDate').value = state.promoStartDate || state.loanStartDate || TODAY_ISO;
@@ -2041,7 +2038,6 @@ function hydrateInputs() {
   document.getElementById('promoRateInput').value = state.promoRate ?? 6.0;
   document.getElementById('afterRateInput').value = state.afterRate ?? 18.0;
 
-  // Маткапитал / 450 000 ₽
   document.getElementById('matcapCheck').checked = Boolean(state.matcapEnabled);
   document.getElementById('matcapWrap').style.display = state.matcapEnabled ? 'block' : 'none';
   document.getElementById('matcapAmount').value = state.matcapAmount;
@@ -2078,17 +2074,17 @@ function renderCoopContacts() {
 function syncFromInput(t) {
   state.customPayment = null;
   if (t === 'debt') {
-    state.debt = Math.max(10000, Number(document.getElementById('debtInput').value) || 0);
+    state.debt = Math.max(10000, numOr(document.getElementById('debtInput').value, 10000));
     if (!state.sberRateManual) state.sberPromoRate = null;
     const r = document.getElementById('debtRange'); r.value = Math.min(20000000, state.debt); updateSliderFill(r);
   }
   if (t === 'rate') {
-    state.rate = Math.max(0.1, Number(document.getElementById('rateInput').value) || 0.1);
+    state.rate = Math.max(0.1, numOr(document.getElementById('rateInput').value, 0.1));
     if (!state.sberRateManual) state.sberPromoRate = null;
     const r = document.getElementById('rateRange'); r.value = Math.min(30, state.rate); updateSliderFill(r);
   }
   if (t === 'months') {
-    state.months = Math.max(1, Number(document.getElementById('monthsInput').value) || 1);
+    state.months = Math.max(1, Math.round(numOr(document.getElementById('monthsInput').value, 1)));
     const r = document.getElementById('monthsRange'); r.value = Math.min(360, state.months); updateSliderFill(r);
   }
   recalc();
@@ -2099,24 +2095,24 @@ function syncFromRange(t) {
   const r = document.getElementById(t + 'Range');
   updateSliderFill(r);
   if (t === 'debt') {
-    state.debt = Number(r.value);
+    state.debt = numOr(r.value, 6000000);
     document.getElementById('debtInput').value = state.debt;
     if (!state.sberRateManual) state.sberPromoRate = null;
   }
   if (t === 'rate') {
-    state.rate = Number(r.value);
+    state.rate = numOr(r.value, 18.2);
     document.getElementById('rateInput').value = state.rate;
     if (!state.sberRateManual) state.sberPromoRate = null;
   }
   if (t === 'months') {
-    state.months = Number(r.value);
+    state.months = Math.round(numOr(r.value, 240));
     document.getElementById('monthsInput').value = state.months;
   }
   recalc();
 }
 
 function onCustomPayInput() {
-  const val = Number(document.getElementById('currentPayInput').value) || 0;
+  const val = numOr(document.getElementById('currentPayInput').value, 0);
   state.customPayment = val > 0 ? val : null;
   recalc(true);
 }
@@ -2217,11 +2213,11 @@ function openAddEpModal() {
 function saveEpFromModal() {
   state.earlyPayments.push({
     id: Date.now(),
-    amount: Math.max(500, Number(document.getElementById('mEpAmount').value) || 0),
+    amount: Math.max(500, numOr(document.getElementById('mEpAmount').value, 500)),
     freq: document.getElementById('mEpFreq').value,
     goal: document.getElementById('mEpGoal').value,
-    year: Number(document.getElementById('mEpYear').value),
-    month: Number(document.getElementById('mEpMonth').value)
+    year: Math.round(numOr(document.getElementById('mEpYear').value, new Date().getFullYear())),
+    month: Math.round(numOr(document.getElementById('mEpMonth').value, 0))
   });
   closeModal(); renderEarlyPayments(); recalc(); showToast('Платёж добавлен');
 }
@@ -2339,9 +2335,8 @@ function openScheduleModal() {
       <button onclick="document.getElementById('actualBanner').style.display='none'">✕</button>
     </div>
 
-    <div class="btn-row" style="margin-bottom:14px;">
-      <button class="btn btn-green" onclick="downloadScheduleCSV()">⬇ Скачать CSV</button>
-      <button class="btn btn-tint" onclick="openAddEpModal()">＋ Досрочное погашение</button>
+    <div style="margin-bottom:14px;">
+      <button class="btn btn-green" style="width:100%;" onclick="downloadScheduleCSV()">⬇ Скачать CSV</button>
     </div>
 
     <div class="ios-segments" id="modalYearTabs"></div>
@@ -2456,8 +2451,8 @@ function evalMarketPrice() {
 
   state.region = regEl.value;
   if (typeEl) state.flatType = typeEl.value;
-  state.flatArea = Math.max(10, Number(areaEl.value) || 48);
-  state.flatPrice = Math.max(500000, Number(priceEl.value) || 8000000);
+  state.flatArea = Math.max(10, numOr(areaEl.value, 48));
+  state.flatPrice = Math.max(500000, numOr(priceEl.value, 8000000));
   saveState();
 
   const reg = REGION_PRICES[state.region] || REGION_PRICES.other;
@@ -2513,8 +2508,8 @@ function evalMarketPrice() {
 }
 
 function setSimPreset(oneTime, monthly) {
-  state.simOneTime = Number(oneTime) || 0;
-  state.simMonthly = Number(monthly) || 0;
+  state.simOneTime = numOr(oneTime, 0);
+  state.simMonthly = numOr(monthly, 0);
   const oneEl = document.getElementById('simOneInput');
   const monEl = document.getElementById('simMonInput');
   if (oneEl) oneEl.value = state.simOneTime;
@@ -2524,8 +2519,8 @@ function setSimPreset(oneTime, monthly) {
 }
 
 function applySimToSchedule() {
-  const oneVal = Math.max(0, Number(state.simOneTime) || 0);
-  const monVal = Math.max(0, Number(state.simMonthly) || 0);
+  const oneVal = Math.max(0, numOr(state.simOneTime, 0));
+  const monVal = Math.max(0, numOr(state.simMonthly, 0));
   if (oneVal <= 0 && monVal <= 0) {
     showToast('Укажите сумму в симуляторе');
     return;
@@ -2545,11 +2540,11 @@ function applySimToSchedule() {
 }
 
 function recalc(keepPayInput = false) {
-  state.debt = Math.max(10000, Number(document.getElementById('debtInput').value) || 0);
-  state.rate = Math.max(0.1, Number(document.getElementById('rateInput').value) || 0.1);
-  state.months = Math.max(1, Number(document.getElementById('monthsInput').value) || 1);
-  state.payDay = Math.min(28, Math.max(1, Number(document.getElementById('payDayInput').value) || 15));
-  state.matcapAmount = Math.max(0, Number(document.getElementById('matcapAmount').value) || 0);
+  state.debt = Math.max(10000, numOr(document.getElementById('debtInput').value, 6000000));
+  state.rate = Math.max(0.1, numOr(document.getElementById('rateInput').value, 18.2));
+  state.months = Math.max(1, Math.round(numOr(document.getElementById('monthsInput').value, 240)));
+  state.payDay = Math.min(28, Math.max(1, Math.round(numOr(document.getElementById('payDayInput').value, 15))));
+  state.matcapAmount = Math.max(0, numOr(document.getElementById('matcapAmount').value, 0));
 
   if (document.getElementById('loanStartDate')) {
     state.loanStartDate = document.getElementById('loanStartDate').value || state.loanStartDate || TODAY_ISO;
@@ -2558,10 +2553,10 @@ function recalc(keepPayInput = false) {
     state.matcapDate = document.getElementById('matcapDate').value || state.matcapDate || TODAY_ISO;
   }
 
-  state.sberPropPrice = Math.max(state.debt, Number(document.getElementById('sberPropPriceInput').value) || (state.debt * 1.25));
-  state.sberDownPayment = Math.max(0, Number(document.getElementById('sberDownPaymentInput').value) || 0);
-  state.sberMonths = Math.max(1, Number(document.getElementById('sberMonthsInput').value) || 13);
-  state.sberDeferPct = Math.min(70, Math.max(1, Number(document.getElementById('sberDeferPctInput').value) || 30));
+  state.sberPropPrice = Math.max(state.debt, numOr(document.getElementById('sberPropPriceInput').value, state.debt * 1.25));
+  state.sberDownPayment = Math.max(0, numOr(document.getElementById('sberDownPaymentInput').value, 0));
+  state.sberMonths = Math.max(1, Math.round(numOr(document.getElementById('sberMonthsInput').value, 13)));
+  state.sberDeferPct = Math.min(70, Math.max(1, numOr(document.getElementById('sberDeferPctInput').value, 30)));
 
   const sberInfo = computeSberReducedInfo();
   const downPctEl = document.getElementById('sberDownPctBadge');
@@ -2577,9 +2572,9 @@ function recalc(keepPayInput = false) {
 
   if (document.getElementById('promoStartDate')) {
     state.promoStartDate = document.getElementById('promoStartDate').value || state.promoStartDate;
-    state.promoMonths = Math.max(1, Number(document.getElementById('promoMonthsInput').value) || 24);
-    state.promoRate = Math.max(0.1, Number(document.getElementById('promoRateInput').value) || 6.0);
-    state.afterRate = Math.max(0.1, Number(document.getElementById('afterRateInput').value) || 18.0);
+    state.promoMonths = Math.max(1, Math.round(numOr(document.getElementById('promoMonthsInput').value, 24)));
+    state.promoRate = Math.max(0.1, numOr(document.getElementById('promoRateInput').value, 6.0));
+    state.afterRate = Math.max(0.1, numOr(document.getElementById('afterRateInput').value, 18.0));
   }
 
   document.getElementById('yearsPreview').innerText = formatMonths(state.months);
@@ -2619,7 +2614,6 @@ function recalc(keepPayInput = false) {
   if (!keepPayInput) document.getElementById('currentPayInput').value = Math.round(real.autoPmt);
   document.getElementById('payModeTag').innerText = state.customPayment ? 'Свой (сбросить)' : 'Авто';
 
-  // Точный расчёт накапавших процентов к сегодня и дней от последнего платежа
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const diyToday = isLeap(todayStart.getFullYear()) ? 366 : 365;
@@ -2632,7 +2626,6 @@ function recalc(keepPayInput = false) {
   const daysPassed = todayStart > refDate ? diffCalendarDays(refDate, todayStart) : 0;
   const accrued = daysPassed > 0 ? calcExactInterest(real.currentBalanceNow, real.initialRate, refDate, todayStart) : 0;
 
-  // Кошелёк-карточка
   document.getElementById('monthlyPay').innerText = fmt(real.basePmt);
   const nextDateYear = real.firstPayDate.getFullYear() !== todayStart.getFullYear() ? ' ' + real.firstPayDate.getFullYear() : '';
   document.getElementById('nextPayDateText').innerText = 'Спишется ' + real.firstPayDate.getDate() + ' ' + MONTHS_GEN[real.firstPayDate.getMonth()] + nextDateYear;
@@ -2651,7 +2644,8 @@ function recalc(keepPayInput = false) {
   const firstRow = real.nextRow || { paidIntCash: 0, bodyReg: 0, interest: 0, deferredLeft: 0, deferredPaid: 0, deferredAccrued: 0, isSberGraceMonth: false };
   const firstInt = firstRow.paidIntCash !== undefined ? firstRow.paidIntCash : firstRow.interest;
   const firstBody = firstRow.bodyReg !== undefined ? firstRow.bodyReg : Math.max(0, real.basePmt - firstInt);
-  const bodyPct = Math.round((firstBody / Math.max(1, firstInt + firstBody)) * 100);
+  const splitSum = Math.max(0.01, firstInt + firstBody);
+  const bodyPct = Math.min(100, Math.max(0, Math.round((firstBody / splitSum) * 100)));
   document.getElementById('splitRatioText').innerText = bodyPct + '% долг / ' + (100 - bodyPct) + '% проценты';
   document.getElementById('splitBody').style.width = bodyPct + '%';
   document.getElementById('splitInt').style.width = (100 - bodyPct) + '%';
@@ -2675,14 +2669,20 @@ function recalc(keepPayInput = false) {
     }
   }
 
-  // Donut-график строго синхронизирован с подписями рядом
+  // Donut-график
   const hasPast = real.nextIdx > 0 && real.currentBalanceNow > 0.5;
-  const donutBody = hasPast ? real.currentBalanceNow : state.debt;
-  const donutInt = hasPast ? real.remainingInterestNow : real.totalInt;
+  const donutBody = Math.max(0, hasPast ? real.currentBalanceNow : state.debt);
+  const donutInt = Math.max(0, hasPast ? real.remainingInterestNow : real.totalInt);
   const totalAll = Math.max(1, donutBody + donutInt);
+  const bodyRatio = Math.min(1, Math.max(0, donutBody / totalAll));
   const circ = 2 * Math.PI * 38;
+  const dashOffset = circ * (1 - bodyRatio);
 
-  document.getElementById('donutBodyArc').setAttribute('stroke-dashoffset', (circ * (1 - donutBody / totalAll)).toFixed(2));
+  const arcEl = document.getElementById('donutBodyArc');
+  arcEl.setAttribute('stroke-dasharray', circ.toFixed(2));
+  arcEl.setAttribute('stroke-dashoffset', dashOffset.toFixed(2));
+  arcEl.style.opacity = bodyRatio <= 0.001 ? '0' : '1';
+
   document.getElementById('donutBodyLabel').innerText = hasPast ? 'Остаток долга сегодня' : 'Сумма кредита (тело)';
   document.getElementById('donutBodyVal').innerText = fmt(donutBody);
   document.getElementById('donutIntLabel').innerText = hasPast ? 'Оставшиеся проценты' : 'Переплата по процентам';
@@ -2698,7 +2698,6 @@ function recalc(keepPayInput = false) {
     }
   }
 
-  // Плитки статистики
   const savedMoney = Math.max(0, base.totalInt - real.totalInt);
   document.getElementById('savedMoney').innerText = fmt(savedMoney);
   document.getElementById('savedTime').innerText = savedMonths > 0
@@ -2712,10 +2711,12 @@ function recalc(keepPayInput = false) {
   document.getElementById('overdraftWarn').innerText =
     `В дату платежа (${state.payDay}-го числа) держите на счёте минимум ${fmt(real.basePmt + nextExtra)} (основной платёж${nextExtra > 0 ? ' + досрочка' : ''}).`;
 
-  // Баннер скрытого резерва экономии
-  const tax13Base = Math.min(2000000, Number(state.taxPropPrice) || state.debt) * 0.13;
-  const tax13Int = Math.min(3000000, real.totalInt) * 0.13;
-  const reserveEst = Math.round(savedMoney + tax13Base + tax13Int + real.currentBalanceNow * 0.015);
+  // Скрытый резерв экономии — ограниченный реальным потенциалом вычета и страховки
+  const tax13Base = Math.min(2000000, Math.max(0, numOr(state.taxPropPrice, state.debt))) * 0.13;
+  const tax13Int = Math.min(3000000, Math.max(0, real.remainingInterestNow)) * 0.13;
+  const insOpt = Math.max(0, real.currentBalanceNow * 0.008);
+  const maxRealisticGain = Math.max(0, real.remainingInterestNow);
+  const reserveEst = Math.min(maxRealisticGain, Math.round(tax13Base + tax13Int + insOpt));
   document.getElementById('hookExtraAmount').innerText = fmt(reserveEst);
 
   updateUnlockedContent(real, dailyBefore);
@@ -2725,7 +2726,6 @@ function recalc(keepPayInput = false) {
 function updateUnlockedContent(real, dailyBefore) {
   const isAll = Boolean(state.unlocked['bundle']) ||
     ['strategy', 'market', 'audit', 'tax'].every(k => Boolean(state.unlocked[k]));
-  const bankMeta = BANK_META[state.bank] || BANK_META.sber;
   const fullBank = BANK_FULL[state.bank] || 'ПАО Сбербанк';
   const todayStr = new Date().toLocaleDateString('ru-RU');
 
@@ -2747,8 +2747,8 @@ function updateUnlockedContent(real, dailyBefore) {
   window.updateSimCompare = function () {
     const oneEl = document.getElementById('simOneInput');
     const monEl = document.getElementById('simMonInput');
-    const oneVal = Math.max(0, Number(oneEl ? oneEl.value : state.simOneTime) || 0);
-    const monVal = Math.max(0, Number(monEl ? monEl.value : state.simMonthly) || 0);
+    const oneVal = Math.max(0, numOr(oneEl ? oneEl.value : state.simOneTime, 0));
+    const monVal = Math.max(0, numOr(monEl ? monEl.value : state.simMonthly, 0));
     state.simOneTime = oneVal;
     state.simMonthly = monVal;
     saveState();
@@ -2917,7 +2917,7 @@ function updateUnlockedContent(real, dailyBefore) {
   }
 
   if (isAll || state.unlocked['tax']) {
-    const propPrice = Math.max(0, Number(state.taxPropPrice) || state.debt);
+    const propPrice = Math.max(0, numOr(state.taxPropPrice, state.debt));
     const body1 = Math.min(2000000, propPrice) * 0.13;
     const int1 = Math.min(3000000, real.totalInt) * 0.13;
     const sum1 = body1 + int1;
@@ -3011,7 +3011,7 @@ function toggleLegal9(idx) {
 
 function onTaxPriceChange() {
   const el = document.getElementById('taxPropInput');
-  state.taxPropPrice = Math.max(0, Number(el ? el.value : state.debt) || 0);
+  state.taxPropPrice = Math.max(0, numOr(el ? el.value : state.debt, state.debt));
   saveState();
   recalc(true);
 }
@@ -3061,19 +3061,8 @@ function createOrderLabel(modId) {
   return `IS_${cleanMod}_${timePart}_${randPart}`;
 }
 
-function buildYooMoneyOrderUrl(order) {
-  const baseUrl = (CONFIG && CONFIG.yoomoneyUrl) || '';
-  if (!baseUrl) return '';
-  const sep = baseUrl.includes('?') ? '&' : '?';
-  const params = new URLSearchParams();
-  if (order && order.price > 0) params.set('sum', String(order.price));
-  if (order && order.label) params.set('label', order.label);
-  const query = params.toString();
-  return query ? `${baseUrl}${sep}${query}` : baseUrl;
-}
-
 function openPayModal(modId, title, price) {
-  const resolvedPrice = Number(price) || MODULE_PRICES[modId] || 129;
+  const resolvedPrice = numOr(price, MODULE_PRICES[modId] || 129);
   activeOrder = {
     modId,
     title,
@@ -3261,103 +3250,6 @@ async function checkReturnedYooKassaOrder() {
   }
 
   showToast('Банк ещё подтверждает платёж — обновите страницу через 10 секунд');
-}
-
-async function sendPromoRequest(url, payload) {
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  const rawText = await resp.text();
-  let data = null;
-  try {
-    data = rawText ? JSON.parse(rawText) : null;
-  } catch (err) {
-    data = { rawText };
-  }
-  return { resp, data };
-}
-
-async function checkPromo(modId) {
-  const inputEl = document.getElementById('promoInput');
-  const btnEl = document.getElementById('checkCodeBtn');
-  const code = (inputEl ? inputEl.value : '').trim();
-  if (!code) {
-    showToast('Введите промокод доступа');
-    return;
-  }
-
-  const bankMeta = BANK_META[state.bank] || BANK_META.sber;
-  const fullBank = BANK_FULL[state.bank] || 'ПАО Сбербанк';
-  const now = new Date();
-  const effectiveRate = lastRealRun ? lastRealRun.initialRate : state.rate;
-  const activeDebt = lastRealRun ? lastRealRun.currentBalanceNow : state.debt;
-  const dailyBefore = (activeDebt * (effectiveRate / 100)) / (isLeap(now.getFullYear()) ? 366 : 365);
-
-  const payload = {
-    code,
-    promoCode: code,
-    modId,
-    module: modId,
-    deviceId: state.deviceId,
-    ctx: {
-      bankShort: bankMeta.shortName,
-      bankFull: fullBank,
-      bankTip: bankMeta.tip,
-      rate: effectiveRate,
-      debt: activeDebt,
-      totalInt: lastRealRun ? lastRealRun.totalInt : 0,
-      basePmt: lastRealRun ? lastRealRun.basePmt : 0,
-      dailyBefore,
-      payDay: state.payDay,
-      orderLabel: activeOrder ? activeOrder.label : null
-    }
-  };
-
-  if (btnEl) { btnEl.disabled = true; btnEl.innerText = '...'; }
-
-  try {
-    showToast('Проверяем код на сервере...');
-    const baseUrl = String(CONFIG.authWorkerUrl || '').replace(/\/+$/, '');
-    let result = await sendPromoRequest(baseUrl, payload);
-
-    if (result.resp.status === 404 || result.resp.status === 405) {
-      result = await sendPromoRequest(baseUrl + '/verify', payload);
-    }
-
-    const { resp, data } = result;
-    const isGranted = resp.ok && data && (
-      data.ok === true ||
-      data.success === true ||
-      data.valid === true ||
-      data.unlocked === true ||
-      Boolean(data.token)
-    );
-
-    if (isGranted) {
-      const targetMod = (data.modId || data.module || modId);
-      state.unlocked[targetMod] = data.token || 'unlocked_' + Date.now();
-      if (targetMod === 'bundle' || data.all === true) {
-        state.unlocked['bundle'] = data.token || 'unlocked_' + Date.now();
-      }
-      saveState();
-      closeModal();
-      recalc();
-      showToast('Доступ подтверждён — модуль открыт');
-      const cardEl = document.getElementById('mod_' + targetMod);
-      if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      const errMsg = (data && (data.error || data.message)) ||
-        (!resp.ok ? `Сервер вернул ошибку (${resp.status})` : 'Неверный промокод или оплата не найдена');
-      showToast(errMsg);
-    }
-  } catch (e) {
-    console.error('Promo verify error:', e);
-    showToast('Ошибка соединения с сервером проверки');
-  } finally {
-    if (btnEl) { btnEl.disabled = false; btnEl.innerText = 'Открыть'; }
-  }
 }
 
 function selectDonateAmt(amt, el) {
