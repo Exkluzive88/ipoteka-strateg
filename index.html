@@ -1172,30 +1172,48 @@ function isDateInPromo(targetD, mIdx) {
 }
 
 function expandPrepayments(epList, matcapOn, matcapAmt, matcapDateStr, matcapGoal, loanStart, maxDate, forceGoal = null) {
-  const events = [], stepMap = { once: 0, monthly: 1, quarterly: 3, halfyear: 6, yearly: 12 };
+  const events = [];
+  const stepMap = { once: 0, monthly: 1, quarterly: 3, halfyear: 6, yearly: 12 };
+  const payDay = Math.min(28, Math.max(1, Math.round(numOr(state.payDay, 15))));
+
   if (matcapOn && numOr(matcapAmt, 0) > 0 && matcapDateStr) {
     const md = parseIsoDate(matcapDateStr);
-    if (md > loanStart) events.push({ date: md, amount: numOr(matcapAmt, 0), goal: forceGoal || (matcapGoal === 'payment' ? 'payment' : 'term'), isMatcap: true });
+    if (md > loanStart) {
+      events.push({
+        date: md,
+        amount: numOr(matcapAmt, 0),
+        goal: forceGoal || (matcapGoal === 'payment' ? 'payment' : 'term'),
+        isMatcap: true
+      });
+    }
   }
+
   (epList || []).forEach(ep => {
-    const amt = numOr(ep.amount, 0); if (amt <= 0) return;
-    const payD = Math.min(28, Math.max(1, Math.round(numOr(state.payDay, 15))));
-    const startD = new Date(Math.round(numOr(ep.year, 2026)), Math.round(numOr(ep.month, 0)), payD);
+    const amt = numOr(ep.amount, 0);
+    if (amt <= 0) return;
+
+    const startD = (ep.exactDate && /^\d{4}-\d{2}-\d{2}$/.test(ep.exactDate))
+      ? parseIsoDate(ep.exactDate)
+      : new Date(Math.round(numOr(ep.year, new Date().getFullYear())), Math.round(numOr(ep.month, 0)), payDay);
+
     const step = stepMap[ep.freq] || 0;
     const goal = forceGoal || ep.goal || 'term';
-    if (step === 0) { if (startD > loanStart) events.push({ date: startD, amount: amt, goal, isMatcap: false }); }
-    else {
+
+    if (step === 0) {
+      if (startD > loanStart) events.push({ date: startD, amount: amt, goal, isMatcap: false });
+    } else {
       let cur = startD, g = 0;
       while (cur <= maxDate && g < 480) {
         if (cur > loanStart) events.push({ date: new Date(cur.getTime()), amount: amt, goal, isMatcap: false });
-        g++; cur = addMonthsClamped(startD, step * g, payD);
+        g++;
+        cur = addMonthsClamped(startD, step * g, startD.getDate());
       }
     }
   });
+
   return events.sort((a, b) => a.date - b.date);
 }
 
-// Единый ипотечный движок (учёт Сбера 13 мес., «Ставки на снижение», субсидированной ставки, МК и досрочек)
 function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includeRateDrop = true) {
   const P0 = Math.max(10000, numOr(state.debt, 6000000));
   const n = Math.max(1, Math.min(480, Math.round(numOr(state.months, 240))));
@@ -1219,11 +1237,21 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
     ? expandPrepayments(epList, state.matcapEnabled, state.matcapAmount, state.matcapDate, state.matcapGoal, loanStart, maxDate, forceGoal)
     : [];
 
-  let bal = P0, deferredLeft = 0, deferredMonthlyShare = 0, sberDeferredAccumulated = 0;
-  let currentPmt = initialBasePmt, prevRate = initialRate, prevD = loanStart, totalInt = 0, evIdx = 0;
-  let rateDropApplied = false, rateDropMeta = null;
+  let bal = P0;
+  let deferredLeft = 0;
+  let deferredMonthlyShare = 0;
+  let sberDeferredAccumulated = 0;
+  let currentPmt = initialBasePmt;
+  let prevRate = initialRate;
+  let prevD = loanStart;
+  let totalInt = 0;
+  let evIdx = 0;
+  let rateDropApplied = false;
+  let rateDropMeta = null;
+
   const schedule = [];
-  const now = new Date(), todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
   for (let m = 1; m <= n + 60 && (bal > 0.5 || deferredLeft > 0.5); m++) {
     const currD = addMonthsClamped(firstPayDate, m - 1, payDay);
@@ -1245,18 +1273,26 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
         currentPmt = newRecalcPmt;
       }
       if (sberActive && m > sberRedMonths && deferredLeft > 0.01) {
-        const remForDef = state.rateDropGoal === 'term' ? calcRemainingMonths(bal, currentPmt, activeRate, effRem) : effRem;
+        const remForDef = state.rateDropGoal === 'term'
+          ? calcRemainingMonths(bal, currentPmt, activeRate, effRem)
+          : effRem;
         deferredMonthlyShare = deferredLeft / Math.max(1, remForDef);
       }
       rateDropMeta = {
-        dateObj: currD, monthIndex: m, balAtDrop: bal,
-        rateBefore: rateBeforeDrop, rateAfter: activeRate,
-        pmtBefore: pmtBeforeDrop, pmtAfter: currentPmt + (sberActive && m > sberRedMonths ? deferredMonthlyShare : 0)
+        dateObj: currD,
+        monthIndex: m,
+        balAtDrop: bal,
+        rateBefore: rateBeforeDrop,
+        rateAfter: activeRate,
+        pmtBefore: pmtBeforeDrop,
+        pmtAfter: currentPmt + (sberActive && m > sberRedMonths ? deferredMonthlyShare : 0)
       };
     } else if (m > 1 && Math.abs(activeRate - prevRate) > 0.0001 && bal > 0.5) {
       const effRem = Math.min(origRem, calcRemainingMonths(bal, currentPmt, prevRate, origRem));
       currentPmt = calcAnnuity(bal, activeRate, effRem);
-      if (sberActive && m > sberRedMonths && deferredLeft > 0.01) deferredMonthlyShare = deferredLeft / Math.max(1, effRem);
+      if (sberActive && m > sberRedMonths && deferredLeft > 0.01) {
+        deferredMonthlyShare = deferredLeft / Math.max(1, effRem);
+      }
     }
 
     if (sberActive && m === sberRedMonths + 1) {
@@ -1264,15 +1300,26 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
       deferredMonthlyShare = deferredLeft > 0.01 ? (deferredLeft / Math.max(1, effRem)) : 0;
     }
 
-    let cursorD = prevD, periodInt = 0, monthExtra = 0, monthMatcap = 0, monthExtraPrin = 0, monthMatcapPrin = 0, monthDeferredPrepaid = 0;
+    let cursorD = prevD;
+    let periodInt = 0;
+    let monthExtra = 0;
+    let monthMatcap = 0;
+    let monthExtraPrin = 0;
+    let monthMatcapPrin = 0;
+    let monthDeferredPrepaid = 0;
 
     const applyPrepayEvent = (ev, remMonthsForRecalc) => {
       let amt = ev.amount, defHit = 0, prinHit = 0;
       if (deferredLeft > 0.01 && amt > 0) {
-        defHit = Math.min(amt, deferredLeft); deferredLeft -= defHit; amt -= defHit; monthDeferredPrepaid += defHit;
+        defHit = Math.min(amt, deferredLeft);
+        deferredLeft -= defHit;
+        amt -= defHit;
+        monthDeferredPrepaid += defHit;
       }
       if (amt > 0 && bal > 0.01) {
-        prinHit = Math.min(amt, bal); bal -= prinHit; if (bal < 0.5) bal = 0;
+        prinHit = Math.min(amt, bal);
+        bal -= prinHit;
+        if (bal < 0.5) bal = 0;
       }
       const applied = defHit + prinHit;
       if (ev.isMatcap) { monthMatcap += applied; monthMatcapPrin += prinHit; }
@@ -1289,7 +1336,9 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
           const effNow = Math.max(1, Math.min(remM, calcRemainingMonths(bal, currentPmt, activeRate, remM)));
           deferredMonthlyShare = deferredLeft > 0.01 ? (deferredLeft / effNow) : 0;
         }
-      } else if (sberActive) deferredMonthlyShare = 0;
+      } else if (sberActive) {
+        deferredMonthlyShare = 0;
+      }
     };
 
     while (evIdx < events.length && events[evIdx].date < currD && (bal > 0.5 || deferredLeft > 0.5)) {
@@ -1301,20 +1350,14 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
     }
 
     periodInt += calcExactInterest(bal, activeRate, cursorD, currD);
-    const periodDays = Math.max(1, diffCalendarDays(prevD, currD));
     let bodyReg = 0, deferredDelta = 0, paidIntCash = periodInt, defRegularPaid = 0;
 
     if (bal <= 0.5) {
       bal = 0;
       if (deferredLeft > 0.01) { defRegularPaid = deferredLeft; deferredLeft = 0; }
     } else {
-      if (m === 1 && periodDays < 25) {
-        const fullMonthInt = bal * (activeRate / 100) / 12;
-        bodyReg = Math.min(bal, Math.max(0, currentPmt - fullMonthInt) * (periodDays / 30));
-      } else {
-        bodyReg = Math.max(0, currentPmt - periodInt);
-        if (bodyReg > bal || m === n + 60) bodyReg = bal;
-      }
+      bodyReg = Math.max(0, currentPmt - periodInt);
+      if (bodyReg > bal || m === n + 60) bodyReg = bal;
 
       if (isSberGraceMonth) {
         deferredDelta = periodInt * sberDeferFrac;
@@ -1327,7 +1370,10 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
       }
 
       bal = Math.max(0, bal - bodyReg);
-      if (bal < 0.5) { if (deferredLeft > 0.01) { defRegularPaid += deferredLeft; deferredLeft = 0; } bal = 0; }
+      if (bal < 0.5) {
+        if (deferredLeft > 0.01) { defRegularPaid += deferredLeft; deferredLeft = 0; }
+        bal = 0;
+      }
     }
 
     while (evIdx < events.length && events[evIdx].date.getTime() === currD.getTime() && (bal > 0.5 || deferredLeft > 0.5)) {
@@ -1341,15 +1387,31 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
     totalInt += rowInterest;
 
     schedule.push({
-      monthIndex: m, dateObj: currD, isPast: currD < todayStart, year: currD.getFullYear(),
-      monthName: MONTHS_RU[currD.getMonth()], rateUsed: activeRate, inPromo, isSberGraceMonth, isRateDropRow,
-      deferredAccrued: deferredDelta, deferredPaid: defRegularPaid + monthDeferredPrepaid,
-      deferredLeft: Math.max(0, deferredLeft), paidIntCash: regularInterest, bodyReg,
-      regularPayment, matcap: monthMatcap, extra: monthExtra,
-      payment: regularPayment + monthExtra + monthMatcap, interest: rowInterest, principal: rowPrincipal, balance: Math.max(0, bal)
+      monthIndex: m,
+      dateObj: currD,
+      isPast: currD < todayStart,
+      year: currD.getFullYear(),
+      monthName: MONTHS_RU[currD.getMonth()],
+      rateUsed: activeRate,
+      inPromo,
+      isSberGraceMonth,
+      isRateDropRow,
+      deferredAccrued: deferredDelta,
+      deferredPaid: defRegularPaid + monthDeferredPrepaid,
+      deferredLeft: Math.max(0, deferredLeft),
+      paidIntCash: regularInterest,
+      bodyReg,
+      regularPayment,
+      matcap: monthMatcap,
+      extra: monthExtra,
+      payment: regularPayment + monthExtra + monthMatcap,
+      interest: rowInterest,
+      principal: rowPrincipal,
+      balance: Math.max(0, bal)
     });
 
-    prevD = currD; prevRate = activeRate;
+    prevD = currD;
+    prevRate = activeRate;
   }
 
   let nextIdx = schedule.findIndex(r => !r.isPast);
@@ -1358,21 +1420,27 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
   const currentBalanceNow = nextIdx > 0 ? schedule[nextIdx - 1].balance : P0;
 
   return {
-    initialBasePmt, autoPmt,
+    initialBasePmt,
+    autoPmt,
     basePmt: nextRow ? nextRow.regularPayment : initialBasePmt,
     initialRate: nextRow ? nextRow.rateUsed : initialRate,
     currentBalanceNow,
     remainingInterestNow: schedule.length ? schedule.slice(nextIdx).reduce((s, r) => s + r.interest, 0) : 0,
     deferredToday: nextIdx > 0 ? schedule[nextIdx - 1].deferredLeft : 0,
-    nextRow, nextIdx, totalInt, sberDeferredAccumulated, rateDropMeta,
+    nextRow,
+    nextIdx,
+    totalInt,
+    sberDeferredAccumulated,
+    rateDropMeta,
     monthsCount: schedule.length,
     closeDate: schedule.length ? schedule[schedule.length - 1].dateObj : loanStart,
     firstPayDate: nextRow ? nextRow.dateObj : firstPayDate,
     post13Row: sberActive ? schedule.find(r => r.monthIndex === sberRedMonths + 1) : null,
-    sberActive, sberRedMonths, schedule
+    sberActive,
+    sberRedMonths,
+    schedule
   };
 }
-
 function updateSliderFill(el) {
   if (!el) return;
   const min = numOr(el.min, 0), max = Math.max(min + 1, numOr(el.max, 100)), val = numOr(el.value, min);
