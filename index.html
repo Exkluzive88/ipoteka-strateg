@@ -2203,8 +2203,26 @@ function downloadFullReport() {
     ? `<div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;background:#F0FBF3;border:1px solid #B7E4C7;font-size:12px;"><b>Снижение ставки (${real.rateDropMeta.dateObj.toLocaleDateString('ru-RU')}):</b> было ${real.rateDropMeta.rateBefore.toFixed(1)}% (${fmtKop(real.rateDropMeta.pmtBefore)}) → стало ${real.rateDropMeta.rateAfter.toFixed(1)}% (${fmtKop(real.rateDropMeta.pmtAfter)}).</div>`
     : '';
 
+  const vkClean = escHtml(String(CONFIG.vkLink || '').replace(/^https?:\/\//i, ''));
+
   const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Отчёт по ипотеке — ${todayStr}</title>
-    <style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18231C;margin:26px;line-height:1.45}.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #229A41;padding-bottom:10px;margin-bottom:16px}.brand{font-size:20px;font-weight:800;color:#197A32}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.box{background:#F3F7F4;border-radius:12px;padding:11px}.box span{display:block;font-size:11px;color:#63756B}.box b{font-size:15.5px;font-weight:800}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}th,td{padding:7px 8px;border-bottom:1px solid #DDE5DF;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{background:#EEF4F0;color:#4B5B51}.foot{margin-top:18px;font-size:11px;color:#63756B;text-align:center}@media print{body{margin:12mm}}</style>
+    <style>
+      body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18231C;margin:26px;line-height:1.45}
+      .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #229A41;padding-bottom:10px;margin-bottom:16px}
+      .brand{font-size:20px;font-weight:800;color:#197A32}
+      .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+      .box{background:#F3F7F4;border-radius:12px;padding:11px}
+      .box span{display:block;font-size:11px;color:#63756B}
+      .box b{font-size:15.5px;font-weight:800}
+      table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
+      th,td{padding:7px 8px;border-bottom:1px solid #DDE5DF;text-align:right;font-variant-numeric:tabular-nums}
+      th:first-child,td:first-child{text-align:left}
+      th{background:#EEF4F0;color:#4B5B51}
+      .foot{margin-top:20px;padding-top:12px;border-top:1px solid #DDE5DF;font-size:11px;color:#63756B;text-align:center}
+      .foot-contacts{margin-top:8px;padding:9px 12px;background:#F3F7F4;border-radius:10px;color:#18231C;font-size:11.5px;line-height:1.5}
+      .foot-contacts a{color:#197A32;font-weight:700;text-decoration:none}
+      @media print{body{margin:12mm}}
+    </style>
     </head><body>
     <div class="head"><div><div class="brand">Ипотечный Стратег</div><div style="font-size:13px;color:#63756B;">Точный ипотечный отчёт (копеечный расчёт) · ${fullBank}</div></div><div style="font-size:12px;color:#63756B;">Дата: ${todayStr}</div></div>
     <div class="grid">
@@ -2218,7 +2236,15 @@ function downloadFullReport() {
     ${dropNote}
     <h3 style="margin:12px 0 6px;">Сводный график по годам</h3>
     <table><thead><tr><th>Год</th><th>Всего платежей</th><th>Проценты</th><th>Основной долг</th><th>Досрочка / МК</th><th>Остаток на конец года</th></tr></thead><tbody>${yearRows}</tbody></table>
-    <div class="foot">Сформировано в «Ипотечный Стратег» • exkluzive88.github.io/ipoteka-strateg/ · База: ${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}</div>
+    <div class="foot">
+      <div>Сформировано в «Ипотечный Стратег» • exkluzive88.github.io/ipoteka-strateg/ · База: ${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}</div>
+      <div class="foot-contacts">
+        <b>По вопросам и предложениям сотрудничества:</b> ${escHtml(CONFIG.recipientShort)}<br>
+        Telegram: <a href="https://t.me/${encodeURIComponent(CONFIG.tgUsername)}">@${escHtml(CONFIG.tgUsername)}</a> ·
+        Email: <a href="mailto:${escHtml(CONFIG.email)}">${escHtml(CONFIG.email)}</a> ·
+        ВКонтакте: <a href="${escHtml(CONFIG.vkLink)}">${vkClean}</a>
+      </div>
+    </div>
     <script>window.onload=function(){window.print();};<\/script></body></html>`;
 
   const w = window.open('', '_blank');
