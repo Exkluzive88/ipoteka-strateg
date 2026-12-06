@@ -500,6 +500,7 @@
     </div>
     <div class="hero-pills">
       <button type="button" class="tool-pill" onclick="openBankVerifyModal()"><svg class="ico ico-sm"><use href="#ico-check"></use></svg> Сверка с банком</button>
+      <button type="button" class="tool-pill" onclick="openRestoreModal()">🔑 Уже оплачивал</button>
       <button type="button" class="tool-pill" onclick="shareCalculation()"><svg class="ico ico-sm"><use href="#ico-share"></use></svg> Поделиться</button>
       <button type="button" class="tool-pill" onclick="downloadCalendarIcs()"><svg class="ico ico-sm"><use href="#ico-bell"></use></svg> В календарь</button>
       <button type="button" class="tool-pill anon-pill" onclick="openPrivacyModal()">100% анонимно</button>
@@ -840,7 +841,7 @@
     <div class="hook-banner">
       <b>Скрытый резерв экономии:</b> поверх текущих условий можно дополнительно сэкономить и вернуть до <b id="hookExtraAmount">0 ₽</b> за счёт налогового вычета 13%, оптимизации страховки и стратегии погашения.
     </div>
-
+<div id="crossDeviceBar" style="display:none; background:#fff; border:1.5px solid rgba(34,154,65,0.35); border-radius:16px; padding:12px 14px; margin-bottom:14px; box-shadow:var(--shadow-card);"></div>
     <div class="modules-grid-2x2">
       <!-- MODULE 1 -->
       <div class="mod-card" id="mod_strategy">
@@ -1293,7 +1294,8 @@ let state = {
   hiddenDownPct: 20, hiddenRepair: 500000,
   taxPropPrice: 8000000, taxSalary: 120000,
   insPrice: 28000, insStart: TODAY_ISO, insClose: addMonthsIso(TODAY_ISO, 5),
-  verifyDate: TODAY_ISO, verifyBankBal: '', verifyBankInt: '', verifyBankDef: ''
+  verifyDate: TODAY_ISO, verifyBankBal: '', verifyBankInt: '', verifyBankDef: '',
+  orderCode: null, devicesInfo: null
 };
 
 let lastBaseRun = null, lastRealRun = null, lastNoDropRun = null, activeOrder = null;
@@ -2707,7 +2709,7 @@ function updateUnlockedContent(real, dailyBefore) {
         <button type="button" class="btn btn-green" onclick="downloadFullReport()">📄 Скачать отчёт</button>
       </div>`;
   }
-
+  renderCrossDeviceBar();
   renderTestToggles(isAll);
 }
 
@@ -2876,6 +2878,9 @@ function openPayModal(modId, title, price) {
         После оплаты по СБП / Сбер / Т-Банк вернитесь на эту вкладку — разбор откроется сам.<br>
         При переводе через Озон, Яндекс Пэй или крипто напишите в Telegram <b>@${escHtml(CONFIG.tgUsername)}</b>.
       </div>
+      <div style="text-align:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--sep);">
+        <button type="button" style="border:none;background:transparent;color:var(--leaf);font-size:12.5px;font-weight:700;cursor:pointer;" onclick="openRestoreModal()">Уже оплачивали? Восстановить доступ по коду →</button>
+      </div>
     </div>`;
   document.getElementById('modalBg').classList.add('open');
 }
@@ -2969,33 +2974,172 @@ function donateBankAction(bankKey) {
   openInNewTab(b.url);
 }
 
+function buildMagicAccessUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  if (state.orderCode) url.searchParams.set('key', state.orderCode);
+  url.searchParams.set('bank', state.bank);
+  url.searchParams.set('debt', Math.round(state.debt));
+  url.searchParams.set('rate', state.rate);
+  url.searchParams.set('m', state.months);
+  url.searchParams.set('start', state.loanStartDate);
+  if (state.sberReduced) url.searchParams.set('sber13', '1');
+  if (state.rateDropEnabled) {
+    url.searchParams.set('rd', '1');
+    url.searchParams.set('rdDate', state.rateDropDate);
+    url.searchParams.set('rdRate', state.rateDropAfter);
+  }
+  return url.toString();
+}
+
+function renderCrossDeviceBar() {
+  const bar = document.getElementById('crossDeviceBar');
+  if (!bar) return;
+  if (!state.orderCode) {
+    bar.style.display = 'none';
+    return;
+  }
+  const devTxt = state.devicesInfo ? ` · устройств: ${state.devicesInfo}` : '';
+  bar.style.display = 'block';
+  bar.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div style="font-size:12.5px; line-height:1.4;">
+        <b style="color:var(--leaf);">✓ Доступ активен</b> <span style="color:var(--sub); font-family:monospace;">(${escHtml(state.orderCode)}${escHtml(devTxt)})</span><br>
+        <span style="color:var(--sub);">Откройте этот же доступ на компьютере или в другом браузере (до 3 устройств):</span>
+      </div>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-tint" style="padding:8px 12px; font-size:12px;" onclick="copyMagicAccessLink()">🔗 Ссылка</button>
+        <button type="button" class="btn btn-blue" style="padding:8px 12px; font-size:12px; background:#24A1DE;" onclick="sendMagicLinkToTelegram()">✈ В Telegram</button>
+      </div>
+    </div>`;
+}
+
+function copyMagicAccessLink() {
+  copyText(buildMagicAccessUrl(), 'Ссылка с вашим доступом и расчётом');
+}
+
+function sendMagicLinkToTelegram() {
+  const magicUrl = buildMagicAccessUrl();
+  const txt = `Мой доступ к «Ипотечный Стратег» (ключ: ${state.orderCode}). Открой ссылку на компьютере или в другом браузере:`;
+  openInNewTab(`https://t.me/share/url?url=${encodeURIComponent(magicUrl)}&text=${encodeURIComponent(txt)}`);
+}
+
+function openRestoreModal() {
+  document.getElementById('modalSheet').classList.remove('sheet-wide');
+  document.getElementById('modalBody').innerHTML = `
+    <div class="sheet-head"><h3>Восстановить доступ</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="card" style="margin-bottom:12px;">
+      <div style="font-size:13px; color:var(--sub); margin-bottom:10px; line-height:1.45;">
+        Введите <b>код заказа</b> из квитанции ЮKassa (начинается на <span style="font-family:monospace;">YK_...</span>) или промокод доступа. Один заказ работает на <b>3 устройствах / браузерах</b>.
+      </div>
+      <div class="form-block" style="margin-bottom:12px;">
+        <div class="form-top"><span class="form-label">Код заказа или промокод</span></div>
+        <input type="text" class="form-input" id="restoreCodeInput" placeholder="YK_BUNDLE_..." style="font-size:15.5px; font-family:monospace;" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-green" id="restoreCodeBtn" style="width:100%;" onclick="restoreAccessByCode()">Активировать на этом устройстве</button>
+      <div style="font-size:11.5px; color:var(--sub); text-align:center; margin-top:10px;">
+        Не нашли код заказа? Напишите в Telegram <b>@${escHtml(CONFIG.tgUsername)}</b> и приложите чек — восстановим за 5 минут.
+      </div>
+    </div>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+async function restoreAccessByCode() {
+  const input = document.getElementById('restoreCodeInput');
+  const btn = document.getElementById('restoreCodeBtn');
+  const code = String(input ? input.value : '').trim().toUpperCase();
+  if (!code || code.length < 4) { showToast('Введите код заказа или промокод'); return; }
+
+  const baseUrl = String(CONFIG.authWorkerUrl || '').replace(/\/+$/, '');
+  if (btn) { btn.disabled = true; btn.innerText = 'Проверяем...'; }
+
+  try {
+    // 1. Сначала пробуем как заказ ЮKassa (/check-payment)
+    let resp = await fetch(baseUrl + '/check-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderCode: code, deviceId: state.deviceId })
+    });
+    let data = await resp.json().catch(() => ({}));
+
+    // 2. Если заказ не найден — проверяем как промокод или перевод ЮMoney (/verify, modId: 'auto')
+    if (resp.status === 404) {
+      resp = await fetch(baseUrl + '/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, modId: 'auto', deviceId: state.deviceId })
+      });
+      data = await resp.json().catch(() => ({}));
+    }
+
+    if (resp.ok && data.ok) {
+      const mod = data.modId || 'bundle';
+      if (mod === 'donate') { showToast('Это код пожертвования, а не покупки модуля'); return; }
+      state.unlocked[mod] = data.token || ('yk_' + Date.now());
+      if (mod === 'bundle') state.unlocked['bundle'] = state.unlocked[mod];
+      if (code.startsWith('YK_') || code.startsWith('IS_')) state.orderCode = code;
+      if (data.devicesUsed && data.maxDevices) state.devicesInfo = `${data.devicesUsed}/${data.maxDevices}`;
+      saveState();
+      closeModal();
+      recalc();
+      showToast('✓ Доступ перенесён на это устройство!');
+      document.getElementById('mod_' + mod)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    showToast(data.error || 'Код не найден или оплата не подтверждена');
+  } catch (e) {
+    showToast('Нет связи с сервером проверки');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = 'Активировать на этом устройстве'; }
+  }
+}
+
 async function checkReturnedYooKassaOrder() {
   const params = new URLSearchParams(window.location.search);
-  let ykOrder = params.get('yk_order');
+  let ykOrder = params.get('yk_order') || params.get('key');
   const isFromUrl = Boolean(ykOrder);
   if (!ykOrder) { try { ykOrder = localStorage.getItem('ipoteka_pending_yk_order'); } catch (e) {} }
   if (!ykOrder || !/^[A-Z0-9_-]{6,64}$/i.test(ykOrder)) return;
 
   const baseUrl = String(CONFIG.authWorkerUrl || '').replace(/\/+$/, '');
-  if (isFromUrl) showToast('Проверяем оплату...');
+  if (isFromUrl) showToast('Активируем ваш доступ...');
+
   for (let i = 1; i <= (isFromUrl ? 6 : 2); i++) {
     try {
-      const resp = await fetch(baseUrl + '/check-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderCode: ykOrder, deviceId: state.deviceId }) });
+      const resp = await fetch(baseUrl + '/check-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderCode: ykOrder.toUpperCase(), deviceId: state.deviceId })
+      });
       const data = await resp.json().catch(() => ({}));
+
       if (resp.ok && data.ok) {
         try { localStorage.removeItem('ipoteka_pending_yk_order'); } catch (e) {}
         const mod = data.modId || 'bundle';
         if (mod !== 'donate' && Object.prototype.hasOwnProperty.call(MODULE_PRICES, mod)) {
           state.unlocked[mod] = data.token || ('yk_' + Date.now());
           if (mod === 'bundle') state.unlocked['bundle'] = state.unlocked[mod];
+          state.orderCode = data.orderCode || ykOrder.toUpperCase();
+          if (data.devicesUsed && data.maxDevices) state.devicesInfo = `${data.devicesUsed}/${data.maxDevices}`;
           saveState(); recalc(); closeModal();
-          showToast('✓ Оплата подтверждена — модуль открыт!');
+          showToast('✓ Доступ подтверждён — модули открыты!');
           document.getElementById('mod_' + mod)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else showToast('✓ Спасибо за поддержку проекта!');
-        if (isFromUrl) window.history.replaceState({}, document.title, window.location.pathname);
+        } else {
+          showToast('✓ Спасибо за поддержку проекта!');
+        }
+        // Стираем ключ из адресной строки после активации
+        if (isFromUrl) {
+          params.delete('yk_order');
+          params.delete('key');
+          const cleanQs = params.toString();
+          window.history.replaceState({}, document.title, window.location.pathname + (cleanQs ? '?' + cleanQs : ''));
+        }
         return;
       }
-      if (!data.pending && resp.status !== 202) { if (isFromUrl) showToast(data.error || 'Не удалось подтвердить оплату'); return; }
+      if (!data.pending && resp.status !== 202) {
+        if (isFromUrl) showToast(data.error || 'Не удалось подтвердить доступ');
+        return;
+      }
     } catch (e) {}
     if (i < (isFromUrl ? 6 : 2)) await new Promise(r => setTimeout(r, 2000));
   }
