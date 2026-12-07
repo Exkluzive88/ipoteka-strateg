@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+User-agent: Yandex
+Allow: /
+Clean-param: bank&debt&rate&m&start&sber13&rd&rdDate&rdRate&yk_order&key /ipoteka-strateg/
+
+Sitemap: https://exkluzive88.github.io/ipoteka-strateg/sitemap.xml
