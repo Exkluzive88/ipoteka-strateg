@@ -1338,18 +1338,18 @@ const BARGAIN_DEFECTS = [
 ];
 
 const REGION_PRICES = {
-  msk: { name: "Москва", avgNew: 365000, avgSec: 285000, cianId: 1, dcSlug: "moskva" },
-  mo: { name: "Московская область", avgNew: 205000, avgSec: 162000, cianId: 4593, dcSlug: "moskovskaya-oblast" },
-  spb: { name: "Санкт-Петербург", avgNew: 255000, avgSec: 210000, cianId: 2, dcSlug: "sankt-peterburg" },
-  tatarstan: { name: "Татарстан (Казань)", avgNew: 215000, avgSec: 168000, cianId: 4777, dcSlug: "kazan" },
-  krasnodar: { name: "Краснодарский край", avgNew: 175000, avgSec: 142000, cianId: 4820, dcSlug: "krasnodar" },
-  ekb: { name: "Екатеринбург", avgNew: 158000, avgSec: 128000, cianId: 4743, dcSlug: "ekaterinburg" },
-  nsk: { name: "Новосибирск", avgNew: 148000, avgSec: 122000, cianId: 4897, dcSlug: "novosibirsk" },
-  nn: { name: "Нижний Новгород", avgNew: 172000, avgSec: 138000, cianId: 4885, dcSlug: "nizhnij-novgorod" },
-  rostov: { name: "Ростов-на-Дону", avgNew: 142000, avgSec: 118000, cianId: 4959, dcSlug: "rostov-na-donu" },
-  samara: { name: "Самара", avgNew: 132000, avgSec: 110000, cianId: 4966, dcSlug: "samara" },
-  ufa: { name: "Уфа", avgNew: 145000, avgSec: 116000, cianId: 176245, dcSlug: "ufa" },
-  other: { name: "Другой регион РФ (среднее)", avgNew: 128000, avgSec: 102000, cianId: 1, dcSlug: "" }
+  msk: { name: "Москва", avgNew: 365000, avgSec: 285000, cianId: 1, dcHost: "domclick.ru", dcPath: "" },
+  mo: { name: "Московская область", avgNew: 205000, avgSec: 162000, cianId: 4593, dcHost: "domclick.ru", dcPath: "moskovskaya-oblast/" },
+  spb: { name: "Санкт-Петербург", avgNew: 255000, avgSec: 210000, cianId: 2, dcHost: "spb.domclick.ru", dcPath: "" },
+  tatarstan: { name: "Татарстан (Казань)", avgNew: 215000, avgSec: 168000, cianId: 4777, dcHost: "kazan.domclick.ru", dcPath: "" },
+  krasnodar: { name: "Краснодарский край", avgNew: 175000, avgSec: 142000, cianId: 4820, dcHost: "krasnodar.domclick.ru", dcPath: "" },
+  ekb: { name: "Екатеринбург", avgNew: 158000, avgSec: 128000, cianId: 4743, dcHost: "ekaterinburg.domclick.ru", dcPath: "" },
+  nsk: { name: "Новосибирск", avgNew: 148000, avgSec: 122000, cianId: 4897, dcHost: "novosibirsk.domclick.ru", dcPath: "" },
+  nn: { name: "Нижний Новгород", avgNew: 172000, avgSec: 138000, cianId: 4885, dcHost: "nn.domclick.ru", dcPath: "" },
+  rostov: { name: "Ростов-на-Дону", avgNew: 142000, avgSec: 118000, cianId: 4959, dcHost: "rostov-na-donu.domclick.ru", dcPath: "" },
+  samara: { name: "Самара", avgNew: 132000, avgSec: 110000, cianId: 4966, dcHost: "samara.domclick.ru", dcPath: "" },
+  ufa: { name: "Уфа", avgNew: 145000, avgSec: 116000, cianId: 176245, dcHost: "ufa.domclick.ru", dcPath: "" },
+  other: { name: "Другой регион РФ (среднее)", avgNew: 128000, avgSec: 102000, cianId: 1, dcHost: "domclick.ru", dcPath: "" }
 };
 
 const MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
@@ -3192,7 +3192,9 @@ function evalMarketPrice() {
   const maxPrice = Math.round(state.flatPrice * 1.15);
   const cianObj = isNew ? 2 : 1;
   const cianUrl = `https://www.cian.ru/cat.php?deal_type=sale&engine_version=2&offer_type=flat&region=${reg.cianId}&object_type%5B0%5D=${cianObj}&mintarea=${minArea}&maxtarea=${maxArea}&minprice=${minPrice}&maxprice=${maxPrice}`;
-  const dcUrl = `https://domclick.ru/search?deal_type=sale&category=living&offer_type=flat&aids=${isNew ? 'new_building' : 'secondary'}&area__gte=${minArea}&area__lte=${maxArea}&price__gte=${minPrice}&price__lte=${maxPrice}${reg.dcSlug ? '&address=' + encodeURIComponent(reg.name) : ''}`;
+  const dcHost = reg.dcHost || 'domclick.ru';
+const dcPath = reg.dcPath || '';
+const dcUrl = `https://${dcHost}/pokupka/kvartiry/${dcPath}${isNew ? 'novostrojki' : 'vtorichka'}?area__gte=${minArea}&area__lte=${maxArea}&sale_price__gte=${minPrice}&sale_price__lte=${maxPrice}`;
 
   const verdictEl = document.getElementById('mkVerdict');
   if (verdictEl) {
