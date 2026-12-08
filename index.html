@@ -560,6 +560,34 @@
     .card, .mod-card, .wallet-card, .stat-tile { box-shadow: none !important; break-inside: avoid; }
     .main-grid, .modules-grid-2x2 { grid-template-columns: 1fr !important; }
   }
+  /* === МОДУЛЬ ДЛЯ РИЭЛТОРОВ === */
+  .realtor-card { border: 1.5px solid rgba(0, 122, 255, 0.24); }
+  .realtor-toggle-btn {
+    border: 1px solid var(--sep); background: var(--surface); color: var(--text);
+    padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .realtor-toggle-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .realtor-body { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--sep); }
+  .realtor-card.open .realtor-body { display: block; }
+  .realtor-vars-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+  @media (min-width: 780px) {
+    .realtor-vars-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .realtor-vars-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .r-var-box { background: var(--surface); border-radius: 16px; padding: 12px; border: 1.5px solid transparent; }
+  .r-var-box.win-pay { border-color: rgba(34, 154, 65, 0.45); background: #F4FBF6; }
+  .r-var-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .r-var-badge { font-size: 11px; font-weight: 800; color: #fff; background: var(--blue); padding: 2px 8px; border-radius: 99px; }
+  .r-var-badge.b { background: #197A32; }
+  .r-var-badge.c { background: #7C3AED; }
+  .r-cmp-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--sep); background: #fff; margin-bottom: 12px; }
+  table.r-cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.r-cmp-table th, table.r-cmp-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--sep); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.r-cmp-table th:first-child, table.r-cmp-table td:first-child { text-align: left; white-space: normal; min-width: 145px; color: var(--sub); font-weight: 600; }
+  table.r-cmp-table th { background: var(--surface); color: var(--text); font-weight: 800; }
+  table.r-cmp-table td.best-cell { color: var(--leaf); font-weight: 800; background: rgba(34, 154, 65, 0.06); }
+  .r-win-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .r-win-pill { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: var(--green-soft); color: var(--leaf); }
 </style>
 </head>
 <body>
@@ -598,6 +626,7 @@
       <div class="hero-sub">Точный расчёт в копейках по правилам банков РФ (Actual/365–366)</div>
     </div>
     <div class="hero-pills">
+      <button type="button" class="tool-pill" onclick="openRealtorPanel()">💼 Для риэлтора</button>
       <button type="button" class="tool-pill" onclick="openBankVerifyModal()"><svg class="ico ico-sm"><use href="#ico-check"></use></svg> Сверка с банком</button>
       <button type="button" class="tool-pill" onclick="openRestoreModal()">🔑 Уже оплачивал</button>
       <button type="button" class="tool-pill" onclick="shareCalculation()"><svg class="ico ico-sm"><use href="#ico-share"></use></svg> Поделиться</button>
@@ -1047,7 +1076,56 @@
       <div class="mod-content" id="content_bundle"></div>
     </div>
   </section>
+<!-- REALTOR & BROKER MODULE -->
+  <section class="card realtor-card" id="realtorSection" style="margin-top:14px;">
+    <div class="card-head" style="margin-bottom:0;">
+      <div>
+        <h2 class="card-title">💼 Модуль для риэлторов и брокеров</h2>
+        <div class="toggle-sub">Брендированный PDF с вашей визиткой + сравнение 2–3 вариантов квартир для клиента</div>
+      </div>
+      <button type="button" class="realtor-toggle-btn" id="realtorToggleBtn" onclick="toggleRealtorPanel()">Открыть ▾</button>
+    </div>
 
+    <div class="realtor-body" id="realtorBody">
+      <!-- Визитка специалиста -->
+      <div class="inner-box" style="margin-bottom:14px;">
+        <div class="toggle-row" style="margin-top:0; margin-bottom:10px; padding:10px 12px;">
+          <div>
+            <div class="toggle-title">Визитка специалиста в PDF-отчётах</div>
+            <div class="toggle-sub">Подставит ваши контакты вместо подвала сервиса в любой PDF-отчёт</div>
+          </div>
+          <label class="ios-switch"><input type="checkbox" id="realtorEnabledChk" onchange="onRealtorCardInput()"><span class="ios-track"></span></label>
+        </div>
+
+        <div class="row-2" style="margin-bottom:8px;">
+          <div class="mini-field"><label>ФИО специалиста</label><input type="text" id="rNameIn" placeholder="Анна Смирнова" oninput="onRealtorCardInput()"></div>
+          <div class="mini-field"><label>Агентство / должность</label><input type="text" id="rRoleIn" placeholder="Ипотечный брокер" oninput="onRealtorCardInput()"></div>
+        </div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <div class="mini-field"><label>Телефон</label><input type="text" id="rPhoneIn" placeholder="+7 (999) 000-00-00" oninput="onRealtorCardInput()"></div>
+          <div class="mini-field"><label>Telegram / WhatsApp</label><input type="text" id="rMsgIn" placeholder="@realtor_pro" oninput="onRealtorCardInput()"></div>
+        </div>
+        <div class="mini-field"><label>Комментарий для клиента в PDF</label><input type="text" id="rNoteIn" placeholder="Расчёт актуален на текущую неделю. Помогу одобрить ставку ниже рынка." oninput="onRealtorCardInput()"></div>
+      </div>
+
+      <!-- Сравнение 2–3 вариантов -->
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div style="font-size:14.5px; font-weight:800;">Сравнение вариантов квартир (А / Б / В)</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="sim-preset-btn" onclick="fillVarFromCalc(0)">↙ Вариант А из калькулятора</button>
+          <button type="button" class="sim-preset-btn" id="rToggle3Btn" onclick="toggleRealtorVar3()">＋ Добавить вариант В</button>
+        </div>
+      </div>
+
+      <div class="realtor-vars-grid cols-2" id="realtorVarsInputs"></div>
+      <div id="realtorCompareOut"></div>
+
+      <div class="btn-row" style="margin-bottom:0;">
+        <button type="button" class="btn btn-tint" onclick="copyRealtorComparison()">📋 Скопировать клиенту (TG / WA)</button>
+        <button type="button" class="btn btn-green" onclick="onRealtorPdfClick()"><svg class="ico ico-sm"><use href="#ico-print"></use></svg><span id="realtorPdfBtnLabel">Сравнение в PDF · 49 ₽</span></button>
+      </div>
+    </div>
+  </section>
   <!-- SMART FINANCIAL ADVISOR (строго под платными модулями) -->
   <section class="advisor-section" id="smartAdvisorSection">
     <div class="card-head" style="padding:0 4px; margin-bottom:12px;">
@@ -2494,13 +2572,7 @@ function downloadFullReport() {
     <h3 style="margin:12px 0 6px;">Сводный график по годам</h3>
     <table><thead><tr><th>Год</th><th>Всего платежей</th><th>Проценты</th><th>Основной долг</th><th>Досрочка / МК</th><th>Остаток на конец года</th></tr></thead><tbody>${yearRows}</tbody></table>
     <div class="foot">
-      <div>Сформировано в «Ипотечный Стратег» • exkluzive88.github.io/ipoteka-strateg/ · База: ${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}</div>
-      <div class="foot-contacts">
-        <b>Экосистема AppLab:</b> Telegram: <a href="${escHtml(CONFIG.tgCommunityUrl)}">${tgClean}</a> ·
-        ВКонтакте: <a href="${escHtml(CONFIG.vkLink)}">${vkClean}</a> ·
-        Почта: <a href="mailto:${escHtml(CONFIG.email)}">${escHtml(CONFIG.email)}</a>
-      </div>
-    </div>
+     ${getRealtorPdfFooterHtml(tgClean, vkClean)}
     <script>window.onload=function(){window.print();};<\/script></body></html>`;
 
   const w = window.open('', '_blank');
@@ -2830,6 +2902,7 @@ function recalc(keepPayInput = false) {
   // Обновление подписи кнопки PDF-отчёта
   const pdfLbl = document.getElementById('pdfReportBtnLabel');
   if (pdfLbl) pdfLbl.innerText = isPdfUnlocked() ? 'Скачать PDF-отчёт (доступ открыт)' : `Скачать PDF-отчёт · ${MODULE_PRICES.pdf} ₽`;
+  if (typeof updateRealtorPdfBtnLabel === 'function') updateRealtorPdfBtnLabel();
 
   const tax13Base = Math.min(2000000, Math.max(state.debt, numOr(state.taxPropPrice, state.debt))) * 0.13;
   const tax13Int = Math.min(3000000, Math.max(0, real.totalInt)) * 0.13;
@@ -3866,13 +3939,387 @@ function fallbackCopy(text, label) {
 function copyUsdt(h) { const a = String(CONFIG.cryptoUsdt || '').trim(); if (!a) { showToast('Адрес USDT скоро будет добавлен'); return; } copyText(a, h ? `USDT-адрес (${h})` : 'USDT-адрес'); }
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
 function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800); }
+// === МОДУЛЬ ДЛЯ РИЭЛТОРОВ (ВИЗИТКА В PDF + СРАВНЕНИЕ 2–3 ВАРИАНТОВ) ===
+function ensureRealtorState() {
+  if (!state.realtor || typeof state.realtor !== 'object') {
+    state.realtor = { enabled: false, name: '', role: '', phone: '', messenger: '', note: '' };
+  }
+  if (typeof state.realtorOpen !== 'boolean') state.realtorOpen = false;
+  if (typeof state.realtorUse3 !== 'boolean') state.realtorUse3 = false;
+  if (!Array.isArray(state.realtorVariants) || state.realtorVariants.length < 3) {
+    state.realtorVariants = [
+      { title: 'Вариант А (Семейная / Новостройка)', price: 8500000, down: 1700000, rate: 6.0, months: 360, repair: 1200000 },
+      { title: 'Вариант Б (Вторичка с ремонтом)', price: 7200000, down: 1440000, rate: 18.2, months: 240, repair: 300000 },
+      { title: 'Вариант В (Комфорт / Без ремонта)', price: 9400000, down: 1900000, rate: 14.5, months: 300, repair: 1500000 }
+    ];
+  }
+}
 
+function getRealtorPdfFooterHtml(tgClean, vkClean) {
+  ensureRealtorState();
+  const r = state.realtor;
+  const hasRealtor = Boolean(r.enabled && (r.name.trim() || r.phone.trim() || r.messenger.trim()));
+  if (hasRealtor) {
+    const contacts = [
+      r.phone.trim() ? `Тел.: <b>${escHtml(r.phone.trim())}</b>` : '',
+      r.messenger.trim() ? `Мессенджер: <b>${escHtml(r.messenger.trim())}</b>` : ''
+    ].filter(Boolean).join(' · ');
+    return `
+      <div style="margin-top:18px;padding:12px 14px;border-radius:12px;background:#F0FBF3;border:1.5px solid #229A41;">
+        <div style="font-size:11px;font-weight:700;color:#197A32;text-transform:uppercase;letter-spacing:0.4px;">Ваш специалист по недвижимости и ипотеке</div>
+        <div style="font-size:15px;font-weight:800;margin-top:2px;">${escHtml(r.name.trim() || 'Специалист по ипотеке')}${r.role.trim() ? ` <span style="font-size:12.5px;font-weight:600;color:#4B5B51;">· ${escHtml(r.role.trim())}</span>` : ''}</div>
+        ${contacts ? `<div style="font-size:12.5px;margin-top:4px;">${contacts}</div>` : ''}
+        ${r.note.trim() ? `<div style="font-size:11.5px;color:#4B5B51;margin-top:5px;padding-top:5px;border-top:1px dashed #B7E4C7;">${escHtml(r.note.trim())}</div>` : ''}
+      </div>
+      <div class="foot" style="margin-top:12px;">Расчёт выполнен по банковской методике (${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}) · Справочный расчёт</div>`;
+  }
+  return `
+    <div class="foot">
+      <div>Сформировано в «Ипотечный Стратег» • exkluzive88.github.io/ipoteka-strateg/ · База: ${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}</div>
+      <div class="foot-contacts">
+        <b>Экосистема AppLab:</b> Telegram: <a href="${escHtml(CONFIG.tgCommunityUrl)}">${tgClean}</a> ·
+        ВКонтакте: <a href="${escHtml(CONFIG.vkLink)}">${vkClean}</a> ·
+        Почта: <a href="mailto:${escHtml(CONFIG.email)}">${escHtml(CONFIG.email)}</a>
+      </div>
+    </div>`;
+}
+
+function toggleRealtorPanel() {
+  ensureRealtorState();
+  state.realtorOpen = !state.realtorOpen;
+  syncRealtorPanelUI();
+  saveState();
+}
+
+function openRealtorPanel() {
+  ensureRealtorState();
+  state.realtorOpen = true;
+  syncRealtorPanelUI();
+  saveState();
+  document.getElementById('realtorSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function syncRealtorPanelUI() {
+  const sec = document.getElementById('realtorSection');
+  const btn = document.getElementById('realtorToggleBtn');
+  if (sec) sec.classList.toggle('open', Boolean(state.realtorOpen));
+  if (btn) btn.innerText = state.realtorOpen ? 'Свернуть ▴' : 'Открыть ▾';
+  updateRealtorPdfBtnLabel();
+}
+
+function updateRealtorPdfBtnLabel() {
+  const lbl = document.getElementById('realtorPdfBtnLabel');
+  if (lbl) lbl.innerText = isPdfUnlocked() ? 'Сравнение в PDF (открыто)' : `Сравнение в PDF · ${MODULE_PRICES.pdf} ₽`;
+}
+
+function hydrateRealtorCardInputs() {
+  ensureRealtorState();
+  const r = state.realtor;
+  const chk = document.getElementById('realtorEnabledChk');
+  if (chk) chk.checked = Boolean(r.enabled);
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  setVal('rNameIn', r.name);
+  setVal('rRoleIn', r.role);
+  setVal('rPhoneIn', r.phone);
+  setVal('rMsgIn', r.messenger);
+  setVal('rNoteIn', r.note);
+}
+
+function onRealtorCardInput() {
+  ensureRealtorState();
+  state.realtor = {
+    enabled: Boolean(document.getElementById('realtorEnabledChk')?.checked),
+    name: document.getElementById('rNameIn')?.value ?? '',
+    role: document.getElementById('rRoleIn')?.value ?? '',
+    phone: document.getElementById('rPhoneIn')?.value ?? '',
+    messenger: document.getElementById('rMsgIn')?.value ?? '',
+    note: document.getElementById('rNoteIn')?.value ?? ''
+  };
+  saveState();
+}
+
+function renderRealtorVariantInputs() {
+  ensureRealtorState();
+  const wrap = document.getElementById('realtorVarsInputs');
+  const btn3 = document.getElementById('rToggle3Btn');
+  if (!wrap) return;
+
+  const count = state.realtorUse3 ? 3 : 2;
+  wrap.className = 'realtor-vars-grid ' + (count === 3 ? 'cols-3' : 'cols-2');
+  if (btn3) btn3.innerText = state.realtorUse3 ? '− Убрать вариант В' : '＋ Добавить вариант В';
+
+  const letters = ['А', 'Б', 'В'];
+  const badges = ['', 'b', 'c'];
+
+  wrap.innerHTML = state.realtorVariants.slice(0, count).map((v, i) => `
+    <div class="r-var-box" id="rVarCard_${i}">
+      <div class="r-var-head">
+        <span class="r-var-badge ${badges[i]}">Вариант ${letters[i]}</span>
+        <span style="font-size:11px;color:var(--sub);font-weight:700;" id="rVarDownPct_${i}"></span>
+      </div>
+      <div class="mini-field" style="margin-bottom:6px;"><label>Название объекта / программы</label><input type="text" id="rvTitle_${i}" value="${escHtml(v.title)}" oninput="onRealtorVarInput(${i})"></div>
+      <div class="row-2" style="margin-bottom:6px;">
+        <div class="mini-field"><label>Цена (₽)</label><input type="number" id="rvPrice_${i}" value="${v.price}" step="100000" oninput="onRealtorVarInput(${i})"></div>
+        <div class="mini-field"><label>ПВ (₽)</label><input type="number" id="rvDown_${i}" value="${v.down}" step="50000" oninput="onRealtorVarInput(${i})"></div>
+      </div>
+      <div class="row-2" style="margin-bottom:6px;">
+        <div class="mini-field"><label>Ставка (%)</label><input type="number" id="rvRate_${i}" value="${v.rate}" step="0.1" oninput="onRealtorVarInput(${i})"></div>
+        <div class="mini-field"><label>Срок (мес.)</label><input type="number" id="rvMonths_${i}" value="${v.months}" step="12" oninput="onRealtorVarInput(${i})"></div>
+      </div>
+      <div class="mini-field"><label>Ремонт / расходы до ключей (₽)</label><input type="number" id="rvRepair_${i}" value="${v.repair}" step="50000" oninput="onRealtorVarInput(${i})"></div>
+    </div>`).join('');
+
+  renderRealtorComparisonTable();
+}
+
+function toggleRealtorVar3() {
+  ensureRealtorState();
+  state.realtorUse3 = !state.realtorUse3;
+  saveState();
+  renderRealtorVariantInputs();
+}
+
+function fillVarFromCalc(idx) {
+  ensureRealtorState();
+  const downEst = Math.round(state.debt * 0.25);
+  const priceEst = Math.round(state.debt + downEst);
+  state.realtorVariants[idx] = {
+    title: `${BANK_META[state.bank]?.shortName || 'Ипотека'} (${state.rate}%)`,
+    price: priceEst,
+    down: downEst,
+    rate: state.rate,
+    months: state.months,
+    repair: state.realtorVariants[idx]?.repair || 0
+  };
+  saveState();
+  renderRealtorVariantInputs();
+  showToast('Параметры из калькулятора перенесены в Вариант А');
+}
+
+function onRealtorVarInput(idx) {
+  ensureRealtorState();
+  const v = state.realtorVariants[idx];
+  if (!v) return;
+  v.title = document.getElementById(`rvTitle_${idx}`)?.value ?? v.title;
+  v.price = Math.max(0, numOr(document.getElementById(`rvPrice_${idx}`)?.value, 0));
+  v.down = Math.max(0, numOr(document.getElementById(`rvDown_${idx}`)?.value, 0));
+  v.rate = Math.max(0.1, Math.min(40, numOr(document.getElementById(`rvRate_${idx}`)?.value, 18)));
+  v.months = Math.max(1, Math.min(480, Math.round(numOr(document.getElementById(`rvMonths_${idx}`)?.value, 240))));
+  v.repair = Math.max(0, numOr(document.getElementById(`rvRepair_${idx}`)?.value, 0));
+  saveState();
+  renderRealtorComparisonTable();
+}
+
+function calcVariantMetrics(v) {
+  const price = Math.max(0, numOr(v.price, 0));
+  const down = Math.min(price, Math.max(0, numOr(v.down, 0)));
+  const loan = Math.max(0, price - down);
+  const loanKop = rubToKop(loan);
+  const rate = Math.max(0.1, numOr(v.rate, 18));
+  const months = Math.max(1, Math.min(480, Math.round(numOr(v.months, 240))));
+  const repair = Math.max(0, numOr(v.repair, 0));
+  const rnd = state.rounding || 'HALF_UP';
+
+  const pmtKop = loanKop > 0n ? calcAnnuityKop(loanKop, rate, months, rnd) : 0n;
+  let bal = loanKop, totalInt = 0n, int5y = 0n, paid5y = 0n, bal5y = loanKop;
+  const rMicro = rateToMicro(rate);
+
+  for (let m = 1; m <= months && bal > 0n; m++) {
+    const mInt = divRoundBigInt(bal * rMicro, 1_000_000n * 12n, rnd);
+    let mPrin = pmtKop > mInt ? (pmtKop - mInt) : 0n;
+    if (mPrin > bal || m === months) mPrin = bal;
+    bal -= mPrin;
+    totalInt += mInt;
+    if (m <= 60) {
+      int5y += mInt;
+      paid5y += (mInt + mPrin);
+      bal5y = bal;
+    }
+  }
+  if (months < 60) bal5y = 0n;
+
+  const downPct = price > 0 ? Math.round((down / price) * 100) : 0;
+  const pmtRub = kopToRub(pmtKop);
+  const totalIntRub = kopToRub(totalInt);
+  const int5yRub = kopToRub(int5y);
+  const bal5yRub = kopToRub(bal5y);
+  const startCash = down + repair;
+  const fullCost = price + repair + totalIntRub;
+  const cost5y = startCash + int5yRub;
+  const recIncome = Math.round(pmtRub * 2);
+
+  return {
+    title: String(v.title || 'Вариант'),
+    price, down, downPct, loan, rate, months, repair,
+    pmtRub, totalIntRub, int5yRub, bal5yRub, startCash, fullCost, cost5y, recIncome
+  };
+}
+
+function renderRealtorComparisonTable() {
+  ensureRealtorState();
+  const out = document.getElementById('realtorCompareOut');
+  if (!out) return;
+
+  const count = state.realtorUse3 ? 3 : 2;
+  const items = state.realtorVariants.slice(0, count).map(calcVariantMetrics);
+
+  items.forEach((m, i) => {
+    const dp = document.getElementById(`rVarDownPct_${i}`);
+    if (dp) dp.innerText = `ПВ ${m.downPct}% · Кредит ${fmt(m.loan)}`;
+  });
+
+  const minPmt = Math.min(...items.map(x => x.pmtRub));
+  const minInt5 = Math.min(...items.map(x => x.int5yRub));
+  const minFull = Math.min(...items.map(x => x.fullCost));
+  const minStart = Math.min(...items.map(x => x.startCash));
+
+  items.forEach((m, i) => {
+    document.getElementById(`rVarCard_${i}`)?.classList.toggle('win-pay', m.pmtRub === minPmt && items.length > 1);
+  });
+
+  const bestPayIdx = items.findIndex(x => x.pmtRub === minPmt);
+  const bestFullIdx = items.findIndex(x => x.fullCost === minFull);
+  const letters = ['А', 'Б', 'В'];
+
+  const cell = (val, isBest) => `<td class="${isBest ? 'best-cell' : ''}">${val}</td>`;
+  const headers = items.map((m, i) => `<th>${letters[i]}: ${escHtml(m.title.slice(0, 22))}${m.title.length > 22 ? '…' : ''}</th>`).join('');
+
+  out.innerHTML = `
+    <div class="r-win-strip">
+      <span class="r-win-pill">🏆 Минимальный платёж: Вариант ${letters[bestPayIdx]} (${fmt(minPmt)}/м)</span>
+      <span class="r-win-pill">💎 Минимум переплаты + цена: Вариант ${letters[bestFullIdx]} (${fmt(minFull)})</span>
+    </div>
+    <div class="r-cmp-wrap">
+      <table class="r-cmp-table">
+        <thead><tr><th>Показатель</th>${headers}</tr></thead>
+        <tbody>
+          <tr><td>Цена / ставка / срок</td>${items.map(m => `<td>${fmt(m.price)} · ${m.rate}% · ${formatMonths(m.months)}</td>`).join('')}</tr>
+          <tr><td>Сумма ипотеки</td>${items.map(m => `<td>${fmt(m.loan)}</td>`).join('')}</tr>
+          <tr><td><b>Ежемесячный платёж</b></td>${items.map(m => cell(`<b>${fmt(m.pmtRub)}</b>`, m.pmtRub === minPmt)).join('')}</tr>
+          <tr><td>Кэш на старте (ПВ + ремонт)</td>${items.map(m => cell(fmt(m.startCash), m.startCash === minStart)).join('')}</tr>
+          <tr><td>Переплата % за первые 5 лет</td>${items.map(m => cell(fmt(m.int5yRub), m.int5yRub === minInt5)).join('')}</tr>
+          <tr><td>Остаток долга через 5 лет</td>${items.map(m => `<td>${fmt(m.bal5yRub)}</td>`).join('')}</tr>
+          <tr><td>Всего % за весь срок</td>${items.map(m => `<td>${fmt(m.totalIntRub)}</td>`).join('')}</tr>
+          <tr><td><b>Полная стоимость (квартира + ремонт + %)</b></td>${items.map(m => cell(`<b>${fmt(m.fullCost)}</b>`, m.fullCost === minFull)).join('')}</tr>
+          <tr><td>Рекомендуемый доход (ПДН 50%)</td>${items.map(m => `<td>от ${fmt(m.recIncome)}/м</td>`).join('')}</tr>
+        </tbody>
+      </table>
+    </div>`;
+
+  updateRealtorPdfBtnLabel();
+}
+
+function copyRealtorComparison() {
+  ensureRealtorState();
+  trackGoal('realtor_copy_compare');
+  const count = state.realtorUse3 ? 3 : 2;
+  const items = state.realtorVariants.slice(0, count).map(calcVariantMetrics);
+  const letters = ['А', 'Б', 'В'];
+  const lines = [`📊 Сравнение вариантов покупки в ипотеку (${new Date().toLocaleDateString('ru-RU')}):`, ''];
+
+  items.forEach((m, i) => {
+    lines.push(`🔹 Вариант ${letters[i]} — ${m.title}`);
+    lines.push(`• Цена: ${fmt(m.price)} · ПВ: ${fmt(m.down)} (${m.downPct}%) · Ремонт: ${fmt(m.repair)}`);
+    lines.push(`• Кредит: ${fmt(m.loan)} под ${m.rate}% на ${formatMonths(m.months)}`);
+    lines.push(`• Платёж: ${fmt(m.pmtRub)}/мес. (доход от ${fmt(m.recIncome)}/мес.)`);
+    lines.push(`• За 5 лет: проценты ${fmt(m.int5yRub)}, остаток долга ${fmt(m.bal5yRub)}`);
+    lines.push(`• Итого с ремонтом и %: ${fmt(m.fullCost)}`);
+    lines.push('');
+  });
+
+  const r = state.realtor;
+  if (r.enabled && (r.name.trim() || r.phone.trim() || r.messenger.trim())) {
+    lines.push(`👤 ${r.name.trim() || 'Ваш специалист'}${r.role.trim() ? ' · ' + r.role.trim() : ''}`);
+    if (r.phone.trim()) lines.push(`📞 ${r.phone.trim()}`);
+    if (r.messenger.trim()) lines.push(`💬 ${r.messenger.trim()}`);
+    if (r.note.trim()) lines.push(r.note.trim());
+  } else {
+    lines.push('Расчёт: https://exkluzive88.github.io/ipoteka-strateg/');
+  }
+  copyText(lines.join('\n'), 'Сравнение вариантов для клиента');
+}
+
+function onRealtorPdfClick() {
+  if (isPdfUnlocked()) {
+    downloadRealtorComparisonPdf();
+  } else {
+    openPayModal('pdf', 'PDF-сравнение вариантов для клиента', MODULE_PRICES.pdf);
+  }
+}
+
+function downloadRealtorComparisonPdf() {
+  ensureRealtorState();
+  trackGoal('realtor_download_pdf');
+  const count = state.realtorUse3 ? 3 : 2;
+  const items = state.realtorVariants.slice(0, count).map(calcVariantMetrics);
+  const letters = ['А', 'Б', 'В'];
+  const todayStr = escHtml(new Date().toLocaleDateString('ru-RU'));
+  const minPmt = Math.min(...items.map(x => x.pmtRub));
+  const minFull = Math.min(...items.map(x => x.fullCost));
+  const minInt5 = Math.min(...items.map(x => x.int5yRub));
+  const minStart = Math.min(...items.map(x => x.startCash));
+
+  const ths = items.map((m, i) => `<th>Вариант ${letters[i]}<br><span style="font-weight:600;font-size:11px;color:#4B5B51;">${escHtml(m.title)}</span></th>`).join('');
+  const td = (val, best) => `<td${best ? ' style="background:#F0FBF3;color:#197A32;font-weight:800;"' : ''}>${val}</td>`;
+
+  const tgClean = escHtml(String(CONFIG.tgCommunityUrl || '').replace(/^https?:\/\//i, ''));
+  const vkClean = escHtml(String(CONFIG.vkLink || '').replace(/^https?:\/\//i, ''));
+
+  const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Сравнение вариантов ипотеки — ${todayStr}</title>
+    <style>
+      body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18231C;margin:24px;line-height:1.45}
+      .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #229A41;padding-bottom:10px;margin-bottom:16px}
+      .brand{font-size:20px;font-weight:800;color:#197A32}
+      table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+      th,td{padding:8px 10px;border:1px solid #DDE5DF;text-align:right;font-variant-numeric:tabular-nums}
+      th:first-child,td:first-child{text-align:left;width:28%;background:#F8FAF8;font-weight:600;color:#4B5B51}
+      th{background:#EEF4F0;color:#18231C;text-align:right;vertical-align:top}
+      .foot{margin-top:16px;padding-top:10px;border-top:1px solid #DDE5DF;font-size:11px;color:#63756B;text-align:center}
+      .foot-contacts{margin-top:8px;padding:9px 12px;background:#F3F7F4;border-radius:10px;color:#18231C;font-size:11.5px;line-height:1.5}
+      .foot-contacts a{color:#197A32;font-weight:700;text-decoration:none}
+      @media print{body{margin:12mm}}
+    </style></head><body>
+    <div class="head">
+      <div><div class="brand">Сравнительный расчёт вариантов покупки</div><div style="font-size:12.5px;color:#63756B;">Платёж, переплата за 5 лет и полная стоимость с учётом ремонта</div></div>
+      <div style="font-size:12px;color:#63756B;">Дата: ${todayStr}</div>
+    </div>
+    <table>
+      <thead><tr><th>Параметр сравнения</th>${ths}</tr></thead>
+      <tbody>
+        <tr><td>Стоимость квартиры</td>${items.map(m => `<td>${fmt(m.price)}</td>`).join('')}</tr>
+        <tr><td>Первоначальный взнос</td>${items.map(m => `<td>${fmt(m.down)} (${m.downPct}%)</td>`).join('')}</tr>
+        <tr><td>Ремонт / расходы до ключей</td>${items.map(m => `<td>${fmt(m.repair)}</td>`).join('')}</tr>
+        <tr><td><b>Кэш на старте (ПВ + ремонт)</b></td>${items.map(m => td(fmt(m.startCash), m.startCash === minStart)).join('')}</tr>
+        <tr><td>Сумма ипотеки</td>${items.map(m => `<td>${fmt(m.loan)}</td>`).join('')}</tr>
+        <tr><td>Ставка и срок</td>${items.map(m => `<td>${m.rate}% · ${formatMonths(m.months)}</td>`).join('')}</tr>
+        <tr><td><b>Ежемесячный платёж</b></td>${items.map(m => td(`<b>${fmt(m.pmtRub)}</b>`, m.pmtRub === minPmt)).join('')}</tr>
+        <tr><td>Рекомендуемый доход (ПДН 50%)</td>${items.map(m => `<td>от ${fmt(m.recIncome)}/мес.</td>`).join('')}</tr>
+        <tr><td>Переплата % за первые 5 лет</td>${items.map(m => td(fmt(m.int5yRub), m.int5yRub === minInt5)).join('')}</tr>
+        <tr><td>Остаток долга через 5 лет</td>${items.map(m => `<td>${fmt(m.bal5yRub)}</td>`).join('')}</tr>
+        <tr><td>Всего процентов за весь срок</td>${items.map(m => `<td>${fmt(m.totalIntRub)}</td>`).join('')}</tr>
+        <tr><td><b>Полная стоимость (жильё + ремонт + %)</b></td>${items.map(m => td(`<b>${fmt(m.fullCost)}</b>`, m.fullCost === minFull)).join('')}</tr>
+      </tbody>
+    </table>
+    ${getRealtorPdfFooterHtml(tgClean, vkClean)}
+    <script>window.onload=function(){window.print();};<\/script></body></html>`;
+
+  const w = window.open('', '_blank');
+  if (w) { try { w.opener = null; } catch (e) {} w.document.open(); w.document.write(html); w.document.close(); } else window.print();
+}
+
+function initRealtorModule() {
+  ensureRealtorState();
+  hydrateRealtorCardInputs();
+  renderRealtorVariantInputs();
+  syncRealtorPanelUI();
+}
 hydrateInputs();
 renderCoopContacts();
 updateDonateLabels();
 onBankChange();
 renderEarlyPayments();
 recalc();
+initRealtorModule();
 checkReturnedYooKassaOrder();
 </script>
 </body>
