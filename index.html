@@ -2591,7 +2591,7 @@ function downloadFullReport() {
     </div>
     ${dropNote}
     <h3 style="margin:12px 0 6px;">Сводный график по годам</h3>
-    <table><thead><tr><th>Год</th><th>Всего платежей</th><th>Проценты</th><th>Основной долг</th><th>Досрочка / МК</th><th>Остаток на конец года</th></tr></thead><tbody>${yearRows}</tbody></table
+    <table><thead><tr><th>Год</th><th>Всего платежей</th><th>Проценты</th><th>Основной долг</th><th>Досрочка / МК</th><th>Остаток на конец года</th></tr></thead><tbody>${yearRows}</tbody></table>
      ${getRealtorPdfFooterHtml(tgClean, vkClean)}
     <script>window.onload=function(){window.print();};<\/script></body></html>`;
 
@@ -4410,7 +4410,6 @@ if (document.readyState === 'loading') {
 } else {
   initMiniAppsBridge();
 }
-</script>
 </script>
 </body>
 </html>
