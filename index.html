@@ -588,6 +588,23 @@
   table.r-cmp-table td.best-cell { color: var(--leaf); font-weight: 800; background: rgba(34, 154, 65, 0.06); }
   .r-win-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .r-win-pill { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: var(--green-soft); color: var(--leaf); }
+  /* Адаптация таблицы сверки с банком под узкие экраны */
+  table.reconcile-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; }
+  table.reconcile-tbl th,
+  table.reconcile-tbl td { padding: 7px 4px; border-bottom: 0.5px solid var(--sep); text-align: right; font-variant-numeric: tabular-nums; word-break: break-word; }
+  table.reconcile-tbl th:first-child,
+  table.reconcile-tbl td:first-child { width: 31%; text-align: left; }
+  table.reconcile-tbl th:nth-child(2),
+  table.reconcile-tbl td:nth-child(2),
+  table.reconcile-tbl th:nth-child(3),
+  table.reconcile-tbl td:nth-child(3),
+  table.reconcile-tbl th:nth-child(4),
+  table.reconcile-tbl td:nth-child(4) { width: 23%; }
+  @media (max-width: 390px) {
+    table.reconcile-tbl { font-size: 10.5px; }
+    table.reconcile-tbl th,
+    table.reconcile-tbl td { padding: 6px 3px; }
+  }
 </style>
 </head>
 <body>
@@ -1862,14 +1879,13 @@ function runLoanEngine(withPrepayments, overrideEpList, forceGoal = null, includ
     const defRateMicro = isSberGraceMonth ? rateToMicro(activeRate * deferPct / 100) : 0n;
     const fullRateMicro = rateToMicro(activeRate);
 
-    let shadowTargetCashKop = 0n;
-    if (isSberGraceMonth && shadowActive) {
-      const shDefKop = calcExactInterestKop(shadowBalKop, defRateMicro, prevSchedD, currD, dayCount, rounding);
-      const shFullKop = calcExactInterestKop(shadowBalKop, fullRateMicro, prevSchedD, currD, dayCount, rounding);
-      shadowTargetCashKop = currentPmtKop > shDefKop ? (currentPmtKop - shDefKop) : 0n;
-      const shPrinKop = currentPmtKop > shFullKop ? (currentPmtKop - shFullKop) : 0n;
-      shadowBalKop = shadowBalKop > shPrinKop ? (shadowBalKop - shPrinKop) : 0n;
-    }
+   let shadowTargetCashKop = 0n;
+  if (isSberGraceMonth && shadowActive) {
+    // Теневой сниженный платёж Сбера 70/30: аннуитет от учитываемой ставки (например, 21.2% * 70% = 14.84%)
+    const paidRatePct = activeRate * (100 - deferPct) / 100;
+    const shadowMonths = Math.max(1, n - (firstIntOnly ? 1 : 0));
+    shadowTargetCashKop = calcAnnuityKop(P0Kop, paidRatePct, shadowMonths, rounding);
+  }
 
     let cursorD = prevD;
     let midRegPaidKop = 0n;
@@ -2424,7 +2440,7 @@ function runBankVerify() {
 
   out.innerHTML = `
     <div class="sched-wrap" style="max-height:none;">
-      <table class="sched-table">
+      <table class="reconcile-tbl">
         <thead><tr><th>Показатель на ${parseIsoDate(dtStr).toLocaleDateString('ru-RU')}</th><th>Банк (факт)</th><th>Калькулятор</th><th>Дельта</th></tr></thead>
         <tbody>
           ${makeRow('Основной долг', sd.balKop, bBalRaw)}
