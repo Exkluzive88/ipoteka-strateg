@@ -605,7 +605,12 @@
     table.reconcile-tbl th,
     table.reconcile-tbl td { padding: 6px 3px; }
   }
+/* Отступ шапки под системную панель ВК и «чёлку» в мобильных мини-приложениях */
+  body.is-vk-mobile .ios-nav { padding-top: calc(env(safe-area-inset-top, 0px) + 44px); }
+  body.is-tg-miniapp .ios-nav { padding-top: env(safe-area-inset-top, 0px); }
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js" defer></script>
 </head>
 <body>
 <noscript><div><img src="https://mc.yandex.ru/watch/114958647" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
@@ -2586,8 +2591,7 @@ function downloadFullReport() {
     </div>
     ${dropNote}
     <h3 style="margin:12px 0 6px;">Сводный график по годам</h3>
-    <table><thead><tr><th>Год</th><th>Всего платежей</th><th>Проценты</th><th>Основной долг</th><th>Досрочка / МК</th><th>Остаток на конец года</th></tr></thead><tbody>${yearRows}</tbody></table>
-    <div class="foot">
+    <table><thead><tr><th>Год</th><th>Всего платежей</th><th>Проценты</th><th>Основной долг</th><th>Досрочка / МК</th><th>Остаток на конец года</th></tr></thead><tbody>${yearRows}</tbody></table
      ${getRealtorPdfFooterHtml(tgClean, vkClean)}
     <script>window.onload=function(){window.print();};<\/script></body></html>`;
 
@@ -3592,6 +3596,21 @@ function renderTestToggles(isAll) {
 // === БЕЗОПАСНАЯ ОПЛАТА (СБП, ЮKASSA, PDF 49 ₽, КНОПКА ЯНДЕКС ПЭЙ СТРОГО ПЛАТЁЖНАЯ) ===
 function openInNewTab(url) {
   if (!url || !/^https?:\/\//i.test(url)) return;
+  if (document.body.classList.contains('is-vk-miniapp') && window.vkBridge && typeof window.vkBridge.send === 'function') {
+    window.vkBridge.send('VKWebAppOpenURL', { url }).catch(() => window.open(url, '_blank', 'noopener'));
+    return;
+  }
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (document.body.classList.contains('is-tg-miniapp') && tg) {
+    if (/^https:\/\/t\.me\//i.test(url) && typeof tg.openTelegramLink === 'function') {
+      tg.openTelegramLink(url);
+      return;
+    }
+    if (typeof tg.openLink === 'function') {
+      tg.openLink(url);
+      return;
+    }
+  }
   const win = window.open(url, '_blank');
   if (win) { try { win.opener = null; } catch (e) {} return; }
   const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -3657,7 +3676,8 @@ async function requestYooKassaCheckout(modId, payMethod, customAmount = null) {
 async function startYooKassaPayment(modId, payMethod = null) {
   const btn = document.getElementById('yookassaPayBtn'), price = (activeOrder && activeOrder.price) || MODULE_PRICES[modId] || 199;
   const origHtml = btn ? btn.innerHTML : '';
-  const payWin = window.open('about:blank', '_blank');
+  const isMiniApp = document.body.classList.contains('is-vk-miniapp') || document.body.classList.contains('is-tg-miniapp');
+  const payWin = isMiniApp ? null : window.open('about:blank', '_blank');
   if (payWin) {
     try { payWin.opener = null; payWin.document.write('<p style="font-family:sans-serif;padding:32px;text-align:center;">Открываем защищённую страницу оплаты...</p>'); } catch (e) {}
   }
@@ -3686,7 +3706,8 @@ async function startYooKassaPayment(modId, payMethod = null) {
 
 async function startDonatePayment(payMethod = null) {
   const amt = Math.max(50, numOr(state.donateAmt, 200));
-  const payWin = window.open('about:blank', '_blank');
+  const isMiniApp = document.body.classList.contains('is-vk-miniapp') || document.body.classList.contains('is-tg-miniapp');
+  const payWin = isMiniApp ? null : window.open('about:blank', '_blank');
   if (payWin) {
     try { payWin.opener = null; payWin.document.write('<p style="font-family:sans-serif;padding:32px;text-align:center;">Открываем страницу перевода...</p>'); } catch (e) {}
   }
@@ -3945,6 +3966,10 @@ function openLegalModal() {
 
 function copyText(text, label) {
   const out = String(text || '');
+  if (document.body.classList.contains('is-vk-miniapp') && window.vkBridge && typeof window.vkBridge.send === 'function') {
+    window.vkBridge.send('VKWebAppCopyText', { text: out }).then(() => showToast(label + ' скопирован')).catch(() => fallbackCopy(out, label));
+    return;
+  }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out).then(() => showToast(label + ' скопирован')).catch(() => fallbackCopy(out, label));
   else fallbackCopy(out, label);
 }
@@ -4335,8 +4360,57 @@ updateDonateLabels();
 onBankChange();
 renderEarlyPayments();
 recalc();
+// === ИНИЦИАЛИЗАЦИЯ VK MINI APPS И TELEGRAM MINI APPS ===
+function initMiniAppsBridge() {
+  const qs = window.location.search || '';
+  const hash = window.location.hash || '';
+  const isVk = qs.includes('vk_app_id=') || qs.includes('vk_platform=');
+  const isVkMobile = isVk && !qs.includes('vk_platform=desktop_web');
+
+  if (isVk) {
+    document.body.classList.add('is-vk-miniapp');
+    if (isVkMobile) document.body.classList.add('is-vk-mobile');
+    if (window.vkBridge && typeof window.vkBridge.send === 'function') {
+      window.vkBridge.send('VKWebAppInit').catch(() => {});
+      window.vkBridge.subscribe((e) => {
+        if (e && e.detail && e.detail.type === 'VKWebAppViewRestore') {
+          checkReturnedYooKassaOrder();
+        }
+      });
+    }
+  }
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && (tg.initData || (tg.platform && tg.platform !== 'unknown') || qs.includes('tgWebAppPlatform=') || hash.includes('tgWebAppPlatform='))) {
+    document.body.classList.add('is-tg-miniapp');
+    try {
+      tg.ready();
+      tg.expand();
+    } catch (e) {}
+  }
+
+  // Перехват внешних ссылок <a target="_blank"> внутри мини-приложений ВК и Telegram
+  if (document.body.classList.contains('is-vk-miniapp') || document.body.classList.contains('is-tg-miniapp')) {
+    document.addEventListener('click', (ev) => {
+      const link = ev.target && ev.target.closest ? ev.target.closest('a[target="_blank"][href]') : null;
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (href && /^https?:\/\//i.test(href)) {
+        ev.preventDefault();
+        openInNewTab(href);
+      }
+    });
+  }
+}
+
 initRealtorModule();
 checkReturnedYooKassaOrder();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMiniAppsBridge);
+} else {
+  initMiniAppsBridge();
+}
+</script>
 </script>
 </body>
 </html>
