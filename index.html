@@ -4410,6 +4410,36 @@ if (document.readyState === 'loading') {
 } else {
   initMiniAppsBridge();
 }
+// === АВТО-ТРЕКИНГ ВОРОНКИ ДЛЯ ЯНДЕКС МЕТРИКИ (114958647) ===
+(function initFunnelTracking() {
+  let calcStarted = false;
+  document.addEventListener('input', (e) => {
+    if (!calcStarted && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+      calcStarted = true;
+      trackGoal('calc_input');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('button, a') : null;
+    if (!el) return;
+    const txt = (el.innerText || el.textContent || '').toLowerCase();
+    const href = (el.getAttribute('href') || '').toLowerCase();
+    const oncl = (el.getAttribute('onclick') || '').toLowerCase();
+
+    if (oncl.includes('downloadfullreport') || oncl.includes('downloadrealtorcomparisonpdf') || oncl.includes('downloadschedulecsv') || oncl.includes('downloaddoc')) {
+      trackGoal('export_report');
+    } else if (oncl.includes('sharecalculation') || oncl.includes('copyrealtorcomparison') || oncl.includes('copymagicaccesslink')) {
+      trackGoal('share_calc');
+    } else if (href.includes('t.me/') || oncl.includes('sendmagiclinktotelegram')) {
+      trackGoal('go_telegram');
+    } else if (href.includes('vk.ru/') || href.includes('vk.com/')) {
+      trackGoal('go_vk');
+    } else if (oncl.includes('openpaymodal') || oncl.includes('startyookassapayment')) {
+      trackGoal('click_pay');
+    }
+  });
+})();
 </script>
 </body>
 </html>
