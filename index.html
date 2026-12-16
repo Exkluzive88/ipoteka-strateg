@@ -134,7 +134,10 @@
 <div class="ios-nav">
   <div class="ios-nav-inner">
     <div class="nav-brand"><span class="nav-dot"></span><span>Ипотечный Стратег</span></div>
-    <div class="bank-pill"><span class="bank-icon" id="headerBankIcon">✓</span><span id="headerBankName">Сбер</span></div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <a href="https://exkluzive88.github.io/rassrochka-strateg/" target="_blank" rel="noopener noreferrer" class="nav-eco-link">Рассрочка Стратег ↗</a>
+      <div class="bank-pill"><span class="bank-icon" id="headerBankIcon">✓</span><span id="headerBankName">Сбер</span></div>
+    </div>
   </div>
 </div>
 
@@ -142,7 +145,7 @@
   <div class="hero-header">
     <div>
       <h1 class="hero-title">Ипотечный калькулятор онлайн</h1>
-      <div class="hero-sub">Точный расчёт в копейках по правилам банков РФ (Actual/365–366)</div>
+      <div class="hero-sub">Точный расчёт до копейки по правилам банков РФ (по реальным дням в году)</div>
     </div>
     <div class="hero-pills">
       <button type="button" class="tool-pill" onclick="openRealtorPanel()">💼 Для риэлтора</button>
@@ -223,7 +226,7 @@
 
         <div class="form-block" style="margin-bottom:4px;">
           <div class="form-top">
-            <span class="form-label">Аннуитет по договору</span>
+            <span class="form-label">Ежемесячный платёж по договору</span>
             <span class="form-meta" id="payModeTag" style="cursor:pointer;" onclick="resetCustomPayment()">Авто</span>
           </div>
           <div class="form-input-row">
@@ -269,7 +272,7 @@
             </label>
             <label class="bank-chk-row">
               <input type="checkbox" id="sberKeepShadowPmtCheck" onchange="toggleSberSubFlags()">
-              <span><b>Сохранять теневой сниженный платёж при досрочке в срок</b><small>Точная логика Домклик после маткапитала: платёж остаётся от исходного графика, а вся разница уходит в тело</small></span>
+              <span><b>Сохранять прежний сниженный платёж при досрочке в срок</b><small>Как в Домклик после маткапитала: платёж остаётся прежним, а вся разница идёт на уменьшение основного долга</small></span>
             </label>
 
             <div class="hint-text" style="margin-top:7px;">Если в «Базовой ставке» выше уже учтена надбавка +0,5% (например, 21,2% из договора), поставьте в поле «Надбавка» <b>0</b>.</div>
@@ -342,16 +345,16 @@
             <div class="form-block" style="margin-bottom:0;">
               <div class="form-top"><span class="form-label">База начисления дней</span></div>
               <select class="form-select" id="dayCountSelect" style="font-size:13.5px;" onchange="recalc()">
-                <option value="ACT_ACT">Actual/365–366 (РФ)</option>
-                <option value="ACT_365">Actual/365</option>
-                <option value="30_360">30/360 (упрощённо)</option>
+                <option value="ACT_ACT">По реальным дням в году (365/366)</option>
+                <option value="ACT_365">По 365 дням в году</option>
+                <option value="30_360">Упрощённо (30 дней в месяце)</option>
               </select>
             </div>
             <div class="form-block" style="margin-bottom:0;">
               <div class="form-top"><span class="form-label">Округление копеек</span></div>
               <select class="form-select" id="roundingSelect" style="font-size:13.5px;" onchange="recalc()">
-                <option value="HALF_UP">Матем. (Сбербанк)</option>
-                <option value="HALF_EVEN">Банковское (Even)</option>
+                <option value="HALF_UP">Обычное математическое (Сбербанк)</option>
+                <option value="HALF_EVEN">Банковское</option>
               </select>
             </div>
           </div>
@@ -426,7 +429,7 @@
         </div>
 
         <div class="wallet-actions-bar">
-          <span style="font-size:11px; color:rgba(235,245,238,0.7);" id="walletPrecisionBadge">✓ Расчёт в копейках (BigInt)</span>
+          <span style="font-size:11px; color:rgba(235,245,238,0.7);" id="walletPrecisionBadge">✓ Точный расчёт до копейки</span>
           <button type="button" class="wallet-mini-btn" onclick="openBankVerifyModal()">Сверить с банком →</button>
         </div>
       </div>
@@ -707,17 +710,17 @@
   <section class="card" style="margin-top:18px;">
     <h2 class="card-title" style="margin-bottom:10px;">Точный онлайн калькулятор ипотеки в браузере, Telegram и ВК</h2>
     <p style="font-size:13px; color:var(--sub); line-height:1.55; margin-bottom:12px;">
-      «Ипотечный Стратег» от экосистемы <b>AppLab</b> — профессиональное веб-приложение для расчёта ипотеки по реальным банковским алгоритмам (Сбербанк, Т-Банк, ВТБ, Альфа-Банк, ДОМ.РФ). Расчёт ведётся в целых копейках (BigInt) с учётом календарных дней (Actual/365–366), високосных лет, межплатёжных досрочных взносов и опции «Сниженный платёж 70/30» без скрытых погрешностей.
+      «Ипотечный Стратег» от экосистемы <b>AppLab</b> — профессиональное веб-приложение для расчёта ипотеки по реальным банковским алгоритмам (Сбербанк, Т-Банк, ВТБ, Альфа-Банк, ДОМ.РФ). Расчёт ведётся с точностью до копейки по реальным календарным дням (365/366 в году), високосных лет, межплатёжных досрочных взносов и опции «Сниженный платёж 70/30» без скрытых погрешностей.
     </p>
     <p style="font-size:13px; color:var(--sub); line-height:1.55; margin-bottom:16px;">
-      Доступны все актуальные сценарии 2026 года: график платежей с выгрузкой в Excel/CSV и PDF, досрочное погашение (сравнение срока, платежа и гибрида), семейная и IT-ипотека, учёт материнского капитала, рефинансирование, расчёт налогового вычета по прогрессивной шкале 13–22% и подбор аккредитованной страховки по ПП РФ № 39.
+      Доступны все актуальные сценарии 2026 года: график платежей с выгрузкой в Excel/CSV и PDF, досрочное погашение (сравнение срока, платежа и гибрида), семейная и IT-ипотека, учёт материнского капитала, рефинансирование, расчёт налогового вычета по прогрессивной шкале 13–22% и подбор выгодной ипотечной страховки в аккредитованной страховой (по закону банк обязан её принять).
     </p>
 
     <h2 class="card-title" style="margin-bottom:10px;">Частые вопросы</h2>
 
     <details class="how-card" style="margin-bottom:8px;">
       <summary><span>Почему расчёт совпадает с банковским с точностью до 1 рубля?</span><span style="font-size:11px; color:var(--sub);">▾</span></summary>
-      <div class="how-body">Калькулятор считает проценты в копейках (BigInt) по реальным календарным дням (Actual/365–366) с учётом високосных лет и банковских правил округления, без упрощённого деления годовой ставки на 12.</div>
+      <div class="how-body">Калькулятор считает проценты до копейки по реальным календарным дням (365/366 в году) с учётом високосных лет и банковских правил округления, без упрощённого деления годовой ставки на 12.</div>
     </details>
 
     <details class="how-card" style="margin-bottom:8px;">
@@ -746,7 +749,7 @@
     </details>
   </section>
 
-  <div class="footer-copy">© 2026 Ипотечный Стратег · AppLab · Хардиков С. А. · <a href="javascript:void(0)" onclick="openLegalModal()" style="color:var(--leaf); font-weight:700; text-decoration:none;">Реквизиты и оферта</a></div>
+  <div class="footer-copy">© 2026 Ипотечный Стратег · AppLab · <a href="https://exkluzive88.github.io/rassrochka-strateg/" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">Рассрочка Стратег ↗</a> · <a href="https://vk.ru/applab_tools" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">ВКонтакте</a> · <a href="https://t.me/applab_tools" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">Telegram</a> · <a href="javascript:void(0)" onclick="openPrivacyModal()" style="color:var(--sub); font-weight:700; text-decoration:none;">Конфиденциальность</a> · <a href="javascript:void(0)" onclick="openLegalModal()" style="color:var(--leaf); font-weight:700; text-decoration:none;">Реквизиты и оферта</a></div>
 </div>
 
 <div class="sheet-bg" id="modalBg" onclick="if(event.target===this) closeModal()">

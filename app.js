@@ -2,8 +2,9 @@ const CONFIG = {
   testMode: false, // Поставьте false перед релизом — тестовые кнопки исчезнут, а тестовый доступ очистится
   ymId: 114958647,
   tgUsername: "exkluzive",
-  tgCommunityUrl: "https://t.me/applab_tools/245",
-  vkLink: "https://vk.ru/club243846074",
+  tgCommunityUrl: "https://t.me/applab_tools",
+  vkLink: "https://vk.ru/applab_tools",
+  rassrochkaUrl: "https://exkluzive88.github.io/rassrochka-strateg/",
   email: "Exklusive8@yandex.ru",
   authWorkerUrl: "https://falling-cell-4ae4.iaprogdev.workers.dev",
   yookassaEnabled: true,
@@ -19,16 +20,26 @@ const CONFIG = {
 const PARTNER_CONFIG = {
   insurance: {
     url: "https://ipoteka.pampadu.ru/index.html#dec0103c-ae66-438c-ad13-169e9ca43b48",
+    tbankUrl: "https://trk.ppdu.ru/click/COxBfEly?erid=2SDnjcYxU4k&siteId=31998",
+    soglasieUrl: "https://trk.ppdu.ru/click/E8WyZJHU?erid=2SDnje1MLvN&siteId=31998",
     bankRate: 0.009,     // ~0.9% средняя цена комплексного полиса в банке
-    partnerRate: 0.005,  // ~0.5% средняя цена онлайн в аккредитованных СК
-    eridText: "Реклама · Партнёрский сервис подбора страхования Pampadu"
+    partnerRate: 0.005,  // ~0.5% средняя цена онлайн в аккредитованных страховых
+    eridText: "Реклама · Партнёрские предложения АО «ТБанк Страхование», САО «Согласие» и сервиса подбора полисов"
   },
   deposit: {
     url: "https://trk.ppdu.ru/click/czxqVwe2?erid=2SDnjck9Tog&siteId=31560",
     rate: 14.0,          // Базовая ставка вклада для сравнения
     promoRate: 15.5,     // Приветственная ставка накопительного счёта «Сейв»
     keyRateCb: 21.0,     // Макс. ключевая ставка ЦБ за год (для расчёта необлагаемого лимита НДФЛ)
-    eridText: "Реклама · АО «Яндекс Банк», лиц. ЦБ РФ № 3027 · erid: 2SDnjck9Tog"
+    eridText: "Реклама · АО «Яндекс Банк», лиц. ЦБ РФ № 3027"
+  },
+  refinance: {
+    url: "https://trk.ppdu.ru/click/ppag76Lo?erid=2SDnjdZvBDW&siteId=31998",
+    eridText: "Реклама · АО «Альфа-Банк», ген. лицензия ЦБ РФ № 1326"
+  },
+  pledge: {
+    url: "https://trk.ppdu.ru/click/mdW6OLWK?erid=2SDnjccoXCN&siteId=31998",
+    eridText: "Реклама · АО «Альфа-Банк», ген. лицензия ЦБ РФ № 1326"
   },
   kontur: {
     url: "", // Вставьте реферальную ссылку Контур.Недвижимость, когда подключите
@@ -54,7 +65,7 @@ const BANK_URLS = {
 const MODULE_PRICES = { pdf: 49, strategy: 199, market: 149, audit: 129, tax: 299, bundle: 490 };
 
 const BANK_META = {
-  sber:  { shortName: "Сбер", color: "#229A41", textColor: "#fff", symbol: "✓", tip: "Сбербанк: расчёт процентов по фактическим дням (365/366) без переноса выходных, математическое округление до копеек. При досрочке водопад: текущие % → отложенные % → тело долга." },
+  sber:  { shortName: "Сбер", color: "#229A41", textColor: "#fff", symbol: "✓", tip: "Сбербанк: расчёт процентов по фактическим дням (365/366) без переноса выходных, математическое округление до копеек. Порядок списания досрочки: сначала текущие %, затем отложенные %, остаток идёт в основной долг." },
   tbank: { shortName: "Т-Банк", color: "#FFCC00", textColor: "#000", symbol: "Т", tip: "Т-Банк: досрочка списывается в выбранный день (проценты за фактические дни + остаток в тело). Замена страховки по ПП РФ № 39 экономит до 60%." },
   vtb:   { shortName: "ВТБ", color: "#007AFF", textColor: "#fff", symbol: "В", tip: "ВТБ: держите на счёте «платёж + досрочку» к дате списания. Загружайте новый полис сторонней СК минимум за 14 дней до годовщины." },
   alfa:  { shortName: "Альфа", color: "#E53935", textColor: "#fff", symbol: "А", tip: "Альфа-Банк: при двух заявках на досрочку за один день исполняется только последняя. Объединяйте сумму в одну заявку." },
@@ -65,7 +76,7 @@ const BANK_FULL = { sber: "ПАО Сбербанк", tbank: "АО «ТБанк»
 
 const BANK_DOSSIERS = {
   sber: [
-    "<b>Водопад досрочного погашения:</b> при взносе в межплатёжный день сначала гасятся набежавшие текущие проценты, затем весь пул отложенных процентов (если подключена опция 13 мес.), и только остаток уменьшает тело долга.",
+    "<b>Порядок списания досрочки:</b> при взносе между датами платежа сначала гасятся набежавшие текущие проценты, затем весь пул отложенных процентов (если подключена опция 13 мес.), и только остаток уменьшает тело долга.",
     "<b>Раздельное округление 70/30:</b> в льготный период учтённые (70%) и отложенные (30%) проценты начисляются и округляются до копеек раздельно на каждую дату операции.",
     "<b>Замена страховки (ПП РФ № 39):</b> полис аккредитованной СК (рейтинг А− и выше) часто на 30–50% дешевле Домклик. Загрузите полис и чек минимум за 14 дней до годовщины.",
     "<b>«Ставка на снижение»:</b> после 13-го месяца доступно разовое снижение ставки вслед за ЦБ. После снижения проверьте в калькуляторе, выгоднее ли досрочка или вклад.",
@@ -197,8 +208,8 @@ const MONTHS_RU = ["Январь","Февраль","Март","Апрель","М
 const MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const FREQ_LABELS = { once: "Разово", monthly: "Ежемесячно", quarterly: "Раз в 3 мес.", halfyear: "Раз в полгода", yearly: "Раз в год" };
 const GOAL_LABELS = { term: "Уменьшить срок", payment: "Уменьшить платёж", hybrid: "Гибрид" };
-const DAY_COUNT_LABELS = { ACT_ACT: "Actual/365–366", ACT_365: "Actual/365", "30_360": "30/360" };
-const ROUND_LABELS = { HALF_UP: "математическое (HALF_UP)", HALF_EVEN: "банковское (HALF_EVEN)" };
+const DAY_COUNT_LABELS = { ACT_ACT: "По реальным дням в году (365/366)", ACT_365: "По 365 дням в году", "30_360": "Упрощённо (30 дней в мес.)" };
+const ROUND_LABELS = { HALF_UP: "обычное математическое", HALF_EVEN: "банковское" };
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
 function escHtml(str) {
@@ -1210,7 +1221,7 @@ function renderHowCalc(real) {
   const prepaidNote = sd.prepaidRegInPeriodKop > 0n ? ` − ${fmtKop(sd.prepaidRegInPeriodKop)} (внесено досрочно в %)` : '';
 
   box.innerHTML = `
-    <div><b>Методика расчёта:</b> база <b>${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}</b>, округление <b>${escHtml(ROUND_LABELS[state.rounding] || 'HALF_UP')}</b> до копеек через целые числа (BigInt, 0 ошибок float).</div>
+    <div><b>Методика расчёта:</b> начисление <b>${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'по реальным дням в году')}</b>, округление <b>${escHtml(ROUND_LABELS[state.rounding] || 'обычное математическое')}</b> с точностью до копейки без погрешностей.</div>
     <div class="how-formula">
       Накапало к сегодня (${sd.daysFromLast} дн. с ${sd.refDate.toLocaleDateString('ru-RU')}):<br>
       ${fmtKop(sd.balKop)} × ${rateUsed} × ${sd.daysFromLast} / ${diy}${prepaidNote} = <b>${fmtKop(sd.regAccruedKop)}</b>
@@ -1411,25 +1422,27 @@ function renderSmartAdvisor(real) {
   const bal = Math.max(100000, real.currentBalanceNow || state.debt);
   const effRate = real.initialRate || state.rate;
 
-  // 1. Карточка ипотечного страхования Pampadu
+  // 1. Карточка ипотечного страхования (Т-Банк + Согласие + общий подбор)
   const bankInsCost = Math.round(bal * PARTNER_CONFIG.insurance.bankRate);
   const onlineInsCost = Math.round(bal * PARTNER_CONFIG.insurance.partnerRate);
   const insSaveYear = Math.max(0, bankInsCost - onlineInsCost);
-  const insSavePct = Math.round((insSaveYear / Math.max(1, bankInsCost)) * 100);
 
   const insCardHtml = `
     <div class="adv-card">
       <div>
-        <span class="adv-badge">🛡 Страхование по ПП РФ № 39</span>
-        <div class="adv-title">Экономия на страховке до ${fmt(insSaveYear)} в 1-й год</div>
-        <div class="adv-desc">Для остатка <b>${fmt(bal)}</b> полис в отделении банка обычно обходится в <b>~${fmt(bankInsCost)}/год</b>. В аккредитованных СК онлайн тариф ниже в среднем на <b>30–45%</b> (~${fmt(onlineInsCost)}/год).</div>
+        <span class="adv-badge">🛡 Страховка квартиры и ипотеки</span>
+        <div class="adv-title">Экономия на страховке до ${fmt(insSaveYear)} в год</div>
+        <div class="adv-desc">Для остатка <b>${fmt(bal)}</b> полис в самом банке обычно стоит <b>~${fmt(bankInsCost)}/год</b>. По закону вы можете оформить полис в аккредитованной страховой онлайн на <b>30–45% дешевле</b> (~${fmt(onlineInsCost)}/год), и банк обязан его принять.</div>
         <div class="adv-metric">
-          <b>Совет:</b> направьте сэкономленные <b>${fmt(insSaveYear)}</b> сразу в досрочное погашение срока. Полисы подходят для Сбера, ВТБ, Альфа-Банка и ДОМ.РФ.<br>
-          <span style="color:var(--sub); font-size:11px;">Оценка по средним тарифам (0,5–0,9% от остатка долга; точная цена зависит от банка и возраста).</span>
+          <b>Совет:</b> отправьте сэкономленные <b>${fmt(insSaveYear)}</b> сразу в досрочное погашение. Подходит для Сбера, ВТБ, Альфа-Банка и ДОМ.РФ.
         </div>
       </div>
       <div>
-        <a href="${escHtml(PARTNER_CONFIG.insurance.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="width:100%;" onclick="trackGoal('click_ins_pampadu',{bank:'${escHtml(state.bank)}',debt:${Math.round(bal)}})">Рассчитать точную цену полиса →</a>
+        <div class="adv-btn-pair">
+          <a href="${escHtml(PARTNER_CONFIG.insurance.tbankUrl)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-green" style="padding:11px 10px; font-size:13px;" onclick="trackGoal('click_ins_tbank',{bank:'${escHtml(state.bank)}',debt:${Math.round(bal)}})">Т-Банк полис →</a>
+          <a href="${escHtml(PARTNER_CONFIG.insurance.soglasieUrl)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-tint" style="padding:11px 10px; font-size:13px;" onclick="trackGoal('click_ins_soglasie',{bank:'${escHtml(state.bank)}',debt:${Math.round(bal)}})">Согласие →</a>
+        </div>
+        <a href="${escHtml(PARTNER_CONFIG.insurance.url)}" target="_blank" rel="noopener noreferrer nofollow" class="adv-sublink" onclick="trackGoal('click_ins_pampadu',{bank:'${escHtml(state.bank)}',debt:${Math.round(bal)}})">Или сравнить цены сразу во всех страховых ↗</a>
         <div class="adv-erid">${escHtml(PARTNER_CONFIG.insurance.eridText)}</div>
       </div>
     </div>`;
@@ -1449,13 +1462,13 @@ function renderSmartAdvisor(real) {
         <div>
           <span class="adv-badge amber">⚡ Досрочное погашение сейчас невыгодно</span>
           <div class="adv-title">Ставка ипотеки ${effRate.toFixed(1)}% ниже вклада (~${depRate.toFixed(0)}–${promoRate.toFixed(1)}%)</div>
-          <div class="adv-desc">Если свободные <b>${fmt(sampleSum)}</b> разместить на вкладе или накопительном «Сейве» вместо досрочки, вы заработаете чистую разницу <b>+${spread.toFixed(1)}% годовых</b> поверх экономии по кредиту.</div>
+          <div class="adv-desc">Если свободные <b>${fmt(sampleSum)}</b> положить на вклад или накопительный «Сейв» вместо досрочки, вы заработаете чистую разницу <b>+${spread.toFixed(1)}% годовых</b> сверх экономии по ипотеке.</div>
           <div class="adv-metric">
-            <b>Выгода арбитража:</b> около <b style="color:var(--leaf);">+${fmt(extraProfitYear)} в год</b> на каждые 300 000 ₽. Накопительный «Сейв» начисляет проценты ежедневно, снятие в любой момент, АСВ до 1,4 млн ₽.
+            <b>Чистая выгода от разницы ставок:</b> около <b style="color:var(--leaf);">+${fmt(extraProfitYear)} в год</b> на каждые 300 000 ₽. Проценты капают каждый день, деньги можно снять в любой момент, вклады застрахованы государством до 1,4 млн ₽.
           </div>
         </div>
         <div>
-          <a href="${escHtml(PARTNER_CONFIG.deposit.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-dark" style="width:100%;" onclick="trackGoal('click_deposit_arbitrage',{rate:${effRate}})">Открыть вклад / «Сейв» до ${promoRate}% →</a>
+          <a href="${escHtml(PARTNER_CONFIG.deposit.url)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-dark" style="width:100%;" onclick="trackGoal('click_deposit_arbitrage',{rate:${effRate}})">Открыть вклад / «Сейв» до ${promoRate}% →</a>
           <div class="adv-erid">${escHtml(PARTNER_CONFIG.deposit.eridText)}</div>
         </div>
       </div>`;
@@ -1465,31 +1478,66 @@ function renderSmartAdvisor(real) {
     depCardHtml = `
       <div class="adv-card">
         <div>
-          <span class="adv-badge blue">💰 Резерв ипотечника под ежедневный %</span>
-          <div class="adv-title">Подушка на 3 платежа (${fmt(reserve3m)}) принесёт ~${fmt(reserveYieldYear)}/год</div>
-          <div class="adv-desc">При вашей ставке <b>${effRate.toFixed(1)}%</b> свободные деньги выгоднее отправлять в досрочку, но обязательный резерв и сумму к дате платежа не держите на карте под 0%.</div>
+          <span class="adv-badge blue">💰 Подушка безопасности под ежедневный %</span>
+          <div class="adv-title">Резерв на 3 платежа (${fmt(reserve3m)}) принесёт ~${fmt(reserveYieldYear)}/год</div>
+          <div class="adv-desc">При вашей ставке <b>${effRate.toFixed(1)}%</b> свободные деньги выгоднее отправлять в досрочку, но обязательный запас на чёрный день и сумму к дате платежа не держите на карте под 0%.</div>
           <div class="adv-metric">
-            <b>Почему «Сейв» удобен для ипотеки:</b> проценты начисляются <b>каждый день</b> на остаток (до <b>${promoRate}%</b> первые 2 мес., затем до 13%), деньги доступны к дате списания без потери дохода. АСВ до 1,4 млн ₽.
+            <b>Почему «Сейв» удобен для ипотеки:</b> проценты начисляются <b>каждый день</b> на остаток (до <b>${promoRate}%</b> первые 2 мес., затем до 13%), деньги можно вывести к дате платежа без потери дохода. Застраховано до 1,4 млн ₽.
           </div>
         </div>
         <div>
-          <a href="${escHtml(PARTNER_CONFIG.deposit.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-dark" style="width:100%;" onclick="trackGoal('click_deposit_reserve',{reserve:${reserve3m}})">Положить резерв под ежедневный % →</a>
+          <a href="${escHtml(PARTNER_CONFIG.deposit.url)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-dark" style="width:100%;" onclick="trackGoal('click_deposit_reserve',{reserve:${reserve3m}})">Положить резерв под ежедневный % →</a>
           <div class="adv-erid">${escHtml(PARTNER_CONFIG.deposit.eridText)}</div>
         </div>
       </div>`;
   }
 
-  grid.innerHTML = insCardHtml + depCardHtml;
+  // 3. Карточка рефинансирования (Альфа-Банк)
+  const refiCardHtml = `
+    <div class="adv-card">
+      <div>
+        <span class="adv-badge blue">📉 Снизить ежемесячный платёж</span>
+        <div class="adv-title">Объединить кредиты и уменьшить нагрузку на бюджет</div>
+        <div class="adv-desc">Если кроме ипотеки есть кредитки или потребкредиты под высокий процент, рефинансирование позволяет закрыть их одним более выгодным платежом и высвободить деньги на досрочное погашение ипотеки.</div>
+        <div class="adv-metric">
+          <b>Когда это работает:</b> если текущие платежи съедают больше 40–50% дохода или вы платите сразу в несколько банков. Предварительный расчёт онлайн без визита в офис.
+        </div>
+      </div>
+      <div>
+        <a href="${escHtml(PARTNER_CONFIG.refinance.url)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-blue" style="width:100%;" onclick="trackGoal('click_refinance_alfa',{rate:${effRate}})">Альфа-Банк — снизить платёж →</a>
+        <div class="adv-erid">${escHtml(PARTNER_CONFIG.refinance.eridText)}</div>
+      </div>
+    </div>`;
+
+  // 4. Карточка «Деньги на ремонт или доплату под залог квартиры» (Альфа-Банк)
+  const pledgeCardHtml = `
+    <div class="adv-card">
+      <div>
+        <span class="adv-badge">🏠 Деньги на ремонт или крупную покупку</span>
+        <div class="adv-title">Крупная сумма под залог жилья без лишней переплаты</div>
+        <div class="adv-desc">Если не хватает денег на ремонт, мебель или первый взнос за новую квартиру, кредит под залог имеющейся недвижимости обычно даёт ставку ниже и срок длиннее, чем обычный потребительский кредит.</div>
+        <div class="adv-metric">
+          <b>Важно знать:</b> квартира остаётся в вашей собственности и вы продолжаете в ней жить. Одобрение и расчёт ежемесячного платежа доступны онлайн.
+        </div>
+      </div>
+      <div>
+        <a href="${escHtml(PARTNER_CONFIG.pledge.url)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-tint" style="width:100%;" onclick="trackGoal('click_pledge_alfa',{debt:${Math.round(bal)}})">Альфа-Банк — рассчитать под залог →</a>
+        <div class="adv-erid">${escHtml(PARTNER_CONFIG.pledge.eridText)}</div>
+      </div>
+    </div>`;
+
+  grid.innerHTML = insCardHtml + depCardHtml + refiCardHtml + pledgeCardHtml;
 
   if (comm) {
     comm.innerHTML = `
       <div style="flex:1; min-width:220px;">
-        <div style="font-size:14px; font-weight:800;">Сообщество AppLab — обновления, разборы и новые калькуляторы</div>
-        <div style="font-size:12px; color:var(--sub); margin-top:2px;">Задайте вопрос по расчёту, предложите опцию своего банка или заберите полезные инструменты.</div>
+        <div style="font-size:14px; font-weight:800;">Ещё больше бесплатных калькуляторов и полезных инструментов AppLab</div>
+        <div style="font-size:12px; color:var(--sub); margin-top:2px;">Подписывайся на наши сообщества — новые сервисы для экономии, финансовые разборы и обновления.</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a href="${escHtml(CONFIG.tgCommunityUrl)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_tg_applab',{place:'advisor'})" class="btn btn-blue" style="padding:10px 14px; font-size:13px; background:#24A1DE;"><svg style="width:15px;height:15px;"><use href="#ico-telegram"></use></svg>Telegram</a>
-        <a href="${escHtml(CONFIG.vkLink)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_vk_applab',{place:'advisor'})" class="btn btn-blue" style="padding:10px 14px; font-size:13px; background:#0077FF;"><svg style="width:15px;height:15px;"><use href="#ico-vk"></use></svg>ВКонтакте</a>
+        <a href="${escHtml(CONFIG.rassrochkaUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-tint" style="padding:10px 14px; font-size:13px;">Рассрочка Стратег ↗</a>
+        <a href="${escHtml(CONFIG.tgCommunityUrl)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_tg_applab',{place:'advisor'})" class="btn btn-blue" style="padding:10px 14px; font-size:13px; background:#24A1DE;"><svg style="width:15px;height:15px;"><use href="#ico-telegram"></use></svg>Telegram • Подписаться</a>
+        <a href="${escHtml(CONFIG.vkLink)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_vk_applab',{place:'advisor'})" class="btn btn-blue" style="padding:10px 14px; font-size:13px; background:#0077FF;"><svg style="width:15px;height:15px;"><use href="#ico-vk"></use></svg>ВКонтакте • Подписаться</a>
       </div>`;
   }
 }
@@ -1612,7 +1660,7 @@ function recalc(keepPayInput = false) {
       ? `С ${real.sberRedMonths + 1}-го мес. → ${fmtKop(real.post13Row.regularPaymentKop)}`
       : (savedMonths > 0 ? 'Срок короче на ' + formatMonths(savedMonths) : rdWord);
   document.getElementById('dailyNow').innerText = fmtKop(dailyKop);
-  document.getElementById('walletPrecisionBadge').innerText = `✓ ${DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366'} · BigInt`;
+  document.getElementById('walletPrecisionBadge').innerText = `✓ Точный расчёт до копейки`;
 
   const fr = real.nextRow || { paidIntCashKop: 0n, bodyRegKop: 0n, deferredPaidKop: 0n, deferredAccruedKop: 0n, isSberGraceMonth: false };
   const fInt = kopToRub(fr.paidIntCashKop), fBody = kopToRub(fr.bodyRegKop);
@@ -1838,7 +1886,7 @@ function updateUnlockedContent(real, dailyBefore) {
           <button type="button" class="sim-preset-btn ${state.repairPreset==='full'?'active':''}" onclick="setRepairPreset('full')">Под ключ (55к/м²)</button>
         </div>
         <div class="row-2" style="margin-bottom:8px;">
-          <div class="mini-field"><label>ПВ (% от цены)</label><input type="number" id="hdDownPct" value="${state.hiddenDownPct}" min="0" max="90" step="5" oninput="evalMarketPrice()"></div>
+          <div class="mini-field"><label>Первый взнос (% от цены)</label><input type="number" id="hdDownPct" value="${state.hiddenDownPct}" min="0" max="90" step="5" oninput="evalMarketPrice()"></div>
           <div class="mini-field"><label>Ремонт (₽)</label><input type="number" id="hdRepair" value="${state.hiddenRepair}" min="0" step="50000" oninput="onManualRepairInput()"></div>
         </div>
         <div id="mkHiddenBlock"></div>
@@ -2691,7 +2739,14 @@ function donateAction(m) {
 
 function openPrivacyModal() {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
-  document.getElementById('modalBody').innerHTML = `<div class="sheet-head"><h3>100% анонимность</h3><button class="sheet-close" onclick="closeModal()">✕</button></div><div class="card" style="margin-bottom:14px;font-size:14px;color:var(--sub);">Все расчёты и график хранятся только в вашем браузере. Без регистрации, подписок и передачи персональных данных.</div><button type="button" class="btn btn-green" style="width:100%;" onclick="closeModal()">Понятно</button>`;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="sheet-head"><h3>Политика конфиденциальности</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="card" style="margin-bottom:14px;font-size:13.5px;color:var(--sub);line-height:1.55;">
+      <p style="margin-bottom:10px;">Все расчёты и график платежей выполняются непосредственно на вашем устройстве. Сервис не запрашивает регистрацию и не передаёт введённые параметры третьим лицам.</p>
+      <p style="margin-bottom:10px;">Локальное хранилище браузера используется исключительно для сохранения ваших расчётов и статуса оплаченного доступа.</p>
+      <p>В разделе «Инструменты экономии» размещены партнёрские (рекламные) ссылки на финансовые продукты с обязательной маркировкой и идентификатором рекламы в соответствии с Федеральным законом «О рекламе».</p>
+    </div>
+    <button type="button" class="btn btn-green" style="width:100%;" onclick="closeModal()">Понятно</button>`;
   document.getElementById('modalBg').classList.add('open');
 }
 function openLegalModal() {
@@ -2983,7 +3038,7 @@ function renderRealtorComparisonTable() {
           <tr><td>Остаток долга через 5 лет</td>${items.map(m => `<td>${fmt(m.bal5yRub)}</td>`).join('')}</tr>
           <tr><td>Всего % за весь срок</td>${items.map(m => `<td>${fmt(m.totalIntRub)}</td>`).join('')}</tr>
           <tr><td><b>Полная стоимость (квартира + ремонт + %)</b></td>${items.map(m => cell(`<b>${fmt(m.fullCost)}</b>`, m.fullCost === minFull)).join('')}</tr>
-          <tr><td>Рекомендуемый доход (ПДН 50%)</td>${items.map(m => `<td>от ${fmt(m.recIncome)}/м</td>`).join('')}</tr>
+          <tr><td>Комфортный доход (до 50% на платёж)</td>${items.map(m => `<td>от ${fmt(m.recIncome)}/м</td>`).join('')}</tr>
         </tbody>
       </table>
     </div>`;
@@ -3075,7 +3130,7 @@ function downloadRealtorComparisonPdf() {
         <tr><td>Сумма ипотеки</td>${items.map(m => `<td>${fmt(m.loan)}</td>`).join('')}</tr>
         <tr><td>Ставка и срок</td>${items.map(m => `<td>${m.rate}% · ${formatMonths(m.months)}</td>`).join('')}</tr>
         <tr><td><b>Ежемесячный платёж</b></td>${items.map(m => td(`<b>${fmt(m.pmtRub)}</b>`, m.pmtRub === minPmt)).join('')}</tr>
-        <tr><td>Рекомендуемый доход (ПДН 50%)</td>${items.map(m => `<td>от ${fmt(m.recIncome)}/мес.</td>`).join('')}</tr>
+        <tr><td>Комфортный доход (до 50% на платёж)</td>${items.map(m => `<td>от ${fmt(m.recIncome)}/мес.</td>`).join('')}</tr>
         <tr><td>Переплата % за первые 5 лет</td>${items.map(m => td(fmt(m.int5yRub), m.int5yRub === minInt5)).join('')}</tr>
         <tr><td>Остаток долга через 5 лет</td>${items.map(m => `<td>${fmt(m.bal5yRub)}</td>`).join('')}</tr>
         <tr><td>Всего процентов за весь срок</td>${items.map(m => `<td>${fmt(m.totalIntRub)}</td>`).join('')}</tr>
