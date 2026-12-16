@@ -974,11 +974,8 @@ function hydrateInputs() {
 }
 
 function renderCoopContacts() {
-  document.getElementById('coopLinks').innerHTML = `
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <a href="${escHtml(CONFIG.tgCommunityUrl)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_tg_applab',{place:'donate'})" style="flex:1; min-width:120px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:11px 14px; border-radius:12px; background:#24A1DE; color:#fff; font-weight:700; font-size:13.5px; text-decoration:none;"><svg style="width:16px;height:16px;"><use href="#ico-telegram"></use></svg>Telegram AppLab</a>
-      <a href="${escHtml(CONFIG.vkLink)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_vk_applab',{place:'donate'})" style="flex:1; min-width:120px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:11px 14px; border-radius:12px; background:#0077FF; color:#fff; font-weight:700; font-size:13.5px; text-decoration:none;"><svg style="width:16px;height:16px;"><use href="#ico-vk"></use></svg>ВКонтакте AppLab</a>
-    </div>`;
+  const el = document.getElementById('coopLinks');
+  if (el) el.innerHTML = '';
 }
 
 function syncFromInput(t) {
