@@ -1,0 +1,23 @@
+{
+  "name": "Ипотечный Стратег — точный ипотечный калькулятор",
+  "short_name": "Ипотека Стратег",
+  "description": "Точный расчёт ипотеки в копейках по правилам банков РФ (Actual/365–366), досрочные погашения, вычет 13–22% и сверка с банком.",
+  "start_url": "/ipoteka-strateg/",
+  "scope": "/ipoteka-strateg/",
+  "display": "standalone",
+  "background_color": "#F3F7F4",
+  "theme_color": "#229A41",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
