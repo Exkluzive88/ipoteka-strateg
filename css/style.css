@@ -552,3 +552,13 @@ input[type="number"]::-webkit-inner-spin-button {
 .adv-sublink:hover {
   text-decoration: underline;
 }
+
+/* === РЕЖИМ VK MINI APPS (СООТВЕТСТВИЕ ПРАВИЛАМ МОДЕРАЦИИ ВК) === */
+body.is-vk-miniapp .vk-hide,
+body.is-vk-miniapp #donateCard,
+body.is-vk-miniapp #smartAdvisorSection,
+body.is-vk-miniapp #mod_bundle,
+body.is-vk-miniapp #crossDeviceBar,
+body.is-vk-miniapp .mod-price {
+  display: none !important;
+}
