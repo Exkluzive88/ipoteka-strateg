@@ -18,7 +18,6 @@
 <meta property="og:description" content="Расчёт ипотеки с точностью до 1 рубля по правилам Сбера, Т-Банка, ВТБ и Альфы: досрочка, маткапитал, рефинансирование, налоговый вычет 13–22% и экономия на страховке.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://exkluzive88.github.io/ipoteka-strateg/assets/og-preview.png">
-<meta property="og:image" content="https://exkluzive88.github.io/ipoteka-strateg/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -106,7 +105,7 @@
   }
 ]
 </script>
-<link rel="stylesheet" href="./css/style.css?v=2" />
+<link rel="stylesheet" href="./css/style.css?v=3" />
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js" defer></script>
 </head>
@@ -136,7 +135,7 @@
   <div class="ios-nav-inner">
     <div class="nav-brand"><span class="nav-dot"></span><span>Ипотечный Стратег</span></div>
     <div style="display:flex; align-items:center; gap:8px;">
-      <a href="https://exkluzive88.github.io/rassrochka-strateg/" target="_blank" rel="noopener noreferrer" class="nav-eco-link">Рассрочка Стратег ↗</a>
+      <a href="https://exkluzive88.github.io/rassrochka-strateg/" target="_blank" rel="noopener noreferrer" class="nav-eco-link vk-hide">Рассрочка Стратег ↗</a>
       <div class="bank-pill"><span class="bank-icon" id="headerBankIcon">✓</span><span id="headerBankName">Сбер</span></div>
     </div>
   </div>
@@ -151,7 +150,7 @@
     <div class="hero-pills">
       <button type="button" class="tool-pill" onclick="openRealtorPanel()">💼 Для риэлтора</button>
       <button type="button" class="tool-pill" onclick="openBankVerifyModal()"><svg class="ico ico-sm"><use href="#ico-check"></use></svg> Сверка с банком</button>
-      <button type="button" class="tool-pill" onclick="openRestoreModal()">🔑 Уже оплачивал</button>
+      <button type="button" class="tool-pill vk-hide" onclick="openRestoreModal()">🔑 Уже оплачивал</button>
       <button type="button" class="tool-pill" onclick="shareCalculation()"><svg class="ico ico-sm"><use href="#ico-share"></use></svg> Поделиться</button>
       <button type="button" class="tool-pill" onclick="downloadCalendarIcs()"><svg class="ico ico-sm"><use href="#ico-bell"></use></svg> В календарь</button>
       <button type="button" class="tool-pill anon-pill" onclick="openPrivacyModal()">100% анонимно</button>
@@ -479,7 +478,7 @@
   <section style="margin-top:8px;">
     <div class="card-head" style="padding:0 4px; margin-bottom:12px;">
       <h2 class="card-title" style="font-size:20px;">Персональные разборы и документы</h2>
-      <span class="card-badge" style="color:var(--leaf); background:var(--green-soft);">Окупаются в 100×</span>
+      <span class="card-badge vk-hide" style="color:var(--leaf); background:var(--green-soft);">Окупаются в 100×</span>
     </div>
 
     <div class="hook-banner">
@@ -708,7 +707,7 @@
 
   <!-- SEO & FAQ BLOCK -->
   <section class="card" style="margin-top:18px;">
-    <h2 class="card-title" style="margin-bottom:10px;">Точный онлайн калькулятор ипотеки в браузере, Telegram и ВК</h2>
+    <h2 class="card-title" style="margin-bottom:10px;">Точный онлайн калькулятор ипотеки <span class="vk-hide">в браузере, Telegram и ВК</span></h2>
     <p style="font-size:13px; color:var(--sub); line-height:1.55; margin-bottom:12px;">
       «Ипотечный Стратег» от экосистемы <b>AppLab</b> — профессиональное веб-приложение для расчёта ипотеки по реальным банковским алгоритмам (Сбербанк, Т-Банк, ВТБ, Альфа-Банк, ДОМ.РФ). Расчёт ведётся с точностью до копейки по реальным календарным дням (365/366 в году), високосных лет, межплатёжных досрочных взносов и опции «Сниженный платёж 70/30» без скрытых погрешностей.
     </p>
@@ -749,13 +748,13 @@
     </details>
   </section>
 
-  <div class="footer-copy">© 2026 Ипотечный Стратег · AppLab · <a href="https://exkluzive88.github.io/rassrochka-strateg/" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">Рассрочка Стратег ↗</a> · <a href="https://vk.ru/applab_tools" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">ВКонтакте</a> · <a href="https://t.me/applab_tools" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">Telegram</a> · <a href="javascript:void(0)" onclick="openPrivacyModal()" style="color:var(--sub); font-weight:700; text-decoration:none;">Конфиденциальность</a> · <a href="javascript:void(0)" onclick="openLegalModal()" style="color:var(--leaf); font-weight:700; text-decoration:none;">Реквизиты и оферта</a></div>
+  <div class="footer-copy">© 2026 Ипотечный Стратег · AppLab<span class="vk-hide"> · <a href="https://exkluzive88.github.io/rassrochka-strateg/" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">Рассрочка Стратег ↗</a></span> · <a href="https://vk.ru/applab_tools" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">ВКонтакте</a><span class="vk-hide"> · <a href="https://t.me/applab_tools" target="_blank" rel="noopener noreferrer" style="color:var(--leaf); font-weight:700; text-decoration:none;">Telegram</a></span> · <a href="javascript:void(0)" onclick="openPrivacyModal()" style="color:var(--sub); font-weight:700; text-decoration:none;">Конфиденциальность</a> · <a href="javascript:void(0)" onclick="openLegalModal()" style="color:var(--leaf); font-weight:700; text-decoration:none;">Реквизиты и оферта</a></div>
 </div>
 
 <div class="sheet-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
   <div class="sheet" id="modalSheet"><div class="sheet-grabber"></div><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast">Готово</div>
-<script src="./js/app.js?v=2"></script>
+<script src="./js/app.js?v=3"></script>
 </body>
 </html>
