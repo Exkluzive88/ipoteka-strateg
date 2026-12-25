@@ -17,6 +17,17 @@ const CONFIG = {
   cryptoUsdt: "0xbb9b2fb5b1c1cee2deabea0857ccfbd6b7fc50cb"
 };
 
+function isVkMiniApp() {
+  const qs = window.location.search || '';
+  return qs.includes('vk_app_id=') || qs.includes('vk_platform=') || (document.body && document.body.classList.contains('is-vk-miniapp'));
+}
+if (isVkMiniApp() && document.body) {
+  document.body.classList.add('is-vk-miniapp');
+  if (!(window.location.search || '').includes('vk_platform=desktop_web')) {
+    document.body.classList.add('is-vk-mobile');
+  }
+}
+
 const PARTNER_CONFIG = {
   insurance: {
     url: "https://ipoteka.pampadu.ru/index.html#dec0103c-ae66-438c-ad13-169e9ca43b48",
@@ -1253,12 +1264,13 @@ function downloadCalendarIcs() {
   const startLoan = getLoanStartObj();
   const insDate = new Date(now.getFullYear() + 1, startLoan.getMonth(), Math.max(1, startLoan.getDate() - 14));
   const pmtText = lastRealRun ? fmtKop(lastRealRun.basePmtKop) : '';
+  const descSrc = isVkMiniApp() ? 'Ипотечный Стратег (ВКонтакте)' : 'Расчёт: exkluzive88.github.io/ipoteka-strateg/';
 
   const ics = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IpotekaStrateg//RU',
     'BEGIN:VEVENT', `DTSTART;VALUE=DATE:${dtFmt(nextPay)}`, 'RRULE:FREQ=MONTHLY',
     `SUMMARY:Ипотека (${BANK_META[state.bank]?.shortName || 'Банк'}): платёж ${pmtText}`,
-    `DESCRIPTION:Пополните счёт до ${payDay}-го числа. Расчёт: exkluzive88.github.io/ipoteka-strateg/`,
+    `DESCRIPTION:Пополните счёт до ${payDay}-го числа. ${descSrc}`,
     'END:VEVENT',
     'BEGIN:VEVENT', `DTSTART;VALUE=DATE:${dtFmt(insDate)}`, 'RRULE:FREQ=YEARLY',
     'SUMMARY:Продление ипотечной страховки (за 14 дней)',
@@ -1273,6 +1285,7 @@ function downloadCalendarIcs() {
 }
 
 function isPdfUnlocked() {
+  if (isVkMiniApp()) return true;
   const isAll = Boolean(state.unlocked['bundle']) || ['strategy','market','audit','tax'].every(k => Boolean(state.unlocked[k]));
   return isAll || Boolean(state.unlocked['pdf']);
 }
@@ -1414,12 +1427,16 @@ function downloadDoc(filename, titleText, plainText) {
 function renderSmartAdvisor(real) {
   const grid = document.getElementById('smartAdvisorGrid');
   const comm = document.getElementById('communityStrip');
+  if (isVkMiniApp()) {
+    if (grid) grid.innerHTML = '';
+    if (comm) comm.innerHTML = '';
+    return;
+  }
   if (!grid) return;
 
   const bal = Math.max(100000, real.currentBalanceNow || state.debt);
   const effRate = real.initialRate || state.rate;
 
-  // 1. Карточка ипотечного страхования (Т-Банк + Согласие + общий подбор)
   const bankInsCost = Math.round(bal * PARTNER_CONFIG.insurance.bankRate);
   const onlineInsCost = Math.round(bal * PARTNER_CONFIG.insurance.partnerRate);
   const insSaveYear = Math.max(0, bankInsCost - onlineInsCost);
@@ -1444,7 +1461,6 @@ function renderSmartAdvisor(real) {
       </div>
     </div>`;
 
-  // 2. Карточка Яндекс Пэй «Сейвы» с автопереключением сценария
   const depRate = PARTNER_CONFIG.deposit.rate;
   const promoRate = PARTNER_CONFIG.deposit.promoRate;
   const isArbitrage = effRate < depRate;
@@ -1489,7 +1505,6 @@ function renderSmartAdvisor(real) {
       </div>`;
   }
 
-  // 3. Карточка рефинансирования (Альфа-Банк)
   const refiCardHtml = `
     <div class="adv-card">
       <div>
@@ -1506,7 +1521,6 @@ function renderSmartAdvisor(real) {
       </div>
     </div>`;
 
-  // 4. Карточка «Деньги на ремонт или доплату под залог квартиры» (Альфа-Банк)
   const pledgeCardHtml = `
     <div class="adv-card">
       <div>
@@ -1567,7 +1581,6 @@ function recalc(keepPayInput = false) {
   lastNoDropRun = state.rateDropEnabled ? runLoanEngine(true, undefined, null, false) : null;
   const base = lastBaseRun, real = lastRealRun;
 
-  // FIX: чистый сброс бейджа «Сейчас X%» при выключенных тумблерах
   const effBadge = document.getElementById('effRateBadge');
   if (effBadge) {
     effBadge.innerText = (real.sberActive || state.promoEnabled || state.rateDropEnabled)
@@ -1583,7 +1596,6 @@ function recalc(keepPayInput = false) {
       (real.post13Row ? `, с ${state.sberMonths + 1}-го мес. → <b>${fmtKop(real.post13Row.regularPaymentKop)}</b>.` : '.');
   }
 
-  // FIX: корректная формулировка как при снижении, так и при повышении ставки + без двойной точки
   if (state.rateDropEnabled) {
     const dropD = getRateDropDateObj();
     const now = new Date(), todayS = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1705,9 +1717,12 @@ function recalc(keepPayInput = false) {
   const nextExKop = real.nextRow ? real.nextRow.extraKop : 0n;
   document.getElementById('overdraftWarn').innerText = `В дату платежа (${state.payDay}-го) держите минимум ${fmtKop(real.basePmtKop + nextExKop)} на счёте.`;
 
-  // Обновление подписи кнопки PDF-отчёта
   const pdfLbl = document.getElementById('pdfReportBtnLabel');
-  if (pdfLbl) pdfLbl.innerText = isPdfUnlocked() ? 'Скачать PDF-отчёт (доступ открыт)' : `Скачать PDF-отчёт · ${MODULE_PRICES.pdf} ₽`;
+  if (pdfLbl) {
+    pdfLbl.innerText = isVkMiniApp()
+      ? 'Скачать PDF-отчёт'
+      : (isPdfUnlocked() ? 'Скачать PDF-отчёт (доступ открыт)' : `Скачать PDF-отчёт · ${MODULE_PRICES.pdf} ₽`);
+  }
   if (typeof updateRealtorPdfBtnLabel === 'function') updateRealtorPdfBtnLabel();
 
   const tax13Base = Math.min(2000000, Math.max(state.debt, numOr(state.taxPropPrice, state.debt))) * 0.13;
@@ -1722,7 +1737,7 @@ function recalc(keepPayInput = false) {
 
 // === ГЛУБОКИЙ АПГРЕЙД 4 ПЛАТНЫХ МОДУЛЕЙ ===
 function updateUnlockedContent(real, dailyBefore) {
-  const isAll = Boolean(state.unlocked['bundle']) || ['strategy','market','audit','tax'].every(k => Boolean(state.unlocked[k]));
+  const isAll = isVkMiniApp() || Boolean(state.unlocked['bundle']) || ['strategy','market','audit','tax'].every(k => Boolean(state.unlocked[k]));
   const fullBank = BANK_FULL[state.bank] || 'ПАО Сбербанк';
 
   ['strategy','market','audit','tax'].forEach(id => {
@@ -1736,7 +1751,6 @@ function updateUnlockedContent(real, dailyBefore) {
   const effRate = real.initialRate || state.rate;
   const dailyPct = ((effRate / 100) / (isLeap(new Date().getFullYear()) ? 366 : 365)) * 100;
 
-  // --- МОДУЛЬ 1: СТРАТЕГИЯ ЗАКРЫТИЯ + ЛОВУШКИ БАНКА ---
   window.updateSimCompare = function() {
     const oneVal = Math.max(0, numOr(document.getElementById('simOneInput')?.value, state.simOneTime));
     const monVal = Math.max(0, numOr(document.getElementById('simMonInput')?.value, state.simMonthly));
@@ -1766,7 +1780,6 @@ function updateUnlockedContent(real, dailyBefore) {
     const disc = Math.max(0.1, numOr(document.getElementById('depDiscInput')?.value, state.depDisc));
     state.depSum = depSum; state.depRate = depR; state.depFee = fee; state.depDisc = disc; saveState();
 
-    // 1. Точный расчёт налога на вклад с учётом необлагаемого лимита (1 млн * макс. ключевая ставка ЦБ)
     const taxFreeLimit = Math.round(1000000 * (PARTNER_CONFIG.deposit.keyRateCb / 100));
     const grossYear = depSum * (depR / 100);
     const taxable = Math.max(0, grossYear - taxFreeLimit);
@@ -1776,7 +1789,6 @@ function updateUnlockedContent(real, dailyBefore) {
     const mortYearSave = Math.round(depSum * (effRate / 100));
     const winEarly = effRate >= depNetPct;
 
-    // 2. Покупка скидки (-disc% за fee) vs Закинуть fee в досрочку в 1-й месяц
     const remM = Math.max(12, real.monthsCount - real.nextIdx);
     const balNowKop = real.currentBalanceNowKop > 0n ? real.currentBalanceNowKop : rubToKop(state.debt);
     const pmtOld = kopToRub(calcAnnuityKop(balNowKop, effRate, remM));
@@ -1784,7 +1796,6 @@ function updateUnlockedContent(real, dailyBefore) {
     const moSave = Math.max(1, pmtOld - pmtDisc);
     const breakEvenM = Math.ceil(fee / moSave);
 
-    // За горизонт 5 лет (60 мес.) и полный срок: сколько реально экономит покупка скидки против досрочки на сумму fee
     const horizon = Math.min(60, remM);
     const discBenefit5y = Math.round(moSave * horizon - fee);
     const earlyBenefit5y = Math.round(fee * (effRate / 100) * (horizon / 12));
@@ -1808,7 +1819,7 @@ function updateUnlockedContent(real, dailyBefore) {
         • <b>Вердикт:</b> <b style="color:${winEarly ? 'var(--leaf)' : 'var(--blue)'};">${winEarly ? 'выгоднее гасить ипотеку досрочно' : 'выгоднее держать ' + fmt(depSum) + ' на вкладе (+' + fmt(netYear - mortYearSave) + '/год)'}</b>.<br>
         • <b>Ловушка «Покупка скидки» (−${disc}% за ${fmt(fee)}):</b> снизит платёж на <b>${fmt(moSave)}/мес.</b> (окупаемость через <b>${formatMonths(breakEvenM)}</b>). За 5 лет: скидка даст <b>${discBenefit5y >= 0 ? '+' : ''}${fmt(discBenefit5y)}</b>, а эта же сумма в досрочку сразу сэкономит <b>~${fmt(earlyBenefit5y)}</b> → <b style="color:${feeIsTrap ? 'var(--red)' : 'var(--leaf)'};">${feeIsTrap ? 'если закроете за 5 лет — комиссия банку невыгодна' : 'скидка выгодна на горизонте от ' + formatMonths(breakEvenM)}</b>.
       </div>
-      <a href="${escHtml(PARTNER_CONFIG.deposit.url)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('${winEarly ? 'click_deposit_reserve' : 'click_deposit_arbitrage'}',{place:'mod1'})" class="btn btn-tint" style="width:100%;padding:8px;font-size:11.5px;">${winEarly ? 'Открыть «Сейв» под резерв на 3 платежа →' : 'Открыть вклад / «Сейв» Яндекс Пэй до ' + PARTNER_CONFIG.deposit.promoRate + '% →'}</a>`;
+      ${isVkMiniApp() ? '' : `<a href="${escHtml(PARTNER_CONFIG.deposit.url)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('${winEarly ? 'click_deposit_reserve' : 'click_deposit_arbitrage'}',{place:'mod1'})" class="btn btn-tint" style="width:100%;padding:8px;font-size:11.5px;">${winEarly ? 'Открыть «Сейв» под резерв на 3 платежа →' : 'Открыть вклад / «Сейв» Яндекс Пэй до ' + PARTNER_CONFIG.deposit.promoRate + '% →'}</a>`}`;
   };
 
   if (isAll || state.unlocked['strategy']) {
@@ -1818,7 +1829,6 @@ function updateUnlockedContent(real, dailyBefore) {
     const done5 = state.checks.strat5.filter(Boolean).length;
     const checksHtml = STRAT_STEPS_5.map((t, i) => `<div class="chk-item ${state.checks.strat5[i]?'done':''}" onclick="toggleStrat5(${i})"><div class="chk-box">${state.checks.strat5[i]?'✓':''}</div><div style="font-size:12px;">${t}</div></div>`).join('');
 
-    // Точка перелома (когда тело в плановом платеже впервые превышает проценты)
     const tipRow = real.schedule.find(r => !r.isPast && r.bodyRegKop > r.paidIntCashKop);
     const tipText = tipRow
       ? `<b>${MONTHS_RU[tipRow.dateObj.getMonth()]} ${tipRow.year}</b> (платёж №${tipRow.monthIndex})`
@@ -1829,7 +1839,7 @@ function updateUnlockedContent(real, dailyBefore) {
       : '';
 
     document.getElementById('content_strategy').innerHTML = `
-      <div class="inner-box"><div style="font-weight:700;color:var(--leaf);margin-bottom:5px;">1. Финансовый аудит и точка перелома</div><div style="font-size:12px;line-height:1.5;">Остаток: <b>${fmtKop(real.currentBalanceNowKop)}</b> · Ставка/день: <b>${dailyPct.toFixed(4)}%</b> · Цена дня: <b style="color:var(--orange);">${fmtKop(dailyBefore)}</b><br>Осталось процентов: <b>${fmtKop(real.remainingInterestKop)}</b> · Окупаемость модуля: <b>~${roi}×</b><br>Точка перелома (тело > %): ${tipText}${dropAuditLine}</div></div>
+      <div class="inner-box"><div style="font-weight:700;color:var(--leaf);margin-bottom:5px;">1. Финансовый аудит и точка перелома</div><div style="font-size:12px;line-height:1.5;">Остаток: <b>${fmtKop(real.currentBalanceNowKop)}</b> · Ставка/день: <b>${dailyPct.toFixed(4)}%</b> · Цена дня: <b style="color:var(--orange);">${fmtKop(dailyBefore)}</b><br>Осталось процентов: <b>${fmtKop(real.remainingInterestKop)}</b>${isVkMiniApp() ? '' : ` · Окупаемость модуля: <b>~${roi}×</b>`}<br>Точка перелома (тело > %): ${tipText}${dropAuditLine}</div></div>
       <div class="inner-box"><div style="font-weight:700;margin-bottom:5px;">2. Досье по банку: ${escHtml(fullBank)}</div>${dossierHtml}</div>
       <div class="inner-box">
         <div style="font-weight:700;margin-bottom:6px;">3. Симулятор «До / После»</div>
@@ -1862,7 +1872,6 @@ function updateUnlockedContent(real, dailyBefore) {
     updateSimCompare(); updateDepVsEarly();
   }
 
-  // --- МОДУЛЬ 2: ОЦЕНКА М² + СМЕТА ДО КЛЮЧЕЙ + КОНСТРУКТОР ТОРГА ---
   if (isAll || state.unlocked['market']) {
     const regOpts = Object.keys(REGION_PRICES).map(k => `<option value="${k}" ${k === state.region ? 'selected' : ''}>${escHtml(REGION_PRICES[k].name)}</option>`).join('');
     document.getElementById('content_market').innerHTML = `
@@ -1896,7 +1905,6 @@ function updateUnlockedContent(real, dailyBefore) {
     evalMarketPrice();
   }
 
-  // --- МОДУЛЬ 3: ЮРИДИЧЕСКАЯ ПРОВЕРКА + ГОСРЕЕСТРЫ + АВТОЗАПОЛНЕНИЕ .DOC ---
   if (isAll || state.unlocked['audit']) {
     if (!state.checks.legal9) state.checks.legal9 = {};
     if (!state.riskFlags) state.riskFlags = { sec: true };
@@ -1907,7 +1915,6 @@ function updateUnlockedContent(real, dailyBefore) {
     const activeNotes = RISK_FLAGS.filter(f => state.riskFlags[f.id]).map(f => `• ${f.note}`).join('<br>') || '• Отметьте параметры сделки выше для анализа рисков.';
     const pillsHtml = RISK_FLAGS.map(f => `<button type="button" class="risk-pill ${state.riskFlags[f.id]?'on':''}" onclick="toggleRiskFlag('${f.id}')">${state.riskFlags[f.id]?'✓ ':''}${f.label}</button>`).join('');
 
-    // Автоподъём критических пунктов чек-листа наверх
     const isCrit = it => it.flags.some(f => Boolean(state.riskFlags[f]));
     const sortedChecks = [...LEGAL_9_CHECKS].sort((a, b) => Number(isCrit(b)) - Number(isCrit(a)) || a.id - b.id);
 
@@ -1928,7 +1935,7 @@ function updateUnlockedContent(real, dailyBefore) {
         </div>`;
     }).join('');
 
-    const konturBtn = PARTNER_CONFIG.kontur.url
+    const konturBtn = (!isVkMiniApp() && PARTNER_CONFIG.kontur.url)
       ? `<a href="${escHtml(PARTNER_CONFIG.kontur.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-tint" style="width:100%;padding:8px;font-size:12px;margin-bottom:9px;">🔍 ${escHtml(PARTNER_CONFIG.kontur.label)}</a>`
       : '';
 
@@ -1968,7 +1975,6 @@ function updateUnlockedContent(real, dailyBefore) {
     updateAuditDocs();
   }
 
-  // --- МОДУЛЬ 4: ПРОГРЕССИВНЫЙ НДФЛ 13–22% + ТАБЛИЦА + ВОЗВРАТ СТРАХОВКИ ---
   if (isAll || state.unlocked['tax']) {
     document.getElementById('content_tax').innerHTML = `
       <div class="row-2" style="margin-bottom:7px;">
@@ -2064,7 +2070,6 @@ function evalMarketPrice() {
   const reg = REGION_PRICES[state.region] || REGION_PRICES.other, isNew = state.flatType === 'new';
   const marketAvg = isNew ? reg.avgNew : reg.avgSec, sqm = state.flatPrice / state.flatArea, diffPct = ((sqm - marketAvg) / marketAvg) * 100;
 
-  // Умные Deep-Links на Циан и ДомКлик с параметрами площади ±10% и цены ±15%
   const minArea = Math.max(10, Math.floor(state.flatArea * 0.9));
   const maxArea = Math.ceil(state.flatArea * 1.1);
   const minPrice = Math.round(state.flatPrice * 0.85);
@@ -2072,8 +2077,8 @@ function evalMarketPrice() {
   const cianObj = isNew ? 2 : 1;
   const cianUrl = `https://www.cian.ru/cat.php?deal_type=sale&engine_version=2&offer_type=flat&region=${reg.cianId}&object_type%5B0%5D=${cianObj}&mintarea=${minArea}&maxtarea=${maxArea}&minprice=${minPrice}&maxprice=${maxPrice}`;
   const dcHost = reg.dcHost || 'domclick.ru';
-const dcPath = reg.dcPath || '';
-const dcUrl = `https://${dcHost}/pokupka/kvartiry/${dcPath}${isNew ? 'novostrojki' : 'vtorichka'}?area__gte=${minArea}&area__lte=${maxArea}&sale_price__gte=${minPrice}&sale_price__lte=${maxPrice}`;
+  const dcPath = reg.dcPath || '';
+  const dcUrl = `https://${dcHost}/pokupka/kvartiry/${dcPath}${isNew ? 'novostrojki' : 'vtorichka'}?area__gte=${minArea}&area__lte=${maxArea}&sale_price__gte=${minPrice}&sale_price__lte=${maxPrice}`;
 
   const verdictEl = document.getElementById('mkVerdict');
   if (verdictEl) {
@@ -2086,7 +2091,6 @@ const dcUrl = `https://${dcHost}/pokupka/kvartiry/${dcPath}${isNew ? 'novostrojk
       </div>`;
   }
 
-  // Реалистичная смета «Кэш до ключей»
   const downRub = Math.round(state.flatPrice * (state.hiddenDownPct / 100));
   const loanEst = Math.max(0, state.flatPrice - downRub);
   const insOnline = Math.round(loanEst * PARTNER_CONFIG.insurance.partnerRate);
@@ -2107,10 +2111,9 @@ const dcUrl = `https://${dcHost}/pokupka/kvartiry/${dcPath}${isNew ? 'novostrojk
       <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:13px;">
         <b>Итого кэш до ключей:</b><b style="color:var(--leaf);">${fmt(totalCashNeeded)}</b>
       </div>
-      <a href="${escHtml(PARTNER_CONFIG.insurance.url)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_ins_pampadu',{place:'mod2'})" style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--leaf);text-decoration:none;">🛡 Проверить цену страховки онлайн (экономия ~${fmt(Math.max(0, insBank - insOnline))}) ↗</a>`;
+      ${isVkMiniApp() ? '' : `<a href="${escHtml(PARTNER_CONFIG.insurance.url)}" target="_blank" rel="noopener noreferrer" onclick="trackGoal('click_ins_pampadu',{place:'mod2'})" style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--leaf);text-decoration:none;">🛡 Проверить цену страховки онлайн (экономия ~${fmt(Math.max(0, insBank - insOnline))}) ↗</a>`}`;
   }
 
-  // Конструктор торга
   const pillsWrap = document.getElementById('bargainPillsWrap');
   if (pillsWrap) {
     pillsWrap.innerHTML = BARGAIN_DEFECTS.map(d => {
@@ -2247,7 +2250,6 @@ function evalTaxAndIns() {
     }
   }
 
-  // Симуляция «Если каждый вычет отправлять в досрочку срока»
   let reinvestHtml = '';
   if (refundScheduleEvents.length > 0 && real.currentBalanceNowKop > 0n) {
     const simTaxRun = runLoanEngine(true, state.earlyPayments.concat(refundScheduleEvents), null, true);
@@ -2271,7 +2273,6 @@ function evalTaxAndIns() {
       ${reinvestHtml}`;
   }
 
-  // Возврат страховки 483-ФЗ / 359-ФЗ
   const insPrice = state.insPrice;
   const dInsS = parseIsoDate(state.insStart), dInsC = parseIsoDate(state.insClose);
   const dInsEnd = new Date(dInsS.getFullYear() + 1, dInsS.getMonth(), dInsS.getDate());
@@ -2379,7 +2380,7 @@ function renderTestToggles(isAll) {
   }
 }
 
-// === БЕЗОПАСНАЯ ОПЛАТА (СБП, ЮKASSA, PDF 49 ₽, КНОПКА ЯНДЕКС ПЭЙ СТРОГО ПЛАТЁЖНАЯ) ===
+// === БЕЗОПАСНАЯ ОПЛАТА ===
 function openInNewTab(url) {
   if (!url || !/^https?:\/\//i.test(url)) return;
   if (document.body.classList.contains('is-vk-miniapp') && window.vkBridge && typeof window.vkBridge.send === 'function') {
@@ -2408,6 +2409,7 @@ function createOrderLabel(modId) {
 }
 
 function openPayModal(modId, title, price) {
+  if (isVkMiniApp()) return;
   const p = numOr(price, MODULE_PRICES[modId] || 129);
   trackGoal('pay_modal_open', { modId, price: p });
   activeOrder = { modId, title, price: p, label: createOrderLabel(modId), createdAt: Date.now() };
@@ -2460,6 +2462,7 @@ async function requestYooKassaCheckout(modId, payMethod, customAmount = null) {
 }
 
 async function startYooKassaPayment(modId, payMethod = null) {
+  if (isVkMiniApp()) return;
   const btn = document.getElementById('yookassaPayBtn'), price = (activeOrder && activeOrder.price) || MODULE_PRICES[modId] || 199;
   const origHtml = btn ? btn.innerHTML : '';
   const isMiniApp = document.body.classList.contains('is-vk-miniapp') || document.body.classList.contains('is-tg-miniapp');
@@ -2491,6 +2494,7 @@ async function startYooKassaPayment(modId, payMethod = null) {
 }
 
 async function startDonatePayment(payMethod = null) {
+  if (isVkMiniApp()) return;
   const amt = Math.max(50, numOr(state.donateAmt, 200));
   const isMiniApp = document.body.classList.contains('is-vk-miniapp') || document.body.classList.contains('is-tg-miniapp');
   const payWin = isMiniApp ? null : window.open('about:blank', '_blank');
@@ -2518,6 +2522,7 @@ async function startDonatePayment(payMethod = null) {
 }
 
 function payBankAction(bankKey) {
+  if (isVkMiniApp()) return;
   const b = BANK_URLS[bankKey] || BANK_URLS.sber;
   const price = activeOrder && activeOrder.price ? activeOrder.price : '';
 
@@ -2537,6 +2542,7 @@ function payBankAction(bankKey) {
 }
 
 function donateBankAction(bankKey) {
+  if (isVkMiniApp()) return;
   const b = BANK_URLS[bankKey] || BANK_URLS.sber;
   copyText(CONFIG.sbpPhone, `Номер СБП скопирован (${state.donateAmt} ₽) — переведите в ${b.name}`);
   openInNewTab(b.url);
@@ -2562,7 +2568,7 @@ function buildMagicAccessUrl() {
 function renderCrossDeviceBar() {
   const bar = document.getElementById('crossDeviceBar');
   if (!bar) return;
-  if (!state.orderCode) {
+  if (isVkMiniApp() || !state.orderCode) {
     bar.style.display = 'none';
     return;
   }
@@ -2586,12 +2592,14 @@ function copyMagicAccessLink() {
 }
 
 function sendMagicLinkToTelegram() {
+  if (isVkMiniApp()) return;
   const magicUrl = buildMagicAccessUrl();
   const txt = `Мой доступ к «Ипотечный Стратег» (ключ: ${state.orderCode}). Открой ссылку на компьютере или в другом браузере:`;
   openInNewTab(`https://t.me/share/url?url=${encodeURIComponent(magicUrl)}&text=${encodeURIComponent(txt)}`);
 }
 
 function openRestoreModal() {
+  if (isVkMiniApp()) return;
   document.getElementById('modalSheet').classList.remove('sheet-wide');
   document.getElementById('modalBody').innerHTML = `
     <div class="sheet-head"><h3>Восстановить доступ</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
@@ -2612,6 +2620,7 @@ function openRestoreModal() {
 }
 
 async function restoreAccessByCode() {
+  if (isVkMiniApp()) return;
   const input = document.getElementById('restoreCodeInput');
   const btn = document.getElementById('restoreCodeBtn');
   const code = String(input ? input.value : '').trim().toUpperCase();
@@ -2662,6 +2671,7 @@ async function restoreAccessByCode() {
 }
 
 async function checkReturnedYooKassaOrder() {
+  if (isVkMiniApp()) return;
   const params = new URLSearchParams(window.location.search);
   let ykOrder = params.get('yk_order') || params.get('key');
   const isFromUrl = Boolean(ykOrder);
@@ -2724,6 +2734,7 @@ function selectDonateAmt(amt, el) {
   el.classList.add('active'); updateDonateLabels(); saveState();
 }
 function donateAction(m) {
+  if (isVkMiniApp()) return;
   const amtText = state.donateAmt ? ` (${state.donateAmt} ₽)` : '';
   if (m === 'sbp') { startDonatePayment(null); return; }
   if (m === 'yoomoney') {
@@ -2736,23 +2747,26 @@ function donateAction(m) {
 
 function openPrivacyModal() {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
+  const vkOnly = isVkMiniApp();
   document.getElementById('modalBody').innerHTML = `
     <div class="sheet-head"><h3>Политика конфиденциальности</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
     <div class="card" style="margin-bottom:14px;font-size:13.5px;color:var(--sub);line-height:1.55;">
       <p style="margin-bottom:10px;">Все расчёты и график платежей выполняются непосредственно на вашем устройстве. Сервис не запрашивает регистрацию и не передаёт введённые параметры третьим лицам.</p>
-      <p style="margin-bottom:10px;">Локальное хранилище браузера используется исключительно для сохранения ваших расчётов и статуса оплаченного доступа.</p>
-      <p>В разделе «Инструменты экономии» размещены партнёрские (рекламные) ссылки на финансовые продукты с обязательной маркировкой и идентификатором рекламы в соответствии с Федеральным законом «О рекламе».</p>
+      <p${vkOnly ? '' : ' style="margin-bottom:10px;"'}>Локальное хранилище браузера используется исключительно для сохранения ваших расчётов${vkOnly ? '' : ' и статуса оплаченного доступа'}.</p>
+      ${vkOnly ? '' : '<p>В разделе «Инструменты экономии» размещены партнёрские (рекламные) ссылки на финансовые продукты с обязательной маркировкой и идентификатором рекламы в соответствии с Федеральным законом «О рекламе».</p>'}
     </div>
     <button type="button" class="btn btn-green" style="width:100%;" onclick="closeModal()">Понятно</button>`;
   document.getElementById('modalBg').classList.add('open');
 }
+
 function openLegalModal() {
   document.getElementById('modalSheet').classList.remove('sheet-wide');
+  const vkOnly = isVkMiniApp();
   document.getElementById('modalBody').innerHTML = `
-    <div class="sheet-head"><h3>Реквизиты и оферта</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
+    <div class="sheet-head"><h3>${vkOnly ? 'О сервисе и контакты' : 'Реквизиты и оферта'}</h3><button class="sheet-close" onclick="closeModal()">✕</button></div>
     <div class="card" style="margin-bottom:14px;font-size:13px;line-height:1.5;">
-      <div style="margin-bottom:10px;"><b>Исполнитель:</b> ${escHtml(CONFIG.recipientName)}<br><b>Статус:</b> Самозанятый (НПД)<br><b>ИНН:</b> <span style="font-family:monospace;">165047136409</span><br><b>Телефон:</b> ${escHtml(CONFIG.sbpPhone)}<br><b>Поддержка:</b> ${escHtml(CONFIG.email)} · Telegram: @${escHtml(CONFIG.tgUsername)}</div>
-      <div style="background:var(--surface);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub);line-height:1.45;"><b>Публичная оферта:</b> сервис предоставляет информационно-расчётные модули и документы по ипотеке. Расчёты носят справочный характер.<br><br><b>Срок предоставления:</b> доступ открывается мгновенно на сайте сразу после подтверждения оплаты.<br><b>Возврат:</b> при техническом сбое возврат средств осуществляется в течение 3–5 рабочих дней по обращению на ${escHtml(CONFIG.email)} или @${escHtml(CONFIG.tgUsername)}.</div>
+      <div style="margin-bottom:10px;"><b>Исполнитель:</b> ${escHtml(CONFIG.recipientName)}<br><b>Статус:</b> Самозанятый (НПД)<br><b>ИНН:</b> <span style="font-family:monospace;">165047136409</span>${vkOnly ? '' : `<br><b>Телефон:</b> ${escHtml(CONFIG.sbpPhone)}`}<br><b>Поддержка:</b> ${escHtml(CONFIG.email)}${vkOnly ? ' · ВКонтакте: vk.ru/applab_tools' : ` · Telegram: @${escHtml(CONFIG.tgUsername)}`}</div>
+      <div style="background:var(--surface);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub);line-height:1.45;"><b>${vkOnly ? 'Информация' : 'Публичная оферта'}:</b> сервис предоставляет информационно-расчётные модули и документы по ипотеке. Расчёты носят справочный характер.${vkOnly ? '' : `<br><br><b>Срок предоставления:</b> доступ открывается мгновенно на сайте сразу после подтверждения оплаты.<br><b>Возврат:</b> при техническом сбое возврат средств осуществляется в течение 3–5 рабочих дней по обращению на ${escHtml(CONFIG.email)} или @${escHtml(CONFIG.tgUsername)}.`}</div>
     </div><button type="button" class="btn btn-green" style="width:100%;" onclick="closeModal()">Закрыть</button>`;
   document.getElementById('modalBg').classList.add('open');
 }
@@ -2773,6 +2787,7 @@ function fallbackCopy(text, label) {
 function copyUsdt(h) { const a = String(CONFIG.cryptoUsdt || '').trim(); if (!a) { showToast('Адрес USDT скоро будет добавлен'); return; } copyText(a, h ? `USDT-адрес (${h})` : 'USDT-адрес'); }
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
 function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800); }
+
 // === МОДУЛЬ ДЛЯ РИЭЛТОРОВ (ВИЗИТКА В PDF + СРАВНЕНИЕ 2–3 ВАРИАНТОВ) ===
 function ensureRealtorState() {
   if (!state.realtor || typeof state.realtor !== 'object') {
@@ -2806,6 +2821,16 @@ function getRealtorPdfFooterHtml(tgClean, vkClean) {
         ${r.note.trim() ? `<div style="font-size:11.5px;color:#4B5B51;margin-top:5px;padding-top:5px;border-top:1px dashed #B7E4C7;">${escHtml(r.note.trim())}</div>` : ''}
       </div>
       <div class="foot" style="margin-top:12px;">Расчёт выполнен по банковской методике (${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}) · Справочный расчёт</div>`;
+  }
+  if (isVkMiniApp()) {
+    return `
+      <div class="foot">
+        <div>Сформировано в «Ипотечный Стратег» · База: ${escHtml(DAY_COUNT_LABELS[state.dayCount] || 'Actual/365–366')}</div>
+        <div class="foot-contacts">
+          <b>Сообщество AppLab:</b> ВКонтакте: <a href="${escHtml(CONFIG.vkLink)}">${vkClean}</a> ·
+          Почта: <a href="mailto:${escHtml(CONFIG.email)}">${escHtml(CONFIG.email)}</a>
+        </div>
+      </div>`;
   }
   return `
     <div class="foot">
@@ -2843,7 +2868,11 @@ function syncRealtorPanelUI() {
 
 function updateRealtorPdfBtnLabel() {
   const lbl = document.getElementById('realtorPdfBtnLabel');
-  if (lbl) lbl.innerText = isPdfUnlocked() ? 'Сравнение в PDF (открыто)' : `Сравнение в PDF · ${MODULE_PRICES.pdf} ₽`;
+  if (lbl) {
+    lbl.innerText = isVkMiniApp()
+      ? 'Сравнение в PDF'
+      : (isPdfUnlocked() ? 'Сравнение в PDF (открыто)' : `Сравнение в PDF · ${MODULE_PRICES.pdf} ₽`);
+  }
 }
 
 function hydrateRealtorCardInputs() {
@@ -3068,7 +3097,7 @@ function copyRealtorComparison() {
     if (r.messenger.trim()) lines.push(`💬 ${r.messenger.trim()}`);
     if (r.note.trim()) lines.push(r.note.trim());
   } else {
-    lines.push('Расчёт: https://exkluzive88.github.io/ipoteka-strateg/');
+    lines.push(isVkMiniApp() ? 'Расчёт: Ипотечный Стратег (ВКонтакте: https://vk.ru/applab_tools)' : 'Расчёт: https://exkluzive88.github.io/ipoteka-strateg/');
   }
   copyText(lines.join('\n'), 'Сравнение вариантов для клиента');
 }
